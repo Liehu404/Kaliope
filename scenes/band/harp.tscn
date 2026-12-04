@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="1_axhxe"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_qou0i"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ia4fb"]
+render_priority = 0
+shader = ExtResource("1_axhxe")
+shader_parameter/line_color = Color(0.078431375, 0.0627451, 0.16862746, 1)
+shader_parameter/width = 1.7
+shader_parameter/radial = true
+shader_parameter/ghost = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dc0t6"]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_ia4fb")
+shader = ExtResource("2_qou0i")
+shader_parameter/pal_idx = -1
+shader_parameter/boost = null
+shader_parameter/base = Color(0.9098039, 0.6509804, 0.34117648, 1)
+shader_parameter/shade_tint = Color(0.46274507, 0.29568627, 0.3529412, 1)
+shader_parameter/flash_color = null
+shader_parameter/flash = null
+shader_parameter/ghost = null
+shader_parameter/pulse = null
+shader_parameter/dots_size = null
+shader_parameter/rim_amount = null
+shader_parameter/stripes = null
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_55nhi"]
+top_radius = 0.052
+bottom_radius = 0.052
+height = 1.4903021
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hfdiw"]
+top_radius = 0.07
+bottom_radius = 0.07
+height = 1.2403629
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3u347"]
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.9004998
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brtjy"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.9647059, 0.8980392, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xi5ck"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.13000001
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4ih08"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.273
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hp720"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.416
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_77m5u"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.559
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cntdd"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.702
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ucjq3"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.845
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_f7mev"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.98800004
+radial_segments = 10
+
+[node name="Harp" type="Node3D" unique_id=1215634232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.81, 0.39)
+
+[node name="Part01" type="MeshInstance3D" parent="." unique_id=1923864099]
+transform = Transform3D(-0.811916, -0.58377427, 0, 0.5837743, -0.81191593, 0, 0, 0, 1, -0.015000001, 0.215, 0)
+material_override = SubResource("ShaderMaterial_dc0t6")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_55nhi")
+
+[node name="Part02" type="MeshInstance3D" parent="." unique_id=779303888]
+transform = Transform3D(0.9997075, -0.024186471, 0, 0.024186473, 0.99970746, 0, 0, 0, 1, 0.435, 0.2, 0)
+material_override = SubResource("ShaderMaterial_dc0t6")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hfdiw")
+
+[node name="Part03" type="MeshInstance3D" parent="." unique_id=828291323]
+transform = Transform3D(0.03331483, -0.9994449, 0, 0.9994449, 0.03331483, 0, 0, 0, 1, 0, -0.40499997, 0)
+material_override = SubResource("ShaderMaterial_dc0t6")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_3u347")
+
+[node name="Part04" type="MeshInstance3D" parent="." unique_id=1067291672]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, -0.3, -0.29500002, 0)
+material_override = SubResource("StandardMaterial3D_brtjy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_xi5ck")
+
+[node name="Part05" type="MeshInstance3D" parent="." unique_id=1044749078]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, -0.196, -0.22350001, 0)
+material_override = SubResource("StandardMaterial3D_brtjy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_4ih08")
+
+[node name="Part06" type="MeshInstance3D" parent="." unique_id=2111265101]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, -0.092, -0.15200001, 0)
+material_override = SubResource("StandardMaterial3D_brtjy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hp720")
+
+[node name="Part07" type="MeshInstance3D" parent="." unique_id=587427900]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0.012, -0.08050001, 0)
+material_override = SubResource("StandardMaterial3D_brtjy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_77m5u")
+
+[node name="Part08" type="MeshInstance3D" parent="." unique_id=1571153747]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0.116, -0.009000003, 0)
+material_override = SubResource("StandardMaterial3D_brtjy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_cntdd")
+
+[node name="Part09" type="MeshInstance3D" parent="." unique_id=1542355751]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0.22, 0.0625, 0)
+material_override = SubResource("StandardMaterial3D_brtjy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_ucjq3")
+
+[node name="Part10" type="MeshInstance3D" parent="." unique_id=980205743]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0.324, 0.134, 0)
+material_override = SubResource("StandardMaterial3D_brtjy")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_f7mev")

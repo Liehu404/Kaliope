@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="FontVariation" path="res://assets/fonts/chinese.tres" id="1"]
+
+[node name="SongImportDialog" type="FileDialog"]
+title = "选择要导入的歌曲（wav 效果最好）"
+size = Vector2i(1000, 680)
+visible = false
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.wav, *.ogg, *.mp3 ; 音频文件")
+
+[node name="SongDetails" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 6
+
+[node name="Title" type="LineEdit" parent="SongDetails"]
+layout_mode = 2
+placeholder_text = "歌曲名（留空则用文件名）"
+
+[node name="Artist" type="LineEdit" parent="SongDetails"]
+layout_mode = 2
+placeholder_text = "艺术家（可选）"
+
+[node name="Hint" type="Label" parent="SongDetails"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.560784, 0.541176, 0.658824, 1)
+theme_override_fonts/font = ExtResource("1")
+text = "提示：wav 可以直接分析出建议谱面；ogg / mp3 会自动分析时长，谱面请到标谱器里标。"

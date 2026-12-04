@@ -1,0 +1,131 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/game/band_member.gd" id="1_8gs84"]
+[ext_resource type="PackedScene" path="res://assets/band/keys.glb" id="2_8sedx"]
+[ext_resource type="Shader" path="res://shaders/band_ink.gdshader" id="3_mbkkd"]
+[ext_resource type="PackedScene" path="res://assets/band/electric_keys.glb" id="4_suklt"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_krhdl"]
+render_priority = 0
+shader = ExtResource("3_mbkkd")
+shader_parameter/pigment = Color(0.13333334, 0.12156863, 0.19607843, 1)
+shader_parameter/figure = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4l1us"]
+render_priority = 0
+shader = ExtResource("3_mbkkd")
+shader_parameter/pigment = Color(0.19607843, 0.19607843, 0.27450982, 1)
+shader_parameter/figure = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gn4mc"]
+render_priority = 0
+shader = ExtResource("3_mbkkd")
+shader_parameter/pigment = Color(0.28627452, 0.28235295, 0.36078432, 1)
+shader_parameter/figure = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fs0ui"]
+render_priority = 0
+shader = ExtResource("3_mbkkd")
+shader_parameter/pigment = Color(0.38431373, 0.36862746, 0.45490196, 1)
+shader_parameter/figure = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qsxdp"]
+render_priority = 0
+shader = ExtResource("3_mbkkd")
+shader_parameter/pigment = Color(0.9372549, 0.47058824, 0.30980393, 1)
+shader_parameter/figure = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kvrkv"]
+render_priority = 0
+shader = ExtResource("3_mbkkd")
+shader_parameter/pigment = Color(0.14117648, 0.15686275, 0.21960784, 1)
+shader_parameter/figure = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g6xhb"]
+render_priority = 0
+shader = ExtResource("3_mbkkd")
+shader_parameter/pigment = Color(1, 0.9411765, 0.8117647, 1)
+shader_parameter/figure = 0.0
+
+[node name="keys" type="Node3D" unique_id=1776345860]
+script = ExtResource("1_8gs84")
+role = "keys"
+phase = 2.62
+
+[node name="Model" parent="." unique_id=908965381 instance=ExtResource("2_8sedx")]
+
+[node name="PlayerRig_mesh" parent="Model/PlayerRig" parent_id_path=PackedInt32Array(908965381, 1343067231) index="0" unique_id=620179969]
+surface_material_override/0 = SubResource("ShaderMaterial_krhdl")
+surface_material_override/1 = SubResource("ShaderMaterial_4l1us")
+surface_material_override/2 = SubResource("ShaderMaterial_gn4mc")
+
+[node name="Torso" parent="Model/PlayerRig" parent_id_path=PackedInt32Array(908965381, 1343067231) index="1" unique_id=1794385463]
+transform = Transform3D(0.99963737, -0.01695161, 0.020919163, 0.016436944, 0.9995639, 0.024534043, -0.021325931, -0.0241813, 0.99948007, 0.024240801, 0.010090674, 0.03457926)
+
+[node name="Head" parent="Model/PlayerRig/Torso" index="0" unique_id=152772708]
+transform = Transform3D(0.9998489, 0.008289808, -0.015281134, -0.010116088, 0.9922806, -0.12359967, 0.014138555, 0.12373558, 0.9922145, 0, 2.5, 0)
+
+[node name="Head_mesh" parent="Model/PlayerRig/Torso/Head" index="0" unique_id=241125625]
+surface_material_override/0 = SubResource("ShaderMaterial_4l1us")
+surface_material_override/1 = SubResource("ShaderMaterial_fs0ui")
+surface_material_override/2 = SubResource("ShaderMaterial_krhdl")
+
+[node name="Torso_mesh" parent="Model/PlayerRig/Torso" index="1" unique_id=2054176518]
+surface_material_override/0 = SubResource("ShaderMaterial_gn4mc")
+surface_material_override/1 = SubResource("ShaderMaterial_4l1us")
+surface_material_override/2 = SubResource("ShaderMaterial_krhdl")
+
+[node name="UpperL" parent="Model/PlayerRig/Torso" index="2" unique_id=1313656871]
+transform = Transform3D(0.998582, -0.04197347, -0.032744505, 0.05323509, 0.78733695, 0.61422026, 0, -0.6150924, 0.788455, 0.44, 2.38, 0)
+
+[node name="ForeL" parent="Model/PlayerRig/Torso/UpperL" index="0" unique_id=1596070739]
+transform = Transform3D(0.37217426, 0.6915489, 0.6190691, -0.7318147, 0.6288925, -0.26256728, -0.5709059, -0.35532296, 0.7401432, 0, -0.52, 0)
+
+[node name="ForeL_mesh" parent="Model/PlayerRig/Torso/UpperL/ForeL" index="0" unique_id=55383331]
+surface_material_override/0 = SubResource("ShaderMaterial_fs0ui")
+surface_material_override/1 = SubResource("ShaderMaterial_gn4mc")
+
+[node name="HandL" parent="Model/PlayerRig/Torso/UpperL/ForeL" index="1" unique_id=758004232]
+transform = Transform3D(0.4210574, -0.8788366, 0.22440381, 0.67580634, 0.13895133, -0.7238635, 0.6049764, 0.45644155, 0.65242976, 0, -0.48000002, 0)
+
+[node name="HandL_mesh" parent="Model/PlayerRig/Torso/UpperL/ForeL/HandL" index="0" unique_id=1215284496]
+transform = Transform3D(0.9650377, -0.097969465, 0.24311371, 5.2154064e-08, -0.9275212, -0.3737708, 0.26211122, 0.3607029, -0.89509284, -0.0623025, -0.10599995, 0.05)
+surface_material_override/0 = SubResource("ShaderMaterial_fs0ui")
+
+[node name="UpperL_mesh" parent="Model/PlayerRig/Torso/UpperL" index="1" unique_id=1368568455]
+surface_material_override/0 = SubResource("ShaderMaterial_gn4mc")
+surface_material_override/1 = SubResource("ShaderMaterial_4l1us")
+surface_material_override/2 = SubResource("ShaderMaterial_fs0ui")
+
+[node name="UpperR" parent="Model/PlayerRig/Torso" index="3" unique_id=512349480]
+transform = Transform3D(0.99995005, -0.007908848, -0.0061229304, 0.010002009, 0.7906865, 0.6121395, 0, -0.6121701, 0.79072607, -0.44, 2.38, 0)
+
+[node name="ForeR" parent="Model/PlayerRig/Torso/UpperR" index="0" unique_id=1436226006]
+transform = Transform3D(0.41684672, -0.6912941, -0.5902129, 0.7187516, 0.6481676, -0.251545, 0.5564484, -0.31936073, 0.7670554, 0, -0.52, 0)
+
+[node name="ForeR_mesh" parent="Model/PlayerRig/Torso/UpperR/ForeR" index="0" unique_id=552177841]
+surface_material_override/0 = SubResource("ShaderMaterial_fs0ui")
+surface_material_override/1 = SubResource("ShaderMaterial_gn4mc")
+
+[node name="HandR" parent="Model/PlayerRig/Torso/UpperR/ForeR" index="1" unique_id=2038508581]
+transform = Transform3D(0.4077344, 0.88471454, -0.22590473, -0.69443035, 0.1398065, -0.70584744, -0.5928905, 0.4446733, 0.6713764, 0, -0.48000002, 0)
+
+[node name="HandR_mesh" parent="Model/PlayerRig/Torso/UpperR/ForeR/HandR" index="0" unique_id=447897494]
+transform = Transform3D(0.9650377, -0.097969465, 0.24311371, 5.2154064e-08, -0.9275212, -0.3737708, 0.26211122, 0.3607029, -0.89509284, -0.06230253, -0.10599995, 0.05)
+surface_material_override/0 = SubResource("ShaderMaterial_fs0ui")
+
+[node name="UpperR_mesh" parent="Model/PlayerRig/Torso/UpperR" index="1" unique_id=60847700]
+surface_material_override/0 = SubResource("ShaderMaterial_gn4mc")
+surface_material_override/1 = SubResource("ShaderMaterial_4l1us")
+surface_material_override/2 = SubResource("ShaderMaterial_fs0ui")
+
+[node name="Instrument" parent="." unique_id=1870926754 instance=ExtResource("4_suklt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.53, 0.48)
+
+[node name="Case" parent="Instrument/Piano" parent_id_path=PackedInt32Array(1870926754, 210420831) index="0" unique_id=1772260491]
+surface_material_override/0 = SubResource("ShaderMaterial_qsxdp")
+surface_material_override/1 = SubResource("ShaderMaterial_kvrkv")
+surface_material_override/2 = SubResource("ShaderMaterial_g6xhb")
+
+[editable path="Model"]
+[editable path="Instrument"]

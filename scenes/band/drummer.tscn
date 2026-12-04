@@ -1,0 +1,390 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/game/band_member.gd" id="1_og6de"]
+[ext_resource type="PackedScene" path="res://assets/band/drummer.glb" id="2_ks7u5"]
+[ext_resource type="Shader" path="res://shaders/band_ink.gdshader" id="3_nhulv"]
+[ext_resource type="PackedScene" path="res://assets/band/drum_kit.glb" id="4_o2k6n"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8jilu"]
+render_priority = 0
+shader = ExtResource("3_nhulv")
+shader_parameter/pigment = Color(0.13333334, 0.12156863, 0.19607843, 1)
+shader_parameter/figure = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_anf8s"]
+render_priority = 0
+shader = ExtResource("3_nhulv")
+shader_parameter/pigment = Color(0.19607843, 0.19607843, 0.27450982, 1)
+shader_parameter/figure = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_avkq5"]
+render_priority = 0
+shader = ExtResource("3_nhulv")
+shader_parameter/pigment = Color(0.28627452, 0.28235295, 0.36078432, 1)
+shader_parameter/figure = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mlymo"]
+render_priority = 0
+shader = ExtResource("3_nhulv")
+shader_parameter/pigment = Color(0.38431373, 0.36862746, 0.45490196, 1)
+shader_parameter/figure = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a7mdv"]
+render_priority = 0
+shader = ExtResource("3_nhulv")
+shader_parameter/pigment = Color(0.85490197, 0.6862745, 0.38039216, 1)
+shader_parameter/figure = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_78ct3"]
+render_priority = 0
+shader = ExtResource("3_nhulv")
+shader_parameter/pigment = Color(1, 0.9411765, 0.8117647, 1)
+shader_parameter/figure = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d82wj"]
+render_priority = 0
+shader = ExtResource("3_nhulv")
+shader_parameter/pigment = Color(0.5882353, 0.67058825, 0.6784314, 1)
+shader_parameter/figure = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1cl30"]
+render_priority = 0
+shader = ExtResource("3_nhulv")
+shader_parameter/pigment = Color(0.9372549, 0.47058824, 0.30980393, 1)
+shader_parameter/figure = 0.0
+
+[node name="drummer" type="Node3D" unique_id=760217801]
+script = ExtResource("1_og6de")
+role = "drummer"
+phase = 3.93
+
+[node name="Model" parent="." unique_id=693863481 instance=ExtResource("2_ks7u5")]
+
+[node name="PlayerRig_mesh" parent="Model/PlayerRig" parent_id_path=PackedInt32Array(693863481, 13022906) index="0" unique_id=1180567194]
+surface_material_override/0 = SubResource("ShaderMaterial_8jilu")
+surface_material_override/1 = SubResource("ShaderMaterial_anf8s")
+surface_material_override/2 = SubResource("ShaderMaterial_avkq5")
+
+[node name="Torso" parent="Model/PlayerRig" parent_id_path=PackedInt32Array(693863481, 13022906) index="1" unique_id=658324271]
+transform = Transform3D(0.99924785, 0.024877097, -0.029746251, -0.023373377, 0.99848205, 0.049873162, 0.030941796, -0.04914038, 0.9983125, -0.035574246, -0.011304715, 0.07027074)
+
+[node name="Head" parent="Model/PlayerRig/Torso" index="0" unique_id=1256725503]
+transform = Transform3D(0.956969, -0.032933444, -0.28831536, 0.014478813, 0.9977206, -0.06590908, 0.28982878, 0.05889849, 0.9552645, 0, 2.5, 0)
+
+[node name="Head_mesh" parent="Model/PlayerRig/Torso/Head" index="0" unique_id=177591575]
+surface_material_override/0 = SubResource("ShaderMaterial_8jilu")
+surface_material_override/1 = SubResource("ShaderMaterial_mlymo")
+surface_material_override/2 = SubResource("ShaderMaterial_avkq5")
+
+[node name="Torso_mesh" parent="Model/PlayerRig/Torso" index="1" unique_id=1482016231]
+surface_material_override/0 = SubResource("ShaderMaterial_avkq5")
+surface_material_override/1 = SubResource("ShaderMaterial_anf8s")
+surface_material_override/2 = SubResource("ShaderMaterial_8jilu")
+
+[node name="UpperL" parent="Model/PlayerRig/Torso" index="2" unique_id=1689592935]
+transform = Transform3D(0.87923086, -0.44673225, -0.16547932, 0.47639596, 0.8244838, 0.30540672, 0, -0.34735665, 0.9377331, 0.44, 2.38, 0)
+
+[node name="ForeL" parent="Model/PlayerRig/Torso/UpperL" index="0" unique_id=2011958262]
+transform = Transform3D(-0.2892964, 0.7783958, 0.5571423, -0.8976352, -0.01842621, -0.44035387, -0.3325035, -0.6275034, 0.7040461, 0, -0.52, 0)
+
+[node name="ForeL_mesh" parent="Model/PlayerRig/Torso/UpperL/ForeL" index="0" unique_id=272872409]
+surface_material_override/0 = SubResource("ShaderMaterial_mlymo")
+surface_material_override/1 = SubResource("ShaderMaterial_avkq5")
+
+[node name="HandL" parent="Model/PlayerRig/Torso/UpperL/ForeL" index="1" unique_id=14630828]
+transform = Transform3D(0.17192583, -0.95979184, 0.2219032, 0.9832214, 0.15324497, -0.09895241, 0.06096819, 0.23519248, 0.9700347, 0, -0.48000002, 0)
+
+[node name="HandL_mesh" parent="Model/PlayerRig/Torso/UpperL/ForeL/HandL" index="0" unique_id=360674124]
+transform = Transform3D(0.9650377, -0.097969465, 0.24311371, 5.2154064e-08, -0.9275212, -0.3737708, 0.26211122, 0.3607029, -0.89509284, -0.0623025, -0.10599995, 0.05)
+surface_material_override/0 = SubResource("ShaderMaterial_mlymo")
+surface_material_override/1 = SubResource("ShaderMaterial_avkq5")
+
+[node name="UpperL_mesh" parent="Model/PlayerRig/Torso/UpperL" index="1" unique_id=775596375]
+surface_material_override/0 = SubResource("ShaderMaterial_avkq5")
+surface_material_override/1 = SubResource("ShaderMaterial_anf8s")
+surface_material_override/2 = SubResource("ShaderMaterial_mlymo")
+
+[node name="UpperR" parent="Model/PlayerRig/Torso" index="3" unique_id=2027943974]
+transform = Transform3D(0.83535516, 0.53420955, 0.12962177, -0.5497106, 0.8117994, 0.19697678, 0, -0.2358, 0.9718016, -0.44, 2.38, 0)
+
+[node name="ForeR" parent="Model/PlayerRig/Torso/UpperR" index="0" unique_id=1088944189]
+transform = Transform3D(0.09298468, -0.7647279, -0.637609, 0.9675915, 0.22040601, -0.12324083, 0.23477846, -0.60548544, 0.7604385, 0, -0.52, 0)
+
+[node name="ForeR_mesh" parent="Model/PlayerRig/Torso/UpperR/ForeR" index="0" unique_id=141682145]
+surface_material_override/0 = SubResource("ShaderMaterial_mlymo")
+surface_material_override/1 = SubResource("ShaderMaterial_avkq5")
+
+[node name="HandR" parent="Model/PlayerRig/Torso/UpperR/ForeR" index="1" unique_id=1833186057]
+transform = Transform3D(0.5086774, 0.7315341, -0.45398775, -0.8600546, 0.45589608, -0.22905198, 0.039411813, 0.50696784, 0.8610634, 0, -0.48000002, 0)
+
+[node name="HandR_mesh" parent="Model/PlayerRig/Torso/UpperR/ForeR/HandR" index="0" unique_id=1488585109]
+transform = Transform3D(0.9650377, -0.097969465, 0.24311371, 5.2154064e-08, -0.9275212, -0.3737708, 0.26211122, 0.3607029, -0.89509284, -0.06230253, -0.10599995, 0.05)
+surface_material_override/0 = SubResource("ShaderMaterial_mlymo")
+surface_material_override/1 = SubResource("ShaderMaterial_avkq5")
+
+[node name="UpperR_mesh" parent="Model/PlayerRig/Torso/UpperR" index="1" unique_id=1717917262]
+surface_material_override/0 = SubResource("ShaderMaterial_avkq5")
+surface_material_override/1 = SubResource("ShaderMaterial_anf8s")
+surface_material_override/2 = SubResource("ShaderMaterial_mlymo")
+
+[node name="Instrument" parent="." unique_id=1682435587 instance=ExtResource("4_o2k6n")]
+
+[node name="Cymbal" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="0" unique_id=1624171187]
+surface_material_override/0 = SubResource("ShaderMaterial_a7mdv")
+
+[node name="Cymbal_001" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="1" unique_id=1932386729]
+surface_material_override/0 = SubResource("ShaderMaterial_a7mdv")
+
+[node name="Cymbal_002" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="2" unique_id=218773303]
+surface_material_override/0 = SubResource("ShaderMaterial_a7mdv")
+
+[node name="Floor_tom" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="3" unique_id=1964925666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 1.01, 0.53)
+
+[node name="Head_006" parent="Instrument/Kit/Floor_tom" index="0" unique_id=2005720678]
+surface_material_override/0 = SubResource("ShaderMaterial_78ct3")
+
+[node name="Head_007" parent="Instrument/Kit/Floor_tom" index="1" unique_id=1294454015]
+surface_material_override/0 = SubResource("ShaderMaterial_78ct3")
+
+[node name="Hoop_006" parent="Instrument/Kit/Floor_tom" index="2" unique_id=1731928826]
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Hoop_007" parent="Instrument/Kit/Floor_tom" index="3" unique_id=812902340]
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Shell_003" parent="Instrument/Kit/Floor_tom" index="4" unique_id=1190799447]
+surface_material_override/0 = SubResource("ShaderMaterial_1cl30")
+
+[node name="Tension_024" parent="Instrument/Kit/Floor_tom" index="5" unique_id=1128384225]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.39, 0, 0)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_025" parent="Instrument/Kit/Floor_tom" index="6" unique_id=2036817772]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.27577162, 0, 0.27577162)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_026" parent="Instrument/Kit/Floor_tom" index="7" unique_id=861992694]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0, 0, 0.39)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_027" parent="Instrument/Kit/Floor_tom" index="8" unique_id=1176506715]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.27577165, 0, 0.27577162)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_028" parent="Instrument/Kit/Floor_tom" index="9" unique_id=720435212]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.39, 0, 0)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_029" parent="Instrument/Kit/Floor_tom" index="10" unique_id=555361921]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.27577165, 0, -0.27577165)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_030" parent="Instrument/Kit/Floor_tom" index="11" unique_id=898463712]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0, 0, -0.39)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_031" parent="Instrument/Kit/Floor_tom" index="12" unique_id=1578351912]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.27577162, 0, -0.27577165)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Kick" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="4" unique_id=413827938]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.61, 0.84)
+
+[node name="Head" parent="Instrument/Kit/Kick" index="0" unique_id=2451996]
+surface_material_override/0 = SubResource("ShaderMaterial_78ct3")
+
+[node name="Head_001" parent="Instrument/Kit/Kick" index="1" unique_id=447087266]
+surface_material_override/0 = SubResource("ShaderMaterial_78ct3")
+
+[node name="Hoop" parent="Instrument/Kit/Kick" index="2" unique_id=1870487158]
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Hoop_001" parent="Instrument/Kit/Kick" index="3" unique_id=384067051]
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Shell" parent="Instrument/Kit/Kick" index="4" unique_id=305069106]
+surface_material_override/0 = SubResource("ShaderMaterial_1cl30")
+
+[node name="Tension" parent="Instrument/Kit/Kick" index="5" unique_id=636860593]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.6, 0, 0)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_001" parent="Instrument/Kit/Kick" index="6" unique_id=524425848]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.42426407, 0, 0.4242641)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_002" parent="Instrument/Kit/Kick" index="7" unique_id=353231899]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0, 0, 0.6)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_003" parent="Instrument/Kit/Kick" index="8" unique_id=1592488953]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.42426407, 0, 0.4242641)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_004" parent="Instrument/Kit/Kick" index="9" unique_id=833578198]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.6, 0, 0)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_005" parent="Instrument/Kit/Kick" index="10" unique_id=33834937]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.42426407, 0, -0.42426404)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_006" parent="Instrument/Kit/Kick" index="11" unique_id=462006008]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0, 0, -0.6)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_007" parent="Instrument/Kit/Kick" index="12" unique_id=2086530174]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.42426407, 0, -0.42426404)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Rack_tom" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="5" unique_id=258646353]
+transform = Transform3D(1, 0, 0, 0, 0.92050487, -0.39073113, 0, 0.39073113, 0.92050487, 0.16, 1.54, 0.8)
+
+[node name="Head_004" parent="Instrument/Kit/Rack_tom" index="0" unique_id=938952182]
+surface_material_override/0 = SubResource("ShaderMaterial_78ct3")
+
+[node name="Head_005" parent="Instrument/Kit/Rack_tom" index="1" unique_id=1443394958]
+surface_material_override/0 = SubResource("ShaderMaterial_78ct3")
+
+[node name="Hoop_004" parent="Instrument/Kit/Rack_tom" index="2" unique_id=358221585]
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Hoop_005" parent="Instrument/Kit/Rack_tom" index="3" unique_id=2140744442]
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Shell_002" parent="Instrument/Kit/Rack_tom" index="4" unique_id=254215123]
+surface_material_override/0 = SubResource("ShaderMaterial_1cl30")
+
+[node name="Tension_016" parent="Instrument/Kit/Rack_tom" index="5" unique_id=2081755999]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.307, 0, 0)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_017" parent="Instrument/Kit/Rack_tom" index="6" unique_id=31290195]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.21708179, 0, 0.2170819)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_018" parent="Instrument/Kit/Rack_tom" index="7" unique_id=1854704615]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0, 0, 0.30699998)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_019" parent="Instrument/Kit/Rack_tom" index="8" unique_id=130368945]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.21708179, 0, 0.2170819)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_020" parent="Instrument/Kit/Rack_tom" index="9" unique_id=1286377802]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.307, 0, 0)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_021" parent="Instrument/Kit/Rack_tom" index="10" unique_id=2030143041]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.21708179, 0, -0.21708179)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_022" parent="Instrument/Kit/Rack_tom" index="11" unique_id=1186351756]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0, 0, -0.30699995)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_023" parent="Instrument/Kit/Rack_tom" index="12" unique_id=1142600420]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.21708179, 0, -0.21708179)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Snare" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="6" unique_id=377822036]
+transform = Transform3D(1, 0, 0, 0, 0.98768836, -0.15643449, 0, 0.15643449, 0.98768836, -0.49, 1.34, 0.6)
+
+[node name="Head_002" parent="Instrument/Kit/Snare" index="0" unique_id=1326036253]
+surface_material_override/0 = SubResource("ShaderMaterial_78ct3")
+
+[node name="Head_003" parent="Instrument/Kit/Snare" index="1" unique_id=2065913802]
+surface_material_override/0 = SubResource("ShaderMaterial_78ct3")
+
+[node name="Hoop_002" parent="Instrument/Kit/Snare" index="2" unique_id=938648655]
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Hoop_003" parent="Instrument/Kit/Snare" index="3" unique_id=1367573458]
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Shell_001" parent="Instrument/Kit/Snare" index="4" unique_id=310421093]
+surface_material_override/0 = SubResource("ShaderMaterial_1cl30")
+
+[node name="Tension_008" parent="Instrument/Kit/Snare" index="5" unique_id=355837526]
+transform = Transform3D(-1, 0, 1.5099582e-07, 0, 1, 0, -1.5099582e-07, 0, -1, 0.344, 0, 0)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_009" parent="Instrument/Kit/Snare" index="6" unique_id=703972575]
+transform = Transform3D(-1, 0, 1.5099582e-07, 0, 1, 0, -1.5099582e-07, 0, -1, 0.24324474, 0, 0.24324474)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_010" parent="Instrument/Kit/Snare" index="7" unique_id=601765697]
+transform = Transform3D(-1, 0, 1.5099582e-07, 0, 1, 0, -1.5099582e-07, 0, -1, 0, 0, 0.34400004)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_011" parent="Instrument/Kit/Snare" index="8" unique_id=518334570]
+transform = Transform3D(-1, 0, 1.5099582e-07, 0, 1, 0, -1.5099582e-07, 0, -1, -0.24324477, 0, 0.24324474)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_012" parent="Instrument/Kit/Snare" index="9" unique_id=247462619]
+transform = Transform3D(-1, 0, 1.5099582e-07, 0, 1, 0, -1.5099582e-07, 0, -1, -0.34399998, 0, 0)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_013" parent="Instrument/Kit/Snare" index="10" unique_id=1956513473]
+transform = Transform3D(-1, 0, 1.5099582e-07, 0, 1, 0, -1.5099582e-07, 0, -1, -0.24324477, 0, -0.24324474)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_014" parent="Instrument/Kit/Snare" index="11" unique_id=2015486827]
+transform = Transform3D(-1, 0, 1.5099582e-07, 0, 1, 0, -1.5099582e-07, 0, -1, 0, 0, -0.34400004)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tension_015" parent="Instrument/Kit/Snare" index="12" unique_id=761442196]
+transform = Transform3D(-1, 0, 1.5099582e-07, 0, 1, 0, -1.5099582e-07, 0, -1, 0.24324474, 0, -0.24324474)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Stand" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="7" unique_id=477512869]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.96, 1.1049999, 0.52)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Stand_001" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="8" unique_id=1636733829]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.97, 1.18, 0.65)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Stand_002" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="9" unique_id=1779386101]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -0.65, 0.925, 0.17)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="10" unique_id=1880776993]
+transform = Transform3D(-2.3841858e-07, 0.6246951, -0.7808689, 1.7881393e-07, -0.780869, -0.6246951, -1.0000001, -1.7881393e-07, -2.3841858e-07, -0.78, 0.26500002, 0.52)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod_001" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="11" unique_id=1295803338]
+transform = Transform3D(0.8660253, -0.31234747, 0.39043453, 1.4901161e-08, -0.780869, -0.6246949, 0.50000006, 0.5410016, -0.67625237, -1.05, 0.26500002, 0.6758846)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod_002" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="12" unique_id=1099677197]
+transform = Transform3D(-0.86602545, -0.31234756, 0.39043435, 1.4901161e-07, -0.780869, -0.62469494, 0.49999997, -0.5410017, 0.67625237, -1.05, 0.26500002, 0.36411542)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod_003" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="13" unique_id=785370844]
+transform = Transform3D(0, 0.62469506, -0.78086877, 0, -0.78086877, -0.62469506, -1, 0, 0, 1.1500001, 0.26500002, 0.65)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod_004" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="14" unique_id=626122840]
+transform = Transform3D(0.8660253, -0.31234747, 0.39043453, 1.4901161e-08, -0.780869, -0.6246949, 0.50000006, 0.5410016, -0.67625237, 0.88, 0.26500002, 0.8058846)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod_005" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="15" unique_id=725420910]
+transform = Transform3D(-0.86602545, -0.31234756, 0.39043435, 1.4901161e-07, -0.780869, -0.62469494, 0.49999997, -0.5410017, 0.67625237, 0.88, 0.26500002, 0.4941154)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod_006" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="16" unique_id=1244381806]
+transform = Transform3D(1.7881393e-07, 0.624695, -0.78086877, 0, -0.78086877, -0.624695, -1, 1.1920929e-07, -1.1920929e-07, -0.46999997, 0.26500002, 0.17)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod_007" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="17" unique_id=2099245768]
+transform = Transform3D(0.8660253, -0.31234753, 0.3904345, 1.0430813e-07, -0.78086877, -0.6246951, 0.5000001, 0.54100186, -0.6762521, -0.74, 0.26500002, 0.32588458)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[node name="Tripod_008" parent="Instrument/Kit" parent_id_path=PackedInt32Array(1682435587, 1268981800) index="18" unique_id=1472182265]
+transform = Transform3D(-0.86602545, -0.31234756, 0.39043435, 1.4901161e-07, -0.780869, -0.62469494, 0.49999997, -0.5410017, 0.67625237, -0.74, 0.26500002, 0.01411543)
+surface_material_override/0 = SubResource("ShaderMaterial_d82wj")
+
+[editable path="Model"]
+[editable path="Instrument"]

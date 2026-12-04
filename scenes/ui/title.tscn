@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="FontVariation" path="res://assets/fonts/chinese.tres" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleNormal"]
+bg_color = Color(1, 0.964706, 0.898039, 1)
+skew = Vector2(-0.15, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+shadow_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+shadow_size = 1
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleHover"]
+bg_color = Color(1, 0.847059, 0.290196, 1)
+skew = Vector2(-0.15, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+shadow_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+shadow_size = 1
+shadow_offset = Vector2(7, 7)
+
+[sub_resource type="StyleBoxFlat" id="StylePressed"]
+bg_color = Color(1, 0.964706, 0.898039, 1)
+skew = Vector2(-0.15, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+shadow_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+shadow_size = 1
+shadow_offset = Vector2(1, 1)
+
+[node name="TitleUI" type="Node"]
+
+[node name="ActionsLayer" type="CanvasLayer" parent="."]
+layer = 64
+
+[node name="Actions" type="HBoxContainer" parent="ActionsLayer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 1
+grow_vertical = 1
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Songs" type="OptionButton" parent="ActionsLayer/Actions"]
+visible = false
+layout_mode = 2
+
+[node name="Import" type="Button" parent="ActionsLayer/Actions"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
+text = "导入歌曲"
+
+[node name="PlayImported" type="Button" parent="ActionsLayer/Actions"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
+text = "游玩导入的歌"
+
+[node name="ChartEditor" type="Button" parent="ActionsLayer/Actions"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 22
+text = "标谱"
+
+[node name="TitleLayer" type="CanvasLayer" parent="."]
+layer = 65
+
+[node name="Menu" type="Control" parent="TitleLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Start" type="Button" parent="TitleLayer/Menu"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.87
+anchor_right = 0.5
+anchor_bottom = 0.87
+offset_left = -175.0
+offset_top = -42.0
+offset_right = 175.0
+offset_bottom = 42.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+theme_override_colors/font_hover_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+theme_override_colors/font_pressed_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleNormal")
+theme_override_styles/hover = SubResource("StyleHover")
+theme_override_styles/pressed = SubResource("StylePressed")
+text = "开始演奏    ↵"
+
+[node name="Hint" type="Label" parent="TitleLayer/Menu"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -540.0
+offset_top = -89.0
+offset_right = 540.0
+offset_bottom = -35.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.964706, 0.898039, 1)
+theme_override_colors/font_outline_color = Color(0.0784314, 0.0627451, 0.168627, 1)
+theme_override_constants/outline_size = 7
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 28
+text = "空格跟主拍　·　点任意音轨加入演奏"
+horizontal_alignment = 1

@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="FontVariation" path="res://assets/fonts/chinese.tres" id="1"]
+
+[node name="ChartPlay" type="CanvasLayer"]
+layer = 60
+
+[node name="HUD" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Accuracy" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 18.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.964706, 0.898039, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 40
+text = "ACC  0%"
+
+[node name="Hits" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 70.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.847059, 0.290196, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 60
+
+[node name="Judgement" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 140.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.847059, 0.290196, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 48
+
+[node name="Drums" type="Label" parent="HUD"]
+layout_mode = 1
+anchor_left = 0.25
+anchor_right = 0.25
+anchor_top = 0.7
+anchor_bottom = 0.7
+offset_left = -40.0
+offset_top = 14.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.415686, 0.168627, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 26
+text = "鼓  D"
+
+[node name="Note" type="ColorRect" parent="HUD/Drums"]
+visible = false
+offset_right = 90.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(1, 0.415686, 0.168627, 1)
+
+[node name="Guitar" type="Label" parent="HUD"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.7
+anchor_bottom = 0.7
+offset_left = -40.0
+offset_top = 14.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.184314, 0.419608, 1, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 26
+text = "吉他  F"
+
+[node name="Note" type="ColorRect" parent="HUD/Guitar"]
+visible = false
+offset_right = 90.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.184314, 0.419608, 1, 1)
+
+[node name="Keys" type="Label" parent="HUD"]
+layout_mode = 1
+anchor_left = 0.75
+anchor_right = 0.75
+anchor_top = 0.7
+anchor_bottom = 0.7
+offset_left = -40.0
+offset_top = 14.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.698039, 0.360784, 1, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 26
+text = "钢琴  J"
+
+[node name="Note" type="ColorRect" parent="HUD/Keys"]
+visible = false
+offset_right = 90.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.698039, 0.360784, 1, 1)

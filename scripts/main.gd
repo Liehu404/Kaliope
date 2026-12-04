@@ -1,33 +1,31 @@
 extends Node3D
-## 主场景：搭起 3D 舞台、相机、后处理，并驱动屏幕流程。
+## 主场景：连接舞台、镜头和界面，驱动演奏流程。
 
 const PerformanceScene := preload("res://scripts/game/performance.gd")
 const ChartPerformance := preload("res://scripts/game/chart_performance.gd")
+const SongImportDialog := preload("res://scenes/ui/song_import.tscn")
 const SongEditor := preload("res://scripts/editor/song_editor.gd")
 
 var performance: Node3D
-var imported_id := ""   # 非空时用 chart_performance 玩导入歌曲
-var overlay: CanvasLayer
-var menu := Control.new()
-var start_button := Button.new()
-var stage: Stage
-var rig: CamRig
-var post: Post
-var env: WorldEnvironment
+@onready var stage: Stage = $Stage
+@onready var rig: CamRig = $CameraRig
+@onready var menu: Control = $TitleUI/TitleLayer/Menu
+@onready var start_button: Button = $TitleUI/TitleLayer/Menu/Start
+@onready var song_box: OptionButton = $TitleUI/ActionsLayer/Actions/Songs
+@onready var _start_label := start_button.text
+
+var _songs: Array
 
 
 func _ready() -> void:
 	get_window().title = "Kaliope"
-	_make_env()
-	stage = Stage.new()
-	add_child(stage)
-	rig = CamRig.new()
-	add_child(rig)
-	post = Post.new()
-	add_child(post)
-	_make_menu()
+	start_button.pressed.connect(_start)
+	var actions := $TitleUI/ActionsLayer/Actions
+	actions.get_node("Import").pressed.connect(_pick_import)
+	actions.get_node("PlayImported").pressed.connect(_play_selected)
+	actions.get_node("ChartEditor").pressed.connect(_edit_selected)
 	_title()
-	_setup_title_buttons()
+	refresh_song_list()
 	if GameSession.start_imported != "":
 		var want := GameSession.start_imported
 		GameSession.start_imported = ""
@@ -39,58 +37,9 @@ func _title() -> void:
 	rig.set_view("title")
 	stage.set_performing(false)
 	menu.show()
-	start_button.text = "开始演奏    ↵"
+	start_button.text = _start_label
 	G.set_palette("title", true)
-	stage.show_poster("KALIOPE", "一首只有铺底的歌", "num")
-
-
-func _make_menu() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 65
-	add_child(layer)
-	layer.add_child(menu)
-	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	menu.add_child(start_button)
-	start_button.focus_mode = Control.FOCUS_NONE
-	start_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	start_button.anchor_top = 0.87
-	start_button.anchor_bottom = 0.87
-	start_button.offset_left = -175
-	start_button.offset_right = 175
-	start_button.offset_top = -42
-	start_button.offset_bottom = 42
-	start_button.add_theme_font_override("font", G.font("cn"))
-	start_button.add_theme_font_size_override("font_size", 38)
-	for state in ["normal", "hover", "pressed"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = G.GOLD if state == "hover" else G.PAPER
-		style.border_color = G.INK
-		style.set_border_width_all(4)
-		style.skew = Vector2(-0.15, 0)
-		style.shadow_color = G.INK
-		style.shadow_size = 1
-		style.shadow_offset = Vector2(7, 7) if state != "pressed" else Vector2(1, 1)
-		start_button.add_theme_stylebox_override(state, style)
-		var key := "font_color" if state == "normal" else "font_%s_color" % state
-		start_button.add_theme_color_override(key, G.INK)
-	start_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	start_button.pressed.connect(_start)
-	var hint := Label.new()
-	hint.text = "空格跟主拍　·　点任意音轨加入演奏"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.add_theme_font_override("font", G.font("cn"))
-	hint.add_theme_font_size_override("font_size", 28)
-	hint.add_theme_color_override("font_color", G.PAPER)
-	hint.add_theme_color_override("font_outline_color", G.INK)
-	hint.add_theme_constant_override("outline_size", 7)
-	menu.add_child(hint)
-	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.offset_left = -540
-	hint.offset_right = 540
-	hint.offset_top = -89
-	hint.offset_bottom = -35
+	stage.show_poster(stage.title_text, stage.subtitle_text, "num")
 
 
 func _start() -> void:
@@ -107,8 +56,9 @@ func _start() -> void:
 
 
 func _end_play() -> void:
-	performance.close()
-	performance = null
+	if performance != null:
+		performance.close()
+		performance = null
 
 
 func _finished(completeness: float, hits: int) -> void:
@@ -119,21 +69,6 @@ func _finished(completeness: float, hits: int) -> void:
 	stage.poster_sub.show()
 	menu.show()
 	start_button.text = "再演一次    ↵"
-
-
-func _make_env() -> void:
-	env = WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("14102B")
-	e.glow_enabled = true
-	e.glow_intensity = 0.55
-	e.glow_strength = 1.0
-	e.glow_bloom = 0.08
-	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.environment = e
-	add_child(env)
 
 
 func _input(ev: InputEvent) -> void:
@@ -174,27 +109,10 @@ func _input(ev: InputEvent) -> void:
 ## ---------------------------- 导入歌曲 / 标谱 ----------------------------
 
 func _pick_import() -> void:
-	var dlg := FileDialog.new()
-	dlg.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	dlg.access = FileDialog.ACCESS_FILESYSTEM
-	dlg.title = "选择要导入的歌曲（wav 效果最好）"
-	dlg.add_filter("*.wav,*.ogg,*.mp3", "音频文件")
-	dlg.use_native_dialog = false
-	dlg.size = Vector2i(1000, 680)
-	var title_edit := LineEdit.new()
-	title_edit.placeholder_text = "歌曲名（留空则用文件名）"
-	var artist_edit := LineEdit.new()
-	artist_edit.placeholder_text = "艺术家（可选）"
-	var info := Label.new()
-	info.text = "提示：wav 可以直接分析出建议谱面；ogg / mp3 会自动分析时长，谱面请到标谱器里标。"
-	info.add_theme_font_override("font", G.font("cn"))
-	info.add_theme_color_override("font_color", Color("8F8AA8"))
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	box.add_child(title_edit)
-	box.add_child(artist_edit)
-	box.add_child(info)
-	dlg.add_child(box)
+	var dlg := SongImportDialog.instantiate() as FileDialog
+	var title_edit: LineEdit = dlg.get_node("SongDetails/Title")
+	var artist_edit: LineEdit = dlg.get_node("SongDetails/Artist")
+	dlg.canceled.connect(dlg.queue_free)
 	dlg.file_selected.connect(func(path: String):
 		var t: String = title_edit.text.strip_edges()
 		var a: String = artist_edit.text.strip_edges()
@@ -218,7 +136,6 @@ func _play_imported(id: String) -> void:
 		return
 	_end_play()
 	menu.hide()
-	imported_id = id
 	var perf := ChartPerformance.new()
 	add_child(perf)
 	perf.start(rig, stage, chart, audio)
@@ -239,13 +156,11 @@ func _find_editor() -> Node:
 
 func _imported_finished(completeness: float, hits: int) -> void:
 	performance = null
-	var id := imported_id
-	imported_id = ""
 	Clock.load_builtin()
 	rig.set_view("results")
 	G.set_palette("results")
 	stage.show_poster("%d%%" % roundi(completeness * 100), "命中 %d 个音符" % hits, "num")
-	_setup_title_buttons(id)
+	refresh_song_list()
 
 
 func _open_editor(id: String) -> void:
@@ -261,50 +176,19 @@ func _open_editor(id: String) -> void:
 	ed.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-func _setup_title_buttons(replay_id: String = "") -> void:
-	if overlay != null:
-		overlay.queue_free()
-	overlay = CanvasLayer.new()
-	overlay.layer = 64
-	add_child(overlay)
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	col.alignment = BoxContainer.ALIGNMENT_END
-	col.add_theme_constant_override("separation", 10)
-	overlay.add_child(col)
-
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 14)
-	col.add_child(row)
-
-	var songs := SongLibrary.list()
-	var idx := 0
-	var song_box := OptionButton.new()
-	for s in songs:
-		song_box.add_item("%s" % s.get("title", s["id"]), idx)
-		idx += 1
-	if idx > 0:
-		row.add_child(song_box)
-
-	for spec in [
-		["导入歌曲", func(): _pick_import()],
-		["游玩导入的歌", func():
-			_play_index(songs, song_box.selected)],
-		["标谱", func():
-			var sel := song_box.selected if song_box.get_item_count() > 0 else -1
-			if sel >= 0:
-				_open_editor(str(songs[sel]["id"]))],
-	]:
-		var b := Button.new()
-		b.text = spec[0]
-		b.add_theme_font_override("font", G.font("cn"))
-		b.add_theme_font_size_override("font_size", 22)
-		b.pressed.connect(spec[1])
-		row.add_child(b)
+func refresh_song_list() -> void:
+	_songs = SongLibrary.list()
+	song_box.clear()
+	for song: Dictionary in _songs:
+		song_box.add_item(str(song.get("title", song["id"])))
+	song_box.visible = not _songs.is_empty()
 
 
-func _play_index(songs: Array, i: int) -> void:
-	if i < 0 or i >= songs.size():
-		return
-	_play_imported(str(songs[i]["id"]))
+func _play_selected() -> void:
+	if song_box.selected >= 0:
+		_play_imported(str(_songs[song_box.selected]["id"]))
+
+
+func _edit_selected() -> void:
+	if song_box.selected >= 0:
+		_open_editor(str(_songs[song_box.selected]["id"]))

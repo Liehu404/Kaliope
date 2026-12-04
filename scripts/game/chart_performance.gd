@@ -10,12 +10,11 @@ extends Node3D
 
 signal finished(completeness: float, hits: int)
 
+const ChartUI := preload("res://scenes/ui/chart_play.tscn")
+
 const EARLY := 0.18
 const LATE := 0.20
 const LANE_KEYS := [KEY_D, KEY_F, KEY_J]
-const LANE_NAMES := ["鼓", "吉他", "钢琴"]
-const LANE_COLORS := [Color("FF6A2B"), Color("2F6BFF"), Color("B25CFF")]
-const NOTE_H := 22.0
 
 var rig: CamRig
 var stage: Stage
@@ -28,16 +27,14 @@ var total := 0
 var any_miss := false
 var _player: AudioStreamPlayer
 var _hold := {}                # lane -> note
-var _y_judge := 0.0
 var _canvas: Control
 var _nodes: Array[Dictionary] = []
+var _lane_labels: Array[Label] = []
 var _judge_label: Label
 var _acc_label: Label
 var _combo_label: Label
 var _finish_t := 0.0
 var _active := false
-
-const JUDGE_LINE := 0.7
 
 
 func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> void:
@@ -65,7 +62,7 @@ func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> voi
 	rig.set_view("stage")
 	if stage != null:
 		stage.set_performing(true)
-		stage.show_poster("KALIOPE", str(chart.get("title", "")), "num")
+		stage.show_poster(stage.title_text, str(chart.get("title", "")), "num")
 		rig.subject = stage.focus_instrument("guitar")
 	G.set_palette("chorus")
 	_active = true
@@ -90,51 +87,20 @@ func _build_notes() -> void:
 
 
 func _build_ui() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 60
-	add_child(layer)
-	_canvas = Control.new()
-	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(_canvas)
+	var overlay := ChartUI.instantiate()
+	add_child(overlay)
+	_canvas = overlay.get_node("HUD")
+	_acc_label = _canvas.get_node("Accuracy")
+	_combo_label = _canvas.get_node("Hits")
+	_judge_label = _canvas.get_node("Judgement")
+	for name in ["Drums", "Guitar", "Keys"]:
+		_lane_labels.append(_canvas.get_node(name))
 
-	_acc_label = _label(Vector2(24, 18), 40, G.PAPER)
-	_combo_label = _label(Vector2(24, 70), 60, G.GOLD)
-	_judge_label = _label(Vector2(24, 140), 48, G.GOLD)
-	_judge_label.text = ""
-
-	for lane in 3:
-		var lbl := _label(Vector2(0, 0), 26, LANE_COLORS[lane])
-		lbl.text = LANE_NAMES[lane] + "  " + KEY_to_string(LANE_KEYS[lane])
-		lbl.set_meta("lane_hint", lane)
-		_nodes.append({"kind": "hint", "lane": lane, "node": lbl})
-
-	for n in notes:
-		var rect := ColorRect.new()
-		rect.color = LANE_COLORS[n["lane"]]
-		rect.size = Vector2(90, NOTE_H)
-		rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for note in notes:
+		var template: ColorRect = _lane_labels[note.lane].get_node("Note")
+		var rect := template.duplicate() as ColorRect
 		_canvas.add_child(rect)
-		_nodes.append({"kind": "note", "note": n, "node": rect})
-
-
-func KEY_to_string(k: int) -> String:
-	return OS.get_keycode_string(k)
-
-
-func _label(pos: Vector2, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.position = pos
-	l.add_theme_font_override("font", G.font("cn"))
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_canvas.add_child(l)
-	return l
-
-
-func _lane_x(lane: int, w: float) -> float:
-	return w * (0.25 + lane * 0.25)
+		_nodes.append({"note": note, "node": rect, "size": template.size})
 
 
 func _process(dt: float) -> void:
@@ -149,26 +115,22 @@ func _process(dt: float) -> void:
 
 func _draw() -> void:
 	var vp := _canvas.get_viewport_rect().size
-	var w := vp.x
 	var h := vp.y
-	var judge_y := h * JUDGE_LINE
-	var speed := h * 0.55          # 每秒走多少像素
+	var speed := h * 0.55
 
 	_acc_label.text = "ACC  %d%%" % roundi(100.0 * hits / maxf(1.0, float(_judged())))
 	_combo_label.text = "" if hits == 0 else str(hits)
 
 	for entry in _nodes:
-		var node: Control = entry["node"]
-		if entry["kind"] == "hint":
-			var lane: int = entry["lane"]
-			node.position = Vector2(_lane_x(lane, w) - 40, judge_y + 14)
-			continue
-		var n: Dictionary = entry["note"]
-		var y: float = judge_y - (n["t"] - t) * speed
-		node.position = Vector2(_lane_x(n["lane"], w) - 45, y - NOTE_H / 2)
-		node.visible = y > -40 and y < h + 40 and not n["hit"]
-		if n["type"] == "hold":
-			node.size = Vector2(90, maxf(NOTE_H, n["dur"] * speed))
+		var node: ColorRect = entry.node
+		var note: Dictionary = entry.note
+		var lane := _lane_labels[note.lane]
+		var note_size: Vector2 = entry.size
+		var y := lane.position.y - 14.0 - (float(note.t) - t) * speed
+		node.position = Vector2(lane.position.x + 40.0 - note_size.x * 0.5, y - note_size.y * 0.5)
+		node.visible = y > -40.0 and y < h + 40.0 and not note.hit
+		if note.type == "hold":
+			node.size.y = maxf(note_size.y, float(note.dur) * speed)
 
 
 func _judged() -> int:

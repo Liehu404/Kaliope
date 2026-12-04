@@ -1,0 +1,53 @@
+[gd_scene format=4]
+
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="1_ou2xc"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_uh28c"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2t2t3"]
+render_priority = 0
+shader = ExtResource("1_ou2xc")
+shader_parameter/line_color = Color(0.078431375, 0.0627451, 0.16862746, 1)
+shader_parameter/width = 1.7
+shader_parameter/radial = true
+shader_parameter/ghost = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jbqef"]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_2t2t3")
+shader = ExtResource("2_uh28c")
+shader_parameter/pal_idx = -1
+shader_parameter/boost = null
+shader_parameter/base = Color(0.9098039, 0.6509804, 0.34117648, 1)
+shader_parameter/shade_tint = Color(0.46274507, 0.29568627, 0.3529412, 1)
+shader_parameter/flash_color = null
+shader_parameter/flash = null
+shader_parameter/ghost = null
+shader_parameter/pulse = null
+shader_parameter/dots_size = null
+shader_parameter/rim_amount = null
+shader_parameter/stripes = null
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_tl82o"]
+_surfaces = [{
+"aabb": AABB(-0.09749279, -0.1, -0.075, 0.19498558, 0.2, 0.15),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 168,
+"vertex_data": PackedByteArray("AAAAAAAAAACamZk9ArgxPbeEuL2amZk9UOjhIs3MzL2amZk9AAAAAAAAAACamZm9UOjhIs3MzL2amZm9ArgxPbeEuL2amZm9UOjhIs3MzL2amZk9ArgxPbeEuL2amZk9ArgxPbeEuL2amZm9UOjhIs3MzL2amZk9ArgxPbeEuL2amZm9UOjhIs3MzL2amZm9AAAAAAAAAACamZk9fR6gPaVhf72amZk9ArgxPbeEuL2amZk9AAAAAAAAAACamZm9ArgxPbeEuL2amZm9fR6gPaVhf72amZm9ArgxPbeEuL2amZk9fR6gPaVhf72amZk9fR6gPaVhf72amZm9ArgxPbeEuL2amZk9fR6gPaVhf72amZm9ArgxPbeEuL2amZm9AAAAAAAAAACamZk9TarHPQZKtryamZk9fR6gPaVhf72amZk9AAAAAAAAAACamZm9fR6gPaVhf72amZm9TarHPQZKtryamZm9fR6gPaVhf72amZk9TarHPQZKtryamZk9TarHPQZKtryamZm9fR6gPaVhf72amZk9TarHPQZKtryamZm9fR6gPaVhf72amZm9AAAAAAAAAACamZk9TarHPQZKtjyamZk9TarHPQZKtryamZk9AAAAAAAAAACamZm9TarHPQZKtryamZm9TarHPQZKtjyamZm9TarHPQZKtryamZk9TarHPQZKtjyamZk9TarHPQZKtjyamZm9TarHPQZKtryamZk9TarHPQZKtjyamZm9TarHPQZKtryamZm9AAAAAAAAAACamZk9fR6gPaVhfz2amZk9TarHPQZKtjyamZk9AAAAAAAAAACamZm9TarHPQZKtjyamZm9fR6gPaVhfz2amZm9TarHPQZKtjyamZk9fR6gPaVhfz2amZk9fR6gPaVhfz2amZm9TarHPQZKtjyamZk9fR6gPaVhfz2amZm9TarHPQZKtjyamZm9AAAAAAAAAACamZk9ArgxPbeEuD2amZk9fR6gPaVhfz2amZk9AAAAAAAAAACamZm9fR6gPaVhfz2amZm9ArgxPbeEuD2amZm9fR6gPaVhfz2amZk9ArgxPbeEuD2amZk9ArgxPbeEuD2amZm9fR6gPaVhfz2amZk9ArgxPbeEuD2amZm9fR6gPaVhfz2amZm9AAAAAAAAAACamZk9UOjhIs3MzD2amZk9ArgxPbeEuD2amZk9AAAAAAAAAACamZm9ArgxPbeEuD2amZm9UOjhIs3MzD2amZm9ArgxPbeEuD2amZk9UOjhIs3MzD2amZk9UOjhIs3MzD2amZm9ArgxPbeEuD2amZk9UOjhIs3MzD2amZm9ArgxPbeEuD2amZm9AAAAAAAAAACamZk9ArgxvbeEuD2amZk9UOjhIs3MzD2amZk9AAAAAAAAAACamZm9UOjhIs3MzD2amZm9ArgxvbeEuD2amZm9UOjhIs3MzD2amZk9ArgxvbeEuD2amZk9ArgxvbeEuD2amZm9UOjhIs3MzD2amZk9ArgxvbeEuD2amZm9UOjhIs3MzD2amZm9AAAAAAAAAACamZk9fR6gvaVhfz2amZk9ArgxvbeEuD2amZk9AAAAAAAAAACamZm9ArgxvbeEuD2amZm9fR6gvaVhfz2amZm9ArgxvbeEuD2amZk9fR6gvaVhfz2amZk9fR6gvaVhfz2amZm9ArgxvbeEuD2amZk9fR6gvaVhfz2amZm9ArgxvbeEuD2amZm9AAAAAAAAAACamZk9TarHvQZKtjyamZk9fR6gvaVhfz2amZk9AAAAAAAAAACamZm9fR6gvaVhfz2amZm9TarHvQZKtjyamZm9fR6gvaVhfz2amZk9TarHvQZKtjyamZk9TarHvQZKtjyamZm9fR6gvaVhfz2amZk9TarHvQZKtjyamZm9fR6gvaVhfz2amZm9AAAAAAAAAACamZk9TarHvQZKtryamZk9TarHvQZKtjyamZk9AAAAAAAAAACamZm9TarHvQZKtjyamZm9TarHvQZKtryamZm9TarHvQZKtjyamZk9TarHvQZKtryamZk9TarHvQZKtryamZm9TarHvQZKtjyamZk9TarHvQZKtryamZm9TarHvQZKtjyamZm9AAAAAAAAAACamZk9fR6gvaVhf72amZk9TarHvQZKtryamZk9AAAAAAAAAACamZm9TarHvQZKtryamZm9fR6gvaVhf72amZm9TarHvQZKtryamZk9fR6gvaVhf72amZk9fR6gvaVhf72amZm9TarHvQZKtryamZk9fR6gvaVhf72amZm9TarHvQZKtryamZm9AAAAAAAAAACamZk9ArgxvbeEuL2amZk9fR6gvaVhf72amZk9AAAAAAAAAACamZm9fR6gvaVhf72amZm9ArgxvbeEuL2amZm9fR6gvaVhf72amZk9ArgxvbeEuL2amZk9ArgxvbeEuL2amZm9fR6gvaVhf72amZk9ArgxvbeEuL2amZm9fR6gvaVhf72amZm9AAAAAAAAAACamZk9UOjhIs3MzL2amZk9ArgxvbeEuL2amZk9AAAAAAAAAACamZm9ArgxvbeEuL2amZm9UOjhIs3MzL2amZm9ArgxvbeEuL2amZk9UOjhIs3MzL2amZk9UOjhIs3MzL2amZm9ArgxvbeEuL2amZk9UOjhIs3MzL2amZm9ArgxvbeEuL2amZm9/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAyJfJFwYclrTIl8kXBhyWtMiXyRcGHJa0yJfJFwYclrTIl8kXBhyWtMiXyRcGHJa0/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAybjJOGVLBqvJuMk4ZUsGq8m4yThlSwarybjJOGVLBqvJuMk4ZUsGq8m4yThlSwar/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAZNZkVqxuAq5k1mRWrG4CrmTWZFasbgKuZNZkVqxuAq5k1mRWrG4CrmTWZFasbgKu/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAZNaaqaxu+9Fk1pqprG770WTWmqmsbvvRZNaaqaxu+9Fk1pqprG770WTWmqmsbvvR/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAybg1x2VL+NTJuDXHZUv41Mm4NcdlS/jUybg1x2VL+NTJuDXHZUv41Mm4NcdlS/jU/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAyJc16AYcZ8vIlzXoBhxny8iXNegGHGfLyJc16AYcZ8vIlzXoBhxny8iXNegGHGfL/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCANmg16AYclrQ2aDXoBhyWtDZoNegGHJa0Nmg16AYclrQ2aDXoBhyWtDZoNegGHJa0/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCANUc1x2VLBqs1RzXHZUsGqzVHNcdlSwarNUc1x2VLBqs1RzXHZUsGqzVHNcdlSwar/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAmimaqaxuAq6aKZqprG4CrpopmqmsbgKumimaqaxuAq6aKZqprG4CrpopmqmsbgKu/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCAmilkVqxu+9GaKWRWrG770ZopZFasbvvRmilkVqxu+9GaKWRWrG770ZopZFasbvvR/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCANUfJOGVL+NQ1R8k4ZUv41DVHyThlS/jUNUfJOGVL+NQ1R8k4ZUv41DVHyThlS/jU/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCANmjJFwYcZ8s2aMkXBhxnyzZoyRcGHGfLNmjJFwYcZ8s2aMkXBhxnyzZoyRcGHGfL")
+}]
+
+[node name="Shaker" type="Node3D" unique_id=2122345288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.81, 0.39)
+
+[node name="RightRattle" type="MeshInstance3D" parent="." unique_id=1204005119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.07)
+material_override = SubResource("ShaderMaterial_jbqef")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_tl82o")
+
+[node name="LeftRattle" type="MeshInstance3D" parent="." unique_id=783645228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.07)
+material_override = SubResource("ShaderMaterial_jbqef")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_tl82o")

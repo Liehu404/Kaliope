@@ -1,13 +1,29 @@
+@tool
 class_name Hud
 extends Control
 
 const INK := Color("171423")
-const PANEL := Color(.063,.055,.095,.97)
 const PAPER := Color("F6EDDD")
 const MUTED := Color("ABA5B6")
 const GOLD := Color("FFDD74")
 const PAST := 1.15
 const AHEAD := 5.85
+const PREVIEW_SCORE := preload("res://data/live_score.json")
+const BUILTIN_SONG := preload("res://data/song.json")
+const CHINESE_FONT := preload("res://assets/fonts/chinese.tres")
+const NUMBER_FONT := preload("res://assets/fonts/Anton-Regular.ttf")
+
+@export_group("Score Layout")
+@export var track_top := 113.0
+@export var track_bottom := 107.0
+@export var label_width := 205.0
+@export var right_margin := 28.0
+@export var lane_inset := 15.0
+
+@onready var score_panel: ColorRect = $ScorePanel
+@onready var section_card: ColorRect = $SectionCard
+@onready var prompt_card: ColorRect = $PromptCard
+@onready var _prompt_width := prompt_card.size.x
 
 var tracks: Array
 var played: Array[Dictionary]
@@ -39,8 +55,14 @@ func setup(rows: Array, marks: Array[Dictionary], peaks: Array) -> void:
 		_traces.append(PackedVector2Array())
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if Engine.is_editor_hint():
+		var preview_marks: Array[Dictionary] = []
+		for track in PREVIEW_SCORE.data.tracks:
+			preview_marks.append({})
+		setup(PREVIEW_SCORE.data.tracks, preview_marks, PREVIEW_SCORE.data.bed)
+		section_name = "前奏"
+		guide_lane = 0
+		guide_beat = 0.0
 
 func strike(lane: int, landed: bool) -> void:
 	_energy[lane] = 1.0
@@ -53,6 +75,10 @@ func select_pad(device: int, lane: int) -> void:
 		_pads[device] = lane
 
 func _process(dt: float) -> void:
+	if Engine.is_editor_hint():
+		queue_redraw()
+		return
+	prompt_card.size.x = minf(_prompt_width, panel_rect().position.x - 2 * prompt_card.position.x)
 	for i in _energy.size():
 		_energy[i] = move_toward(_energy[i],0,dt*2.5)
 	if beat-_trace_beat>=.06:
@@ -67,16 +93,15 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func panel_rect() -> Rect2:
-	var w := maxf(1040, size.x*.55)
-	return Rect2(size.x-w-38,50,w,size.y-100)
+	return score_panel.get_rect()
 
 func _row_height() -> float:
-	return (panel_rect().size.y-220)/maxi(1,tracks.size())
+	return (panel_rect().size.y - track_top - track_bottom) / maxi(1, tracks.size())
 
 func row_rect(index: int) -> Rect2:
 	var box := panel_rect()
 	var h := _row_height()
-	return Rect2(box.position.x+15,box.position.y+113+index*h,box.size.x-30,h)
+	return Rect2(box.position.x + lane_inset, box.position.y + track_top + index * h, box.size.x - 2 * lane_inset, h)
 
 func on_score(pos: Vector2) -> bool:
 	return panel_rect().has_point(pos)
@@ -88,7 +113,10 @@ func lane_at(pos: Vector2) -> int:
 	return -1
 
 func _text(msg: String, pos: Vector2, px: int, col: Color, family := "cn") -> void:
-	draw_string(G.font(family),pos,msg,HORIZONTAL_ALIGNMENT_LEFT,-1,px,col)
+	var font: Font = NUMBER_FONT if family == "num" else CHINESE_FONT
+	if not Engine.is_editor_hint():
+		font = G.font(family)
+	draw_string(font, pos, msg, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
 func _diamond(pos: Vector2, r: float, color: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([pos+Vector2(0,-r),pos+Vector2(r,0),pos+Vector2(0,r),pos+Vector2(-r,0)]),color)
@@ -100,14 +128,9 @@ func _draw() -> void:
 	if tracks.is_empty():
 		return
 	var box := panel_rect()
-	var left := box.position.x+205
-	var right := box.end.x-28
+	var left := box.position.x + label_width
+	var right := box.end.x - right_margin
 	var mark := _x(beat,left,right)
-	draw_rect(Rect2(box.position+Vector2(9,10),box.size),Color(.025,.02,.04,.50))
-	draw_rect(box,PANEL)
-	draw_rect(Rect2(box.position,Vector2(box.size.x,3)),GOLD)
-	_text("现场总谱",box.position+Vector2(26,54),43,PAPER)
-	_text("点轨即奏   /   数字键 1–0",Vector2(right-271,box.position.y+48),25,MUTED)
 	var top := row_rect(0).position.y
 	var bottom := row_rect(tracks.size()-1).end.y
 	for i in tracks.size():
@@ -137,10 +160,11 @@ func _draw() -> void:
 			_text("%02d" % (floori(tick/4.0)+1),Vector2(tx+4,top-13),23,MUTED,"num")
 	var bed_y := bottom+42
 	_text("伴奏",Vector2(box.position.x+77,bed_y+8),25,MUTED)
-	for j in range(ceili((beat-PAST+Clock.lead)*4),floori((beat+AHEAD+Clock.lead)*4)+1):
+	var lead := float(BUILTIN_SONG.data.lead_beats) if Engine.is_editor_hint() else Clock.lead
+	for j in range(ceili((beat-PAST+lead)*4),floori((beat+AHEAD+lead)*4)+1):
 		if j<0 or j>=bed.size():
 			continue
-		var xx := _x(j*.25-Clock.lead,left,right)
+		var xx := _x(j*.25-lead,left,right)
 		var amp := maxf(1.5,float(bed[j])*16)
 		draw_line(Vector2(xx,bed_y-amp),Vector2(xx,bed_y+amp),Color("A5A2AD"),4,true)
 	draw_line(Vector2(mark,top-12),Vector2(mark,bed_y+21),GOLD,2,true)
@@ -148,9 +172,8 @@ func _draw() -> void:
 	for i in tracks.size():
 		_draw_notes(i,left,right,mark)
 	draw_line(Vector2(box.position.x+22,bottom+72),Vector2(right,bottom+72),Color("453F50"),1)
-	_text("◆  主拍",Vector2(box.position.x+27,box.end.y-11),21,GOLD)
 	_text("合拍  %d" % hits,Vector2(right-154,box.end.y-11),23,PAPER)
-	_draw_stage_info(box.position.x)
+	_draw_stage_info()
 
 func _draw_notes(lane: int, left: float, right: float, mark: float) -> void:
 	var row := row_rect(lane)
@@ -204,18 +227,17 @@ func _draw_notes(lane: int, left: float, right: float, mark: float) -> void:
 		draw_arc(Vector2(mark,cy),12+(1-energy)*18,0,TAU,32,Color(col,energy),3,true)
 		draw_circle(Vector2(mark,cy),5+energy*4,PAPER if _landed[lane] else col,true,-1,true)
 
-func _draw_stage_info(limit_x: float) -> void:
-	var x := 41.0
-	draw_rect(Rect2(x,53,235,88),Color(.065,.055,.085,.90))
-	_text(section_name,Vector2(x+16,94),37,PAPER)
-	_text("%02d  /  %d" % [bar,int(Clock.song.bars)],Vector2(x+18,128),25,GOLD,"num")
-	var y := size.y-145
-	var w := minf(480,limit_x-2*x)
-	draw_rect(Rect2(x,y,w,93),Color(.057,.049,.082,.95))
-	var ready := absf(guide_beat-beat)*Clock.beat_len<=.24
-	draw_rect(Rect2(x,y,5,93),GOLD if ready else MUTED)
-	draw_rect(Rect2(x+18,y+23,83,46),GOLD if ready else Color("443D50"))
-	_text("空格",Vector2(x+31,y+56),29,INK if ready else PAPER)
-	var message := "尾奏" if guide_lane<0 else str(tracks[guide_lane].label)
-	_text(message,Vector2(x+117,y+53),39,PAPER)
-	_text("现在按" if ready else "跟主拍",Vector2(x+121,y+80),20,GOLD)
+func _draw_stage_info() -> void:
+	var section_origin := section_card.position
+	var bars := int(BUILTIN_SONG.data.bars) if Engine.is_editor_hint() else int(Clock.song.bars)
+	_text(section_name, section_origin + Vector2(16, 41), 37, PAPER)
+	_text("%02d  /  %d" % [bar, bars], section_origin + Vector2(18, 75), 25, GOLD, "num")
+	var prompt_origin := prompt_card.position
+	var beat_duration := 60.0 / float(BUILTIN_SONG.data.bpm) if Engine.is_editor_hint() else Clock.beat_len
+	var ready := absf(guide_beat - beat) * beat_duration <= .24
+	draw_rect(Rect2(prompt_origin, Vector2(5, prompt_card.size.y)), GOLD if ready else MUTED)
+	draw_rect(Rect2(prompt_origin + Vector2(18, 23), Vector2(83, 46)), GOLD if ready else Color("443D50"))
+	_text("空格", prompt_origin + Vector2(31, 56), 29, INK if ready else PAPER)
+	var message := "尾奏" if guide_lane < 0 else str(tracks[guide_lane].label)
+	_text(message, prompt_origin + Vector2(117, 53), 39, PAPER)
+	_text("现在按" if ready else "跟主拍", prompt_origin + Vector2(121, 80), 20, GOLD)

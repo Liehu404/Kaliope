@@ -1,6 +1,7 @@
 extends Node3D
 signal finished(completeness: float, hits: int)
 
+const LiveScore := preload("res://scenes/ui/live_score.tscn")
 const Band := preload("res://scripts/game/phrase_band.gd")
 const SCORE := preload("res://data/live_score.json")
 const EARLY := .24
@@ -9,7 +10,7 @@ const LANE_KEYS := [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0]
 var tracks: Array = SCORE.data.tracks
 var guide: Array = SCORE.data.guide
 var band := Band.new()
-var hud := Hud.new()
+var hud: Hud
 var rig: CamRig
 var stage: Stage
 var hits := 0
@@ -38,16 +39,15 @@ func start(camera: CamRig, venue: Stage) -> void:
 		_guide_beats[float(point[0])] = true
 	add_child(band)
 	band.note_played.connect(_note)
-	var overlay := CanvasLayer.new()
-	overlay.layer = 65
+	var overlay := LiveScore.instantiate()
+	hud = overlay.get_node("Hud")
+	hud.setup(tracks, played, SCORE.data.bed)
 	add_child(overlay)
-	overlay.add_child(hud)
-	hud.setup(tracks,played,SCORE.data.bed)
 	Clock.section_changed.connect(_section)
 	Clock.song_finished.connect(_finish)
 	Input.joy_connection_changed.connect(_joy_connection)
 	stage.set_performing(true)
-	stage.show_poster("KALIOPE","","num")
+	stage.show_poster(stage.title_text,"","num")
 	rig.live = true
 	rig.set_view("stage")
 	rig.subject = stage.focus_instrument("guitar")

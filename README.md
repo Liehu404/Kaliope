@@ -18,6 +18,17 @@ godot --path .
 
 首次打开时 Godot 会重建 `.godot/` 导入缓存（不入库）。所有运行时资源（音频、模型、谱面数据）都已包含在仓库中，无需额外生成步骤。
 
+## 在 Godot 编辑画面
+
+在左下角的文件系统双击 `res://scenes/main.tscn`，或直接打开对应子场景：
+
+- `scenes/stage.tscn` 的 `Band` 下可调整四位乐手站位。背景墙、地板、布景、光束和大字也在同一场景。
+- `scenes/band/` 下可编辑乐手、乐器模型实例和材质。乐手的演奏动作由脚本驱动。
+- `scenes/camera_rig.tscn` 的 `Views` 下可编辑标题、结算等机位。根节点 Inspector 的 **Live Framing** 用于调整演奏跟拍构图。
+- `scenes/ui/` 下可编辑标题菜单、现场总谱、导入曲目 HUD 和标谱界面。总谱左侧信息卡和右侧面板可在 2D 视图调整，轨道尺寸在 `Hud` 的 **Score Layout** 下调整。
+
+用 **F5** 查看演奏时的滚动音符、运镜和动画。
+
 ## 操作（主玩法：多轨即时演奏）
 
 | 输入 | 作用 |
@@ -32,7 +43,7 @@ godot --path .
 ## 目录结构
 
 ```
-scenes/        主场景 main.tscn、编辑器 editor.tscn
+scenes/        主场景、舞台、镜头、乐手、游戏 UI 和标谱器
 scripts/       core（全局单例/材质/几何）、game（判定/轨道/乐手/相机）、
                inst（乐器）、ui、song（导入与解析）、editor
 shaders/       噪声液化背景、三渲二 toon、轮廓线、后期等
@@ -42,11 +53,13 @@ data/          song.json（原谱）、live_score / live_voices / live_arrangeme
 docs/          玩法设计、美术方向、现场演奏需求
 tools/         谱面与音频生成脚本（Python）
 tests/         Godot headless 回归测试
-addons/godot_ai/  Godot AI MCP 插件（MIT）
+third_party/godot_ai/  Godot AI MCP 插件参考副本（MIT）
 ```
 
 ## 文档
 
+- [开发规范](docs/development-standards.md) — 场景与代码职责、开发流程和验收
+- [包体管理规范](docs/package-management.md) — 资源分发边界、体积基线和发布验收
 - [`docs/live-performance.md`](docs/live-performance.md) — 当前主玩法需求
 - [`docs/gameplay-design.md`](docs/gameplay-design.md) — 完整玩法设计
 - [`docs/art-style.md`](docs/art-style.md) — 美术方向、色板、运动规则
@@ -78,4 +91,4 @@ python render_phrases.py       # -> data/phrase_score.json, audio/phrases/
 
 ## 许可
 
-第三方库保留各自许可（`addons/godot_ai/LICENSE` 为 MIT）。项目的自有代码与素材未声明开放许可，默认保留所有权利。
+第三方库保留各自许可（`third_party/godot_ai/LICENSE` 为 MIT）。项目的自有代码与素材未声明开放许可，默认保留所有权利。

@@ -1,25 +1,29 @@
 extends Node3D
 
-const ROLES := {"guitar":"electric_guitar","bass":"electric_bass","keys":"electric_keys","drummer":"drum_kit"}
-const MATERIALS := {
-	"Cloth":"323246", "Skin":"625E74", "Hair":"221F32", "Trim":"49485C",
-	"Enamel":"EF784F", "Ivory":"FFF0CF", "Maple":"C98553", "Steel":"96ABAD",
-	"Rubber":"242838", "Brass":"DAAF61",
+const SPARE_INSTRUMENTS := {
+	"marimba": preload("res://scenes/band/marimba.tscn"),
+	"harp": preload("res://scenes/band/harp.tscn"),
+	"wind": preload("res://scenes/band/wind.tscn"),
+	"bow": preload("res://scenes/band/bow.tscn"),
+	"chords": preload("res://scenes/band/chords.tscn"),
+	"shaker": preload("res://scenes/band/shaker.tscn"),
 }
-var role := ""
-var instrument := ""
-var rig: Node3D
-var torso: Node3D
-var head: Node3D
-var gear: Node3D
+
+@export_enum("guitar", "bass", "keys", "drummer") var role := "guitar"
+@export var phase := 0.0
+
+@onready var instrument := role
+@onready var rig: Node3D = $Model
+@onready var torso: Node3D = rig.find_child("Torso")
+@onready var head: Node3D = torso.get_node("Head")
+@onready var gear: Node3D = torso.get_node("Instrument") if role in ["guitar", "bass"] else $Instrument
+
 var spare: Node3D
 var upper: Array[Node3D] = []
 var fore: Array[Node3D] = []
 var hands: Array[Node3D] = []
-var _palette := {}
 var _strings: ImmediateMesh
 var _vibration := PackedFloat32Array([0,0,0,0])
-var _phase := 0.0
 var _stroke := 1.0
 var _power := 0.0
 var _lane := 1.5
@@ -30,51 +34,13 @@ var calling := false
 var _raised := 0.0
 
 
-func setup(which: String, phase: float) -> void:
-	role = which
-	instrument = which
-	_phase = phase
-	rig = _model(which)
-	add_child(rig)
-	torso = rig.find_child("Torso", true, false)
-	head = rig.find_child("Head", true, false)
+func _ready() -> void:
 	for side in ["R", "L"]:
-		upper.append(rig.find_child("Upper" + side, true, false))
-		fore.append(rig.find_child("Fore" + side, true, false))
-		hands.append(rig.find_child("Hand" + side, true, false))
-	gear = _model(ROLES[role])
-	if role in ["guitar", "bass"]:
-		torso.add_child(gear)
-		gear.position = Vector3(-0.24, 1.61, 0.37)
-		gear.rotation.z = deg_to_rad(22 if role == "guitar" else 32)
-		_strings = ImmediateMesh.new()
-		Mat.mesh(gear,_strings,Mat.flat(Color("FFF2AA"),1.15))
-	else:
-		add_child(gear)
-		if role == "keys":
-			gear.position = Vector3(0,1.53,0.48)
-
-
-func _model(asset: String) -> Node3D:
-	var scene: PackedScene = load("res://assets/band/%s.glb" % asset)
-	var node: Node3D = scene.instantiate()
-	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
-		for i in mesh.mesh.get_surface_count():
-			var imported := mesh.mesh.surface_get_material(i)
-			if imported == null:
-				continue
-			var key := imported.resource_name.get_slice(".", 0)
-			if not _palette.has(key):
-				var m := ShaderMaterial.new()
-				m.shader = preload("res://shaders/band_ink.gdshader")
-				var pigment := Color(MATERIALS.get(key,"69737F"))
-				if key == "Enamel" and role == "bass":
-					pigment = Color("67C9AE")
-				m.set_shader_parameter("pigment", pigment)
-				m.set_shader_parameter("figure", float(key in ["Skin","Cloth","Hair","Trim"]))
-				_palette[key] = m
-			mesh.set_surface_override_material(i, _palette[key])
-	return node
+		upper.append(torso.get_node("Upper" + side))
+		fore.append(upper.back().get_node("Fore" + side))
+		hands.append(fore.back().get_node("Hand" + side))
+	if gear.has_node("VibratingStrings"):
+		_strings = gear.get_node("VibratingStrings").mesh
 
 
 func play(lane: float, velocity: float, direction := 1.0) -> void:
@@ -90,16 +56,16 @@ func _process(dt: float) -> void:
 		return
 	_stroke = minf(1.0, _stroke + dt * 3.8)
 	var beat := Clock.beat * TAU
-	var groove := sin(beat * 0.5 + _phase)
+	var groove := sin(beat * 0.5 + phase)
 	var hit := (1.0 - _stroke) * _power
 	var lean := -0.106 if role=="guitar" else (0.13 if role=="bass" else 0.0)
 	var attack := sin(_stroke * PI * 1.55) * hit
 	torso.rotation = Vector3(-0.035 + 0.021 * groove - attack * 0.065,
-			sin(beat * 0.125 + _phase) * 0.042, lean + 0.033 * groove + attack * 0.082)
+			sin(beat * 0.125 + phase) * 0.042, lean + 0.033 * groove + attack * 0.082)
 	var hip := Vector3(0,1.43,0)
 	torso.position = hip - torso.basis*hip + Vector3.UP*(0.019*groove-0.027*hit)
-	head.rotation = Vector3(0.10 + 0.048 * sin(beat + _phase) + hit * 0.11,
-			(0.18 if role=="guitar" else -0.13) + 0.23 * sin(beat * 0.0625 + _phase), -torso.rotation.z * 0.62)
+	head.rotation = Vector3(0.10 + 0.048 * sin(beat + phase) + hit * 0.11,
+			(0.18 if role=="guitar" else -0.13) + 0.23 * sin(beat * 0.0625 + phase), -torso.rotation.z * 0.62)
 	var right := Vector3(-0.32,1.65,0.49)
 	var left := Vector3(0.48,1.93,0.48)
 	match instrument:
@@ -129,7 +95,7 @@ func _process(dt: float) -> void:
 			left = Vector3(0.11,2.22-attack*.05,0.46)
 		"bow":
 			left = Vector3(0.54,2.36,0.43)
-			right = Vector3(-0.41 + 0.31*sin(beat+_phase)*float(held),2.03,0.51)
+			right = Vector3(-0.41 + 0.31*sin(beat+phase)*float(held),2.03,0.51)
 		"harp":
 			left = Vector3(0.40,2.10+0.13*groove,0.41)
 			right = Vector3(-0.12+0.14*hit,1.71+0.21*_lane,0.46)
@@ -201,61 +167,16 @@ func show_instrument(which: String) -> void:
 		spare = null
 	if gear.visible:
 		return
-	spare = Node3D.new()
+	var scene: PackedScene = SPARE_INSTRUMENTS.get(which)
+	if scene == null:
+		return
+	spare = scene.instantiate()
 	torso.add_child(spare)
-	spare.position = Vector3(0, 1.81, 0.39)
-	var enamel := Mat.toon(Color("E8A657"), -1, 1.7, true)
-	var ivory := Mat.flat(G.PAPER)
-	var ink := Mat.toon(Color("263447"), -1, 1.1)
-	match which:
-		"marimba":
-			spare.position = Vector3(0,1.54,.59)
-			Mat.mesh(spare,Geo.box(1.66,.10,.38),ink,Vector3.ZERO)
-			for i in 12:
-				var h := lerpf(.50,.32,i/11.0)
-				Mat.mesh(spare,Geo.box(.115,.075,h),enamel,Vector3((i-5.5)*.132,.092,0))
-		"harp":
-			_rod(Vector3(-0.45,-0.39,0),Vector3(0.42,0.82,0),0.052,enamel)
-			_rod(Vector3(0.42,0.82,0),Vector3(0.45,-0.42,0),0.07,enamel)
-			_rod(Vector3(-0.45,-0.39,0),Vector3(0.45,-0.42,0),0.09,enamel)
-			for i in 7:
-				var x := -0.30 + 0.104*i
-				_rod(Vector3(x,-0.36,0),Vector3(x,-0.23+0.143*i,0),0.008,ivory)
-		"wind":
-			var pts := [Vector3(0.03,0.97,-0.12),Vector3(0.17,0.83,0.01),Vector3(0.20,0.44,0.10),Vector3(-0.05,-0.27,0.12),Vector3(-0.24,-0.32,0.13),Vector3(-0.33,-0.18,0.17),Vector3(-0.34,0.07,0.23)]
-			for i in range(pts.size()-1):
-				_rod(pts[i],pts[i+1],0.039+0.007*i,enamel)
-			var bell := CylinderMesh.new()
-			bell.top_radius = 0.20
-			bell.bottom_radius = 0.075
-			bell.height = 0.25
-			Mat.mesh(spare,bell,enamel,pts.back()+Vector3.UP*0.1)
-		"bow":
-			Mat.mesh(spare,Geo.prism(12,0.20,0.11),enamel,Vector3(-0.12,0.41,0))
-			Mat.mesh(spare,Geo.prism(12,0.16,0.11),enamel,Vector3(0.10,0.45,0))
-			_rod(Vector3(0.07,0.45,0),Vector3(0.70,0.62,0),0.049,ink)
-			_rod(Vector3(-0.41,-0.08,0.11),Vector3(0.18,0.85,0.11),0.018,ivory)
-		"chords":
-			for i in 10:
-				Mat.mesh(spare,Geo.box(0.055,0.53 if i%2 == 0 else 0.47,0.25),ink if i%2 == 0 else ivory,Vector3(-0.27+i*0.059,0,0))
-			for sign_value in [-1,1]:
-				Mat.mesh(spare,Geo.box(0.16,0.65,0.32),enamel,Vector3(sign_value*0.36,0,0))
-		"shaker":
-			for i in 2:
-				var rattle := Mat.mesh(spare,Geo.prism(14,0.10,0.15),enamel)
-				rattle.reparent(hands[i],false)
-				rattle.position = Vector3(0,-0.20,0.07)
-				spare.tree_exiting.connect(rattle.queue_free,CONNECT_ONE_SHOT)
-
-
-func _rod(a: Vector3,b: Vector3,r: float,mat: Material) -> void:
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = r
-	cyl.bottom_radius = r
-	cyl.height = a.distance_to(b)
-	cyl.radial_segments = 10
-	var m := Mat.mesh(spare,cyl,mat,(a+b)*0.5)
-	m.basis = _along(b-a)
+	if which == "shaker":
+		for i in hands.size():
+			var rattle: Node3D = spare.get_node(["RightRattle", "LeftRattle"][i])
+			rattle.reparent(hands[i], false)
+			spare.tree_exiting.connect(rattle.queue_free, CONNECT_ONE_SHOT)
 
 
 func drum_spot(id: int) -> Vector3:

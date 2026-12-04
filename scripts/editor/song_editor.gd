@@ -13,6 +13,8 @@ extends Control
 ##   鼠标          点击空白移动播放头；点击音符选中；拖动框选；双击切换长按
 ##   按钮          清空区间 / 清空轨 / 全部清空 / 对齐节拍 / 保存 / 试玩
 
+const EditorLayout := preload("res://scenes/ui/song_editor.tscn")
+
 const SPAN := 8.0
 const LOOKBACK := 0.3
 const LANE_NAMES := ["鼓", "吉他", "钢琴"]
@@ -63,37 +65,42 @@ func _fill_duration() -> void:
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = G.INK
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	col.add_theme_constant_override("separation", 8)
-	add_child(col)
-	col.add_child(_toolbar())
-
-	_wave = Control.new()
-	_wave.custom_minimum_size = Vector2(0, 110)
+	var view := EditorLayout.instantiate()
+	add_child(view)
+	var layout := view.get_node("Layout")
+	var toolbar := layout.get_node("Toolbar")
+	var selection_bar := layout.get_node("Selection")
+	var transport := layout.get_node("Transport")
+	toolbar.get_node("Title").text += " · " + str(chart.get("title", song_id))
+	_wave = layout.get_node("Waveform")
+	_tl = layout.get_node("Timeline")
+	_marquee = _tl.get_node("Marquee")
+	_sel_label = selection_bar.get_node("Details")
+	_status = transport.get_node("Status")
 	_wave.draw.connect(_draw_wave)
-	col.add_child(_wave)
-
-	_tl = Control.new()
-	_tl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tl.draw.connect(_draw_timeline)
 	_tl.gui_input.connect(_on_tl_input)
-	_tl.mouse_default_cursor_shape = Control.CURSOR_CROSS
-	col.add_child(_tl)
 
-	_marquee = ColorRect.new()
-	_marquee.color = Color(0.29, 0.82, 1.0, 0.18)
-	_marquee.visible = false
-	_marquee.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tl.add_child(_marquee)
-
-	col.add_child(_selbar())
-	col.add_child(_transport())
+	toolbar.get_node("ClearRegion").pressed.connect(_clear_region)
+	toolbar.get_node("ClearLane").pressed.connect(_clear_lane)
+	toolbar.get_node("ClearAll").pressed.connect(_clear_all)
+	toolbar.get_node("Save").pressed.connect(_save)
+	toolbar.get_node("Playtest").pressed.connect(_playtest)
+	toolbar.get_node("Back").pressed.connect(_back)
+	selection_bar.get_node("Delete").pressed.connect(_delete_selection)
+	selection_bar.get_node("Snap").pressed.connect(_snap)
+	selection_bar.get_node("Hold").pressed.connect(_to_hold)
+	selection_bar.get_node("Tap").pressed.connect(_to_tap)
+	selection_bar.get_node("Deselect").pressed.connect(_deselect)
+	selection_bar.get_node("SetLoop").pressed.connect(_set_loop_from_selection)
+	transport.get_node("Play").pressed.connect(toggle_play)
+	transport.get_node("Lane").item_selected.connect(func(index: int):
+		lane = index
+		_refresh()
+	)
+	transport.get_node("HalfSpeed").pressed.connect(_set_speed.bind(0.5))
+	transport.get_node("NormalSpeed").pressed.connect(_set_speed.bind(1.0))
+	transport.get_node("DoubleSpeed").pressed.connect(_set_speed.bind(2.0))
 
 	_player = AudioStreamPlayer.new()
 	_player.bus = "Bed"
@@ -103,99 +110,9 @@ func _build() -> void:
 	add_child(_player)
 
 
-func _toolbar() -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	var title := Label.new()
-	title.text = "标谱 · " + str(chart.get("title", song_id))
-	title.add_theme_font_override("font", G.font("cn"))
-	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", G.PAPER)
-	row.add_child(title)
-	row.add_child(_spacer())
-	for spec in [
-		["清空区间", _clear_region], ["清空当前轨", _clear_lane], ["全部清空", _clear_all],
-		["保存", _save], ["试玩", _playtest], ["返回", _back],
-	]:
-		var b := Button.new()
-		b.text = spec[0]
-		b.pressed.connect(spec[1])
-		_style_button(b)
-		row.add_child(b)
-	return row
-
-
-func _selbar() -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	var l := Label.new()
-	l.text = "选中"
-	l.add_theme_color_override("font_color", G.GRAY)
-	l.add_theme_font_override("font", G.font("cn"))
-	row.add_child(l)
-	_sel_label = Label.new()
-	_sel_label.text = "无"
-	_sel_label.add_theme_color_override("font_color", G.GOLD)
-	_sel_label.add_theme_font_override("font", G.font("cn"))
-	row.add_child(_sel_label)
-	for spec in [
-		["清空选中", _delete_selection], ["对齐节拍", _snap], ["转长按", _to_hold],
-		["转点击", _to_tap], ["取消选择", _deselect], ["用选中范围设区间", _set_loop_from_selection],
-	]:
-		var b := Button.new()
-		b.text = spec[0]
-		b.pressed.connect(spec[1])
-		_style_button(b)
-		row.add_child(b)
-	return row
-
-
-func _transport() -> Control:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	var play := Button.new()
-	play.text = "▶"
-	play.pressed.connect(toggle_play)
-	_style_button(play)
-	row.add_child(play)
-	_status = Label.new()
-	_status.add_theme_font_override("font", G.font("cn"))
-	_status.add_theme_color_override("font_color", G.PAPER)
-	row.add_child(_status)
-	row.add_child(_spacer())
-	var lane_sel := OptionButton.new()
-	for i in 3:
-		lane_sel.add_item("%s  %s" % [LANE_NAMES[i], OS.get_keycode_string(LANE_KEYS[i])], i)
-	lane_sel.item_selected.connect(func(i): lane = i; _refresh())
-	row.add_child(lane_sel)
-	for spec in [["0.5x", 0.5], ["1x", 1.0], ["2x", 2.0]]:
-		var b := Button.new()
-		b.text = spec[0]
-		b.pressed.connect(func(): speed = spec[1]; _refresh())
-		_style_button(b)
-		row.add_child(b)
-	return row
-
-
-func _spacer() -> Control:
-	var c := Control.new()
-	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return c
-
-
-func _style_button(b: Button) -> void:
-	b.add_theme_font_override("font", G.font("cn"))
-	b.add_theme_font_size_override("font_size", 16)
-	var s := StyleBoxFlat.new()
-	s.bg_color = G.PAPER
-	s.border_color = G.INK
-	s.set_border_width_all(2)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 6
-	s.content_margin_bottom = 6
-	b.add_theme_stylebox_override("normal", s)
-	b.add_theme_color_override("font_color", G.INK)
+func _set_speed(value: float) -> void:
+	speed = value
+	_refresh()
 
 
 # ---------------------------------------------------------------- transport
@@ -439,8 +356,8 @@ func _back() -> void:
 func _close() -> void:
 	if _player != null:
 		_player.stop()
-	if get_parent() != null and get_parent().has_method("_setup_title_buttons"):
-		get_parent()._setup_title_buttons()
+	if get_parent() != null and get_parent().has_method("refresh_song_list"):
+		get_parent().refresh_song_list()
 	queue_free()
 
 
