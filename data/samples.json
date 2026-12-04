@@ -1,0 +1,567 @@
+{
+ "acc_Am.wav": {
+  "loop": true,
+  "midi": 57,
+  "pitched": true
+ },
+ "acc_C.wav": {
+  "loop": true,
+  "midi": 60,
+  "pitched": true
+ },
+ "acc_Dm.wav": {
+  "loop": true,
+  "midi": 62,
+  "pitched": true
+ },
+ "acc_F.wav": {
+  "loop": true,
+  "midi": 53,
+  "pitched": true
+ },
+ "acc_G.wav": {
+  "loop": true,
+  "midi": 55,
+  "pitched": true
+ },
+ "air.wav": {
+  "loop": true,
+  "midi": null,
+  "pitched": false
+ },
+ "bass_29.ogg": {
+  "loop": false,
+  "midi": 29,
+  "pitched": true
+ },
+ "bass_31.ogg": {
+  "loop": false,
+  "midi": 31,
+  "pitched": true
+ },
+ "bass_33.ogg": {
+  "loop": false,
+  "midi": 33,
+  "pitched": true
+ },
+ "bass_35.ogg": {
+  "loop": false,
+  "midi": 35,
+  "pitched": true
+ },
+ "bass_36.ogg": {
+  "loop": false,
+  "midi": 36,
+  "pitched": true
+ },
+ "bass_38.ogg": {
+  "loop": false,
+  "midi": 38,
+  "pitched": true
+ },
+ "bass_40.ogg": {
+  "loop": false,
+  "midi": 40,
+  "pitched": true
+ },
+ "bass_41.ogg": {
+  "loop": false,
+  "midi": 41,
+  "pitched": true
+ },
+ "bass_43.ogg": {
+  "loop": false,
+  "midi": 43,
+  "pitched": true
+ },
+ "bass_45.ogg": {
+  "loop": false,
+  "midi": 45,
+  "pitched": true
+ },
+ "bass_47.ogg": {
+  "loop": false,
+  "midi": 47,
+  "pitched": true
+ },
+ "bass_48.ogg": {
+  "loop": false,
+  "midi": 48,
+  "pitched": true
+ },
+ "bass_50.ogg": {
+  "loop": false,
+  "midi": 50,
+  "pitched": true
+ },
+ "bell_65.ogg": {
+  "loop": false,
+  "midi": 65,
+  "pitched": true
+ },
+ "bell_67.ogg": {
+  "loop": false,
+  "midi": 67,
+  "pitched": true
+ },
+ "bell_69.ogg": {
+  "loop": false,
+  "midi": 69,
+  "pitched": true
+ },
+ "bell_71.ogg": {
+  "loop": false,
+  "midi": 71,
+  "pitched": true
+ },
+ "bell_72.ogg": {
+  "loop": false,
+  "midi": 72,
+  "pitched": true
+ },
+ "bell_74.ogg": {
+  "loop": false,
+  "midi": 74,
+  "pitched": true
+ },
+ "bell_76.ogg": {
+  "loop": false,
+  "midi": 76,
+  "pitched": true
+ },
+ "bell_77.ogg": {
+  "loop": false,
+  "midi": 77,
+  "pitched": true
+ },
+ "bell_79.ogg": {
+  "loop": false,
+  "midi": 79,
+  "pitched": true
+ },
+ "bell_81.ogg": {
+  "loop": false,
+  "midi": 81,
+  "pitched": true
+ },
+ "bell_83.ogg": {
+  "loop": false,
+  "midi": 83,
+  "pitched": true
+ },
+ "bell_84.ogg": {
+  "loop": false,
+  "midi": 84,
+  "pitched": true
+ },
+ "bell_86.ogg": {
+  "loop": false,
+  "midi": 86,
+  "pitched": true
+ },
+ "boom.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "bow_53.wav": {
+  "loop": true,
+  "midi": 53,
+  "pitched": true
+ },
+ "bow_55.wav": {
+  "loop": true,
+  "midi": 55,
+  "pitched": true
+ },
+ "bow_57.wav": {
+  "loop": true,
+  "midi": 57,
+  "pitched": true
+ },
+ "bow_59.wav": {
+  "loop": true,
+  "midi": 59,
+  "pitched": true
+ },
+ "bow_60.wav": {
+  "loop": true,
+  "midi": 60,
+  "pitched": true
+ },
+ "bow_62.wav": {
+  "loop": true,
+  "midi": 62,
+  "pitched": true
+ },
+ "bow_64.wav": {
+  "loop": true,
+  "midi": 64,
+  "pitched": true
+ },
+ "bow_65.wav": {
+  "loop": true,
+  "midi": 65,
+  "pitched": true
+ },
+ "bow_67.wav": {
+  "loop": true,
+  "midi": 67,
+  "pitched": true
+ },
+ "bow_69.wav": {
+  "loop": true,
+  "midi": 69,
+  "pitched": true
+ },
+ "bow_71.wav": {
+  "loop": true,
+  "midi": 71,
+  "pitched": true
+ },
+ "bow_72.wav": {
+  "loop": true,
+  "midi": 72,
+  "pitched": true
+ },
+ "bow_74.wav": {
+  "loop": true,
+  "midi": 74,
+  "pitched": true
+ },
+ "cheer.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "clap.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "drum_crash.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "drum_hat.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "drum_kick.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "drum_snare.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "drum_tom.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "harp_65.ogg": {
+  "loop": false,
+  "midi": 65,
+  "pitched": true
+ },
+ "harp_67.ogg": {
+  "loop": false,
+  "midi": 67,
+  "pitched": true
+ },
+ "harp_69.ogg": {
+  "loop": false,
+  "midi": 69,
+  "pitched": true
+ },
+ "harp_71.ogg": {
+  "loop": false,
+  "midi": 71,
+  "pitched": true
+ },
+ "harp_72.ogg": {
+  "loop": false,
+  "midi": 72,
+  "pitched": true
+ },
+ "harp_74.ogg": {
+  "loop": false,
+  "midi": 74,
+  "pitched": true
+ },
+ "harp_76.ogg": {
+  "loop": false,
+  "midi": 76,
+  "pitched": true
+ },
+ "harp_77.ogg": {
+  "loop": false,
+  "midi": 77,
+  "pitched": true
+ },
+ "harp_79.ogg": {
+  "loop": false,
+  "midi": 79,
+  "pitched": true
+ },
+ "harp_81.ogg": {
+  "loop": false,
+  "midi": 81,
+  "pitched": true
+ },
+ "harp_83.ogg": {
+  "loop": false,
+  "midi": 83,
+  "pitched": true
+ },
+ "harp_84.ogg": {
+  "loop": false,
+  "midi": 84,
+  "pitched": true
+ },
+ "harp_86.ogg": {
+  "loop": false,
+  "midi": 86,
+  "pitched": true
+ },
+ "lead_65.ogg": {
+  "loop": false,
+  "midi": 65,
+  "pitched": true
+ },
+ "lead_67.ogg": {
+  "loop": false,
+  "midi": 67,
+  "pitched": true
+ },
+ "lead_69.ogg": {
+  "loop": false,
+  "midi": 69,
+  "pitched": true
+ },
+ "lead_71.ogg": {
+  "loop": false,
+  "midi": 71,
+  "pitched": true
+ },
+ "lead_72.ogg": {
+  "loop": false,
+  "midi": 72,
+  "pitched": true
+ },
+ "lead_74.ogg": {
+  "loop": false,
+  "midi": 74,
+  "pitched": true
+ },
+ "lead_76.ogg": {
+  "loop": false,
+  "midi": 76,
+  "pitched": true
+ },
+ "lead_77.ogg": {
+  "loop": false,
+  "midi": 77,
+  "pitched": true
+ },
+ "lead_79.ogg": {
+  "loop": false,
+  "midi": 79,
+  "pitched": true
+ },
+ "lead_81.ogg": {
+  "loop": false,
+  "midi": 81,
+  "pitched": true
+ },
+ "lead_83.ogg": {
+  "loop": false,
+  "midi": 83,
+  "pitched": true
+ },
+ "lead_84.ogg": {
+  "loop": false,
+  "midi": 84,
+  "pitched": true
+ },
+ "lead_86.ogg": {
+  "loop": false,
+  "midi": 86,
+  "pitched": true
+ },
+ "marimba_65.ogg": {
+  "loop": false,
+  "midi": 65,
+  "pitched": true
+ },
+ "marimba_67.ogg": {
+  "loop": false,
+  "midi": 67,
+  "pitched": true
+ },
+ "marimba_69.ogg": {
+  "loop": false,
+  "midi": 69,
+  "pitched": true
+ },
+ "marimba_71.ogg": {
+  "loop": false,
+  "midi": 71,
+  "pitched": true
+ },
+ "marimba_72.ogg": {
+  "loop": false,
+  "midi": 72,
+  "pitched": true
+ },
+ "marimba_74.ogg": {
+  "loop": false,
+  "midi": 74,
+  "pitched": true
+ },
+ "marimba_76.ogg": {
+  "loop": false,
+  "midi": 76,
+  "pitched": true
+ },
+ "marimba_77.ogg": {
+  "loop": false,
+  "midi": 77,
+  "pitched": true
+ },
+ "marimba_79.ogg": {
+  "loop": false,
+  "midi": 79,
+  "pitched": true
+ },
+ "marimba_81.ogg": {
+  "loop": false,
+  "midi": 81,
+  "pitched": true
+ },
+ "marimba_83.ogg": {
+  "loop": false,
+  "midi": 83,
+  "pitched": true
+ },
+ "marimba_84.ogg": {
+  "loop": false,
+  "midi": 84,
+  "pitched": true
+ },
+ "marimba_86.ogg": {
+  "loop": false,
+  "midi": 86,
+  "pitched": true
+ },
+ "ping.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "riser.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "shaker.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "shine.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "swell.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "tick_hi.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "tick_lo.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "whoosh.ogg": {
+  "loop": false,
+  "midi": null,
+  "pitched": false
+ },
+ "wind_65.wav": {
+  "loop": true,
+  "midi": 65,
+  "pitched": true
+ },
+ "wind_67.wav": {
+  "loop": true,
+  "midi": 67,
+  "pitched": true
+ },
+ "wind_69.wav": {
+  "loop": true,
+  "midi": 69,
+  "pitched": true
+ },
+ "wind_71.wav": {
+  "loop": true,
+  "midi": 71,
+  "pitched": true
+ },
+ "wind_72.wav": {
+  "loop": true,
+  "midi": 72,
+  "pitched": true
+ },
+ "wind_74.wav": {
+  "loop": true,
+  "midi": 74,
+  "pitched": true
+ },
+ "wind_76.wav": {
+  "loop": true,
+  "midi": 76,
+  "pitched": true
+ },
+ "wind_77.wav": {
+  "loop": true,
+  "midi": 77,
+  "pitched": true
+ },
+ "wind_79.wav": {
+  "loop": true,
+  "midi": 79,
+  "pitched": true
+ },
+ "wind_81.wav": {
+  "loop": true,
+  "midi": 81,
+  "pitched": true
+ },
+ "wind_83.wav": {
+  "loop": true,
+  "midi": 83,
+  "pitched": true
+ },
+ "wind_84.wav": {
+  "loop": true,
+  "midi": 84,
+  "pitched": true
+ },
+ "wind_86.wav": {
+  "loop": true,
+  "midi": 86,
+  "pitched": true
+ }
+}

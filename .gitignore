@@ -1,0 +1,27 @@
+# Godot 4 generated data — rebuilt by the editor on first open
+.godot/
+
+# Python bytecode / virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS junk
+__MACOSX/
+.DS_Store
+.AppleDouble
+Thumbs.db
+desktop.ini
+
+# local editor / export output
+*.tmp
+*.log
+*.pck
+*.zip
+export/
+build/
+
+# Vendored Godot MCP editor add-on (third_party/godot_ai) is kept for reference
+# only and is not enabled in this project; remove this line if you enable it.
+addons/

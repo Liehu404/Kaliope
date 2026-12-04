@@ -1,0 +1,18 @@
+# Godot text assets: keep LF in the repo on every platform
+*.gd        text eol=lf
+*.tscn      text eol=lf
+*.tres      text eol=lf
+*.gdshader  text eol=lf
+*.gdshaderinc text eol=lf
+*.cfg       text eol=lf
+*.godot     text eol=lf
+*.md        text eol=lf
+*.json      text eol=lf
+*.py        text eol=lf
+
+# binary media: never diff, never line-convert
+*.ogg   binary
+*.wav   binary
+*.glb   binary
+*.ttf   binary
+*.png   binary

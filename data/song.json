@@ -1,0 +1,12021 @@
+{
+ "bpm": 112,
+ "bars": 100,
+ "lead_beats": 4,
+ "length": 220.929,
+ "sections": [
+  {
+   "key": "intro",
+   "name": "前奏",
+   "start": 1,
+   "bars": 4,
+   "pal": "intro"
+  },
+  {
+   "key": "verse1",
+   "name": "主歌 1",
+   "start": 5,
+   "bars": 16,
+   "pal": "verse"
+  },
+  {
+   "key": "pre",
+   "name": "导歌",
+   "start": 21,
+   "bars": 8,
+   "pal": "pre"
+  },
+  {
+   "key": "chorus1",
+   "name": "副歌 1",
+   "start": 29,
+   "bars": 16,
+   "pal": "chorus"
+  },
+  {
+   "key": "verse2",
+   "name": "主歌 2",
+   "start": 45,
+   "bars": 16,
+   "pal": "verse"
+  },
+  {
+   "key": "bridge",
+   "name": "桥段",
+   "start": 61,
+   "bars": 12,
+   "pal": "bridge"
+  },
+  {
+   "key": "solo",
+   "name": "独奏",
+   "start": 73,
+   "bars": 8,
+   "pal": "solo"
+  },
+  {
+   "key": "final",
+   "name": "副歌 2",
+   "start": 81,
+   "bars": 16,
+   "pal": "final"
+  },
+  {
+   "key": "outro",
+   "name": "尾声",
+   "start": 97,
+   "bars": 4,
+   "pal": "outro"
+  }
+ ],
+ "views": [
+  {
+   "bar": 1,
+   "view": "panel"
+  },
+  {
+   "bar": 40,
+   "view": "stage"
+  },
+  {
+   "bar": 42,
+   "view": "panel"
+  },
+  {
+   "bar": 53,
+   "view": "stage"
+  },
+  {
+   "bar": 59,
+   "view": "panel"
+  },
+  {
+   "bar": 61,
+   "view": "map"
+  },
+  {
+   "bar": 65,
+   "view": "panel"
+  },
+  {
+   "bar": 73,
+   "view": "solo"
+  },
+  {
+   "bar": 81,
+   "view": "stage"
+  },
+  {
+   "bar": 89,
+   "view": "panel"
+  }
+ ],
+ "chords": [
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "F",
+  "G",
+  "Am",
+  "Am",
+  "F",
+  "G",
+  "Am",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Dm",
+  "Am",
+  "F",
+  "G",
+  "Dm",
+  "Am",
+  "F",
+  "G",
+  "Dm",
+  "Am",
+  "F",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "C",
+  "G",
+  "Am",
+  "F",
+  "G",
+  "Am",
+  "Am"
+ ],
+ "ladders": {
+  "Am": [
+   57,
+   59,
+   60,
+   62,
+   64,
+   65,
+   67,
+   69
+  ],
+  "F": [
+   53,
+   55,
+   57,
+   59,
+   60,
+   62,
+   64,
+   65
+  ],
+  "C": [
+   60,
+   62,
+   64,
+   65,
+   67,
+   69,
+   71,
+   72
+  ],
+  "G": [
+   55,
+   57,
+   59,
+   60,
+   62,
+   64,
+   65,
+   67
+  ],
+  "Dm": [
+   62,
+   64,
+   65,
+   67,
+   69,
+   71,
+   72,
+   74
+  ]
+ },
+ "oct": {
+  "harp": 12,
+  "marimba": 12,
+  "wind": 12,
+  "bow": 0,
+  "lead": 12,
+  "bell": 12,
+  "bass": -24
+ },
+ "slots": {
+  "drums": {
+   "class": "drum",
+   "instrument": "airdrum",
+   "importance": 1.0,
+   "difficulty": 3,
+   "ranges": [
+    [
+     1,
+     100
+    ]
+   ],
+   "tiers": [
+    {
+     "from": 1,
+     "to": 4,
+     "level": 1
+    },
+    {
+     "from": 5,
+     "to": 28,
+     "level": 2
+    },
+    {
+     "from": 29,
+     "to": 100,
+     "level": 4
+    }
+   ],
+   "fold": {
+    "1": {
+     "0": 0,
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "2": {
+     "0": 1,
+     "1": 1,
+     "2": 1,
+     "3": 0
+    }
+   }
+  },
+  "bass": {
+   "class": "key",
+   "instrument": "button",
+   "importance": 0.85,
+   "difficulty": 1,
+   "ranges": [
+    [
+     5,
+     99
+    ]
+   ]
+  },
+  "harp": {
+   "class": "string",
+   "instrument": "harp",
+   "importance": 0.7,
+   "difficulty": 2,
+   "ranges": [
+    [
+     13,
+     20
+    ],
+    [
+     29,
+     72
+    ],
+    [
+     81,
+     96
+    ]
+   ]
+  },
+  "chords": {
+   "class": "string",
+   "instrument": "accordion",
+   "importance": 0.6,
+   "difficulty": 2,
+   "ranges": [
+    [
+     21,
+     44
+    ],
+    [
+     61,
+     72
+    ],
+    [
+     81,
+     96
+    ]
+   ]
+  },
+  "wind": {
+   "class": "wind",
+   "instrument": "wind",
+   "importance": 0.95,
+   "difficulty": 2,
+   "ranges": [
+    [
+     45,
+     72
+    ],
+    [
+     81,
+     100
+    ]
+   ]
+  },
+  "keys": {
+   "class": "key",
+   "instrument": "marimba",
+   "importance": 0.65,
+   "difficulty": 3,
+   "ranges": [
+    [
+     49,
+     72
+    ],
+    [
+     81,
+     96
+    ]
+   ],
+   "tiers": [
+    {
+     "from": 49,
+     "to": 72,
+     "level": 5
+    },
+    {
+     "from": 81,
+     "to": 96,
+     "level": 7
+    }
+   ]
+  },
+  "bow": {
+   "class": "string",
+   "instrument": "bow",
+   "importance": 0.55,
+   "difficulty": 3,
+   "ranges": [
+    [
+     89,
+     96
+    ]
+   ]
+  },
+  "shaker": {
+   "class": "drum",
+   "instrument": "shaker",
+   "importance": 0.35,
+   "difficulty": 1,
+   "ranges": [
+    [
+     34,
+     44
+    ],
+    [
+     61,
+     72
+    ],
+    [
+     81,
+     96
+    ]
+   ]
+  }
+ },
+ "events": [
+  {
+   "slot": "drums",
+   "bar": 1,
+   "beat": 0.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 1,
+   "beat": 2.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 2,
+   "beat": 4.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 2,
+   "beat": 6.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 3,
+   "beat": 8.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 3,
+   "beat": 10.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 4,
+   "beat": 12.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 4,
+   "beat": 14.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 5,
+   "beat": 16.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 5,
+   "beat": 16.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 5,
+   "beat": 17.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 5,
+   "beat": 18.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 5,
+   "beat": 18.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 5,
+   "beat": 19.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 6,
+   "beat": 20.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 6,
+   "beat": 20.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 6,
+   "beat": 21.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 6,
+   "beat": 22.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 6,
+   "beat": 22.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 6,
+   "beat": 23.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 7,
+   "beat": 24.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 7,
+   "beat": 24.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 7,
+   "beat": 25.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 7,
+   "beat": 26.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 7,
+   "beat": 26.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 7,
+   "beat": 27.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 8,
+   "beat": 28.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 8,
+   "beat": 28.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 8,
+   "beat": 29.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 8,
+   "beat": 30.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 8,
+   "beat": 30.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 8,
+   "beat": 31.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 9,
+   "beat": 32.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 9,
+   "beat": 32.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 9,
+   "beat": 33.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 9,
+   "beat": 34.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 9,
+   "beat": 34.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 9,
+   "beat": 35.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 10,
+   "beat": 36.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 10,
+   "beat": 36.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 10,
+   "beat": 37.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 10,
+   "beat": 38.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 10,
+   "beat": 38.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 10,
+   "beat": 39.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 11,
+   "beat": 40.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 11,
+   "beat": 40.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 11,
+   "beat": 41.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 11,
+   "beat": 42.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 11,
+   "beat": 42.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 11,
+   "beat": 43.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 12,
+   "beat": 44.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 12,
+   "beat": 44.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 12,
+   "beat": 45.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 12,
+   "beat": 46.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 12,
+   "beat": 46.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 12,
+   "beat": 47.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 13,
+   "beat": 48.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 13,
+   "beat": 48.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 13,
+   "beat": 48.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 13,
+   "beat": 49.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 13,
+   "beat": 50.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 13,
+   "beat": 50.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 13,
+   "beat": 50.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 13,
+   "beat": 51.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 13,
+   "beat": 51.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 14,
+   "beat": 52.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 14,
+   "beat": 52.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 14,
+   "beat": 52.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 14,
+   "beat": 53.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 14,
+   "beat": 53.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 14,
+   "beat": 54.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 14,
+   "beat": 54.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 14,
+   "beat": 54.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 14,
+   "beat": 55.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 14,
+   "beat": 55.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 15,
+   "beat": 56.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 15,
+   "beat": 56.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 15,
+   "beat": 56.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 15,
+   "beat": 57.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 15,
+   "beat": 58.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 15,
+   "beat": 58.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 15,
+   "beat": 58.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 15,
+   "beat": 59.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 15,
+   "beat": 59.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 16,
+   "beat": 60.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 16,
+   "beat": 60.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 16,
+   "beat": 60.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 16,
+   "beat": 61.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 16,
+   "beat": 61.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 16,
+   "beat": 62.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 16,
+   "beat": 62.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 16,
+   "beat": 62.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 16,
+   "beat": 63.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 16,
+   "beat": 63.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 17,
+   "beat": 64.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 17,
+   "beat": 64.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 17,
+   "beat": 64.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 17,
+   "beat": 65.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 17,
+   "beat": 66.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 17,
+   "beat": 66.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 17,
+   "beat": 66.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 17,
+   "beat": 67.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 17,
+   "beat": 67.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 18,
+   "beat": 68.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 18,
+   "beat": 68.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 18,
+   "beat": 68.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 18,
+   "beat": 69.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 18,
+   "beat": 69.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 18,
+   "beat": 70.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 18,
+   "beat": 70.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 18,
+   "beat": 70.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 18,
+   "beat": 71.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 18,
+   "beat": 71.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 19,
+   "beat": 72.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 19,
+   "beat": 72.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 19,
+   "beat": 72.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 19,
+   "beat": 73.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 19,
+   "beat": 74.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 19,
+   "beat": 74.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 19,
+   "beat": 74.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 19,
+   "beat": 75.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 19,
+   "beat": 75.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 20,
+   "beat": 76.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 20,
+   "beat": 76.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 20,
+   "beat": 76.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 20,
+   "beat": 77.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 20,
+   "beat": 77.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 20,
+   "beat": 78.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 20,
+   "beat": 78.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 20,
+   "beat": 78.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 20,
+   "beat": 79.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 20,
+   "beat": 79.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 21,
+   "beat": 80.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 21,
+   "beat": 80.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 21,
+   "beat": 80.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 21,
+   "beat": 81.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 21,
+   "beat": 81.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 21,
+   "beat": 82.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 21,
+   "beat": 82.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 21,
+   "beat": 82.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 21,
+   "beat": 83.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 22,
+   "beat": 84.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 22,
+   "beat": 84.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 22,
+   "beat": 84.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 22,
+   "beat": 85.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 22,
+   "beat": 86.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 22,
+   "beat": 86.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 22,
+   "beat": 86.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 22,
+   "beat": 87.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 23,
+   "beat": 88.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 23,
+   "beat": 88.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 23,
+   "beat": 88.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 23,
+   "beat": 89.0,
+   "type": "chord",
+   "chord": "Am",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 23,
+   "beat": 89.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 23,
+   "beat": 90.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 23,
+   "beat": 90.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 23,
+   "beat": 90.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 23,
+   "beat": 91.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 24,
+   "beat": 92.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 24,
+   "beat": 92.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 24,
+   "beat": 92.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 24,
+   "beat": 93.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 24,
+   "beat": 94.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 24,
+   "beat": 94.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 24,
+   "beat": 94.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 24,
+   "beat": 95.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 25,
+   "beat": 96.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 25,
+   "beat": 96.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 25,
+   "beat": 96.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 25,
+   "beat": 97.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 25,
+   "beat": 97.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 25,
+   "beat": 98.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 25,
+   "beat": 98.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 25,
+   "beat": 98.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 25,
+   "beat": 99.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 26,
+   "beat": 100.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 26,
+   "beat": 100.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 26,
+   "beat": 100.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 26,
+   "beat": 101.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 26,
+   "beat": 102.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 26,
+   "beat": 102.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 26,
+   "beat": 102.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 26,
+   "beat": 103.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 27,
+   "beat": 104.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 27,
+   "beat": 104.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 27,
+   "beat": 104.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 27,
+   "beat": 105.0,
+   "type": "chord",
+   "chord": "Am",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 27,
+   "beat": 105.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 27,
+   "beat": 106.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 27,
+   "beat": 106.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 27,
+   "beat": 106.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 27,
+   "beat": 107.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 28,
+   "beat": 108.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 28,
+   "beat": 108.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 28,
+   "beat": 108.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 28,
+   "beat": 110.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 28,
+   "beat": 110.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 28,
+   "beat": 110.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 28,
+   "beat": 110.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 28,
+   "beat": 111.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 29,
+   "beat": 112.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 29,
+   "beat": 112.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 29,
+   "beat": 112.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 29,
+   "beat": 112.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 29,
+   "beat": 113.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 29,
+   "beat": 113.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 29,
+   "beat": 113.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 29,
+   "beat": 114.0,
+   "type": "press",
+   "note": 36,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 29,
+   "beat": 114.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 29,
+   "beat": 114.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 29,
+   "beat": 114.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 29,
+   "beat": 115.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 29,
+   "beat": 115.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 29,
+   "beat": 115.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 30,
+   "beat": 116.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 30,
+   "beat": 116.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 30,
+   "beat": 116.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 30,
+   "beat": 116.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 30,
+   "beat": 117.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 30,
+   "beat": 117.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 30,
+   "beat": 117.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 30,
+   "beat": 117.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 30,
+   "beat": 118.0,
+   "type": "press",
+   "note": 43,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 30,
+   "beat": 118.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 30,
+   "beat": 118.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 30,
+   "beat": 119.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 30,
+   "beat": 119.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 30,
+   "beat": 119.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 31,
+   "beat": 120.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 31,
+   "beat": 120.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 31,
+   "beat": 120.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 31,
+   "beat": 120.0,
+   "type": "sweep",
+   "from": 6,
+   "to": 0,
+   "dir": -1,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 31,
+   "beat": 121.0,
+   "type": "chord",
+   "chord": "G",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 31,
+   "beat": 121.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 31,
+   "beat": 121.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 31,
+   "beat": 122.0,
+   "type": "press",
+   "note": 38,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 31,
+   "beat": 122.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 31,
+   "beat": 122.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 31,
+   "beat": 122.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 31,
+   "beat": 122.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 31,
+   "beat": 123.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 31,
+   "beat": 123.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 32,
+   "beat": 124.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 32,
+   "beat": 124.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 32,
+   "beat": 124.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 32,
+   "beat": 124.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 32,
+   "beat": 125.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 32,
+   "beat": 125.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 32,
+   "beat": 125.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 32,
+   "beat": 126.0,
+   "type": "press",
+   "note": 40,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 32,
+   "beat": 126.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 32,
+   "beat": 126.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 32,
+   "beat": 126.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 32,
+   "beat": 127.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 32,
+   "beat": 127.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 32,
+   "beat": 127.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 33,
+   "beat": 128.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 33,
+   "beat": 128.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 33,
+   "beat": 128.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": false,
+   "coop": "allaccent"
+  },
+  {
+   "slot": "harp",
+   "bar": 33,
+   "beat": 128.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 33,
+   "beat": 129.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 33,
+   "beat": 129.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 33,
+   "beat": 129.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 33,
+   "beat": 130.0,
+   "type": "press",
+   "note": 36,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 33,
+   "beat": 130.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 33,
+   "beat": 130.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 33,
+   "beat": 130.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 33,
+   "beat": 131.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 33,
+   "beat": 131.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 33,
+   "beat": 131.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 34,
+   "beat": 132.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 34,
+   "beat": 132.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 34,
+   "beat": 132.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 34,
+   "beat": 132.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 34,
+   "beat": 132.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 34,
+   "beat": 133.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 34,
+   "beat": 133.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 34,
+   "beat": 133.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 34,
+   "beat": 133.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 34,
+   "beat": 134.0,
+   "type": "press",
+   "note": 43,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 34,
+   "beat": 134.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 34,
+   "beat": 134.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 34,
+   "beat": 134.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 34,
+   "beat": 135.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 34,
+   "beat": 135.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 34,
+   "beat": 135.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 35,
+   "beat": 136.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 35,
+   "beat": 136.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 35,
+   "beat": 136.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 35,
+   "beat": 136.0,
+   "type": "sweep",
+   "from": 6,
+   "to": 0,
+   "dir": -1,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 35,
+   "beat": 136.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 35,
+   "beat": 137.0,
+   "type": "chord",
+   "chord": "G",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 35,
+   "beat": 137.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 35,
+   "beat": 137.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 35,
+   "beat": 138.0,
+   "type": "press",
+   "note": 38,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 35,
+   "beat": 138.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 35,
+   "beat": 138.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 35,
+   "beat": 138.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 35,
+   "beat": 138.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 35,
+   "beat": 138.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 35,
+   "beat": 139.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 35,
+   "beat": 139.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 36,
+   "beat": 140.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 36,
+   "beat": 140.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 36,
+   "beat": 140.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 36,
+   "beat": 140.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 36,
+   "beat": 140.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 36,
+   "beat": 141.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 36,
+   "beat": 141.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 36,
+   "beat": 141.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 36,
+   "beat": 142.0,
+   "type": "press",
+   "note": 40,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 36,
+   "beat": 142.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 36,
+   "beat": 142.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 36,
+   "beat": 142.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 36,
+   "beat": 142.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 36,
+   "beat": 143.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 36,
+   "beat": 143.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 36,
+   "beat": 143.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 37,
+   "beat": 144.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 37,
+   "beat": 144.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 37,
+   "beat": 144.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 37,
+   "beat": 144.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 37,
+   "beat": 144.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 37,
+   "beat": 145.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 37,
+   "beat": 145.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 37,
+   "beat": 145.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 37,
+   "beat": 146.0,
+   "type": "press",
+   "note": 36,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 37,
+   "beat": 146.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 37,
+   "beat": 146.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 37,
+   "beat": 146.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 37,
+   "beat": 146.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 37,
+   "beat": 147.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 37,
+   "beat": 147.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 37,
+   "beat": 147.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 38,
+   "beat": 148.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 38,
+   "beat": 148.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 38,
+   "beat": 148.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 38,
+   "beat": 148.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 38,
+   "beat": 148.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 38,
+   "beat": 149.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 38,
+   "beat": 149.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 38,
+   "beat": 149.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 38,
+   "beat": 149.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 38,
+   "beat": 150.0,
+   "type": "press",
+   "note": 43,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 38,
+   "beat": 150.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 38,
+   "beat": 150.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 38,
+   "beat": 150.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 38,
+   "beat": 151.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 38,
+   "beat": 151.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 38,
+   "beat": 151.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 39,
+   "beat": 152.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 39,
+   "beat": 152.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 39,
+   "beat": 152.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 39,
+   "beat": 152.0,
+   "type": "sweep",
+   "from": 6,
+   "to": 0,
+   "dir": -1,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 39,
+   "beat": 152.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 39,
+   "beat": 153.0,
+   "type": "chord",
+   "chord": "G",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 39,
+   "beat": 153.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 39,
+   "beat": 153.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 39,
+   "beat": 154.0,
+   "type": "press",
+   "note": 38,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 39,
+   "beat": 154.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 39,
+   "beat": 154.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 39,
+   "beat": 154.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 39,
+   "beat": 154.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 39,
+   "beat": 154.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 39,
+   "beat": 155.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 39,
+   "beat": 155.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 40,
+   "beat": 156.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 40,
+   "beat": 156.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 40,
+   "beat": 156.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 40,
+   "beat": 156.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 40,
+   "beat": 156.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 40,
+   "beat": 157.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 40,
+   "beat": 157.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 40,
+   "beat": 157.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 40,
+   "beat": 158.0,
+   "type": "press",
+   "note": 40,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 40,
+   "beat": 158.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 40,
+   "beat": 158.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 40,
+   "beat": 158.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 40,
+   "beat": 158.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 40,
+   "beat": 159.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 40,
+   "beat": 159.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 40,
+   "beat": 159.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 41,
+   "beat": 160.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 41,
+   "beat": 160.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 41,
+   "beat": 160.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 41,
+   "beat": 160.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 41,
+   "beat": 160.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 41,
+   "beat": 161.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 41,
+   "beat": 161.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 41,
+   "beat": 161.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 41,
+   "beat": 162.0,
+   "type": "press",
+   "note": 36,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 41,
+   "beat": 162.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 41,
+   "beat": 162.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 41,
+   "beat": 162.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 41,
+   "beat": 162.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 41,
+   "beat": 163.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 41,
+   "beat": 163.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 41,
+   "beat": 163.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 42,
+   "beat": 164.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 42,
+   "beat": 164.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 42,
+   "beat": 164.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 42,
+   "beat": 164.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 42,
+   "beat": 164.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 42,
+   "beat": 165.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 42,
+   "beat": 165.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 42,
+   "beat": 165.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 42,
+   "beat": 165.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 42,
+   "beat": 166.0,
+   "type": "press",
+   "note": 43,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 42,
+   "beat": 166.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 42,
+   "beat": 166.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 42,
+   "beat": 166.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 42,
+   "beat": 167.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 42,
+   "beat": 167.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 42,
+   "beat": 167.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 43,
+   "beat": 168.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 43,
+   "beat": 168.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 43,
+   "beat": 168.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 43,
+   "beat": 168.0,
+   "type": "sweep",
+   "from": 6,
+   "to": 0,
+   "dir": -1,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 43,
+   "beat": 168.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 43,
+   "beat": 169.0,
+   "type": "chord",
+   "chord": "G",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 43,
+   "beat": 169.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 43,
+   "beat": 169.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 43,
+   "beat": 170.0,
+   "type": "press",
+   "note": 38,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 43,
+   "beat": 170.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 43,
+   "beat": 170.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 43,
+   "beat": 170.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 43,
+   "beat": 170.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 43,
+   "beat": 170.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 43,
+   "beat": 171.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 43,
+   "beat": 171.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 44,
+   "beat": 172.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 44,
+   "beat": 172.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 44,
+   "beat": 172.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 44,
+   "beat": 172.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 44,
+   "beat": 172.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 44,
+   "beat": 173.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 44,
+   "beat": 173.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 44,
+   "beat": 173.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 44,
+   "beat": 174.0,
+   "type": "press",
+   "note": 40,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 44,
+   "beat": 174.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 44,
+   "beat": 174.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 44,
+   "beat": 174.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 44,
+   "beat": 174.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 44,
+   "beat": 175.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 44,
+   "beat": 175.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 44,
+   "beat": 175.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 45,
+   "beat": 176.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 45,
+   "beat": 176.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 45,
+   "beat": 176.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 45,
+   "beat": 176.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 45,
+   "beat": 177.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 45,
+   "beat": 178.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 45,
+   "beat": 178.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 45,
+   "beat": 178.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 45,
+   "beat": 179.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 45,
+   "beat": 179.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 46,
+   "beat": 180.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 46,
+   "beat": 180.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 46,
+   "beat": 180.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 46,
+   "beat": 180.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 46,
+   "beat": 181.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 46,
+   "beat": 181.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 46,
+   "beat": 182.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 46,
+   "beat": 182.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 46,
+   "beat": 182.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 46,
+   "beat": 183.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 46,
+   "beat": 183.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 47,
+   "beat": 184.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 47,
+   "beat": 184.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 47,
+   "beat": 184.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 47,
+   "beat": 184.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 47,
+   "beat": 185.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 47,
+   "beat": 186.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 47,
+   "beat": 186.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 47,
+   "beat": 186.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 47,
+   "beat": 186.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 79,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 47,
+   "beat": 187.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 47,
+   "beat": 187.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 48,
+   "beat": 188.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 48,
+   "beat": 188.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 48,
+   "beat": 188.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 48,
+   "beat": 188.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 48,
+   "beat": 189.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 48,
+   "beat": 189.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 48,
+   "beat": 190.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 48,
+   "beat": 190.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 48,
+   "beat": 190.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 48,
+   "beat": 191.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 48,
+   "beat": 191.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 49,
+   "beat": 192.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 49,
+   "beat": 192.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 49,
+   "beat": 192.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 49,
+   "beat": 192.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 49,
+   "beat": 192.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 49,
+   "beat": 193.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 49,
+   "beat": 193.5,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 49,
+   "beat": 194.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 49,
+   "beat": 194.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 49,
+   "beat": 194.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 49,
+   "beat": 195.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 49,
+   "beat": 195.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 49,
+   "beat": 195.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 50,
+   "beat": 196.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 50,
+   "beat": 196.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 50,
+   "beat": 196.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 50,
+   "beat": 196.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 50,
+   "beat": 196.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 50,
+   "beat": 197.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 50,
+   "beat": 197.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 50,
+   "beat": 198.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 50,
+   "beat": 198.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 50,
+   "beat": 198.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 50,
+   "beat": 198.0,
+   "type": "tap",
+   "key": 3,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 50,
+   "beat": 199.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 50,
+   "beat": 199.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 50,
+   "beat": 199.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 51,
+   "beat": 200.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 51,
+   "beat": 200.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 51,
+   "beat": 200.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 51,
+   "beat": 200.0,
+   "type": "tap",
+   "key": 2,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 51,
+   "beat": 200.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 51,
+   "beat": 201.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 51,
+   "beat": 201.5,
+   "type": "tap",
+   "key": 4,
+   "note": 79,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 51,
+   "beat": 202.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 51,
+   "beat": 202.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 51,
+   "beat": 202.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 51,
+   "beat": 202.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 79,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 51,
+   "beat": 203.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 51,
+   "beat": 203.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 51,
+   "beat": 203.0,
+   "type": "tap",
+   "key": 2,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 52,
+   "beat": 204.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 52,
+   "beat": 204.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 52,
+   "beat": 204.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 52,
+   "beat": 204.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 52,
+   "beat": 204.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 52,
+   "beat": 205.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 52,
+   "beat": 205.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 52,
+   "beat": 206.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 52,
+   "beat": 206.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 52,
+   "beat": 206.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 52,
+   "beat": 206.0,
+   "type": "tap",
+   "key": 3,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 52,
+   "beat": 207.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 52,
+   "beat": 207.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 52,
+   "beat": 207.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 53,
+   "beat": 208.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 53,
+   "beat": 208.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 53,
+   "beat": 208.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 53,
+   "beat": 208.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 53,
+   "beat": 208.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 53,
+   "beat": 209.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 53,
+   "beat": 209.5,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 53,
+   "beat": 210.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 53,
+   "beat": 210.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 53,
+   "beat": 210.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 53,
+   "beat": 211.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 53,
+   "beat": 211.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 53,
+   "beat": 211.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 54,
+   "beat": 212.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 54,
+   "beat": 212.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 54,
+   "beat": 212.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 54,
+   "beat": 212.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 54,
+   "beat": 212.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 54,
+   "beat": 213.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 54,
+   "beat": 213.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 54,
+   "beat": 214.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 54,
+   "beat": 214.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 54,
+   "beat": 214.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 54,
+   "beat": 214.0,
+   "type": "tap",
+   "key": 3,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 54,
+   "beat": 215.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 54,
+   "beat": 215.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 54,
+   "beat": 215.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 55,
+   "beat": 216.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 55,
+   "beat": 216.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 55,
+   "beat": 216.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 55,
+   "beat": 216.0,
+   "type": "tap",
+   "key": 2,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 55,
+   "beat": 216.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 55,
+   "beat": 217.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 55,
+   "beat": 217.5,
+   "type": "tap",
+   "key": 4,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 55,
+   "beat": 218.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 55,
+   "beat": 218.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 55,
+   "beat": 218.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 55,
+   "beat": 218.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 55,
+   "beat": 219.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 55,
+   "beat": 219.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 55,
+   "beat": 219.0,
+   "type": "tap",
+   "key": 2,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 56,
+   "beat": 220.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 56,
+   "beat": 220.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 56,
+   "beat": 220.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 56,
+   "beat": 220.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 56,
+   "beat": 220.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 56,
+   "beat": 221.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 56,
+   "beat": 221.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 56,
+   "beat": 222.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 56,
+   "beat": 222.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 56,
+   "beat": 222.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 56,
+   "beat": 222.0,
+   "type": "tap",
+   "key": 3,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 56,
+   "beat": 223.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 56,
+   "beat": 223.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 56,
+   "beat": 223.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 57,
+   "beat": 224.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 57,
+   "beat": 224.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 57,
+   "beat": 224.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 57,
+   "beat": 224.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 57,
+   "beat": 224.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 57,
+   "beat": 225.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 57,
+   "beat": 225.5,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 57,
+   "beat": 226.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 57,
+   "beat": 226.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 57,
+   "beat": 226.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 57,
+   "beat": 227.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 57,
+   "beat": 227.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 57,
+   "beat": 227.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 58,
+   "beat": 228.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 58,
+   "beat": 228.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 58,
+   "beat": 228.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 58,
+   "beat": 228.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 58,
+   "beat": 228.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 58,
+   "beat": 229.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 58,
+   "beat": 229.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 58,
+   "beat": 230.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 58,
+   "beat": 230.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 58,
+   "beat": 230.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 58,
+   "beat": 230.0,
+   "type": "tap",
+   "key": 3,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 58,
+   "beat": 231.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 58,
+   "beat": 231.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 58,
+   "beat": 231.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 59,
+   "beat": 232.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 59,
+   "beat": 232.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 59,
+   "beat": 232.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 59,
+   "beat": 232.0,
+   "type": "tap",
+   "key": 2,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 59,
+   "beat": 232.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 59,
+   "beat": 233.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 59,
+   "beat": 233.5,
+   "type": "tap",
+   "key": 4,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 59,
+   "beat": 234.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 59,
+   "beat": 234.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 59,
+   "beat": 234.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 59,
+   "beat": 234.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 59,
+   "beat": 235.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 59,
+   "beat": 235.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 59,
+   "beat": 235.0,
+   "type": "tap",
+   "key": 2,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 60,
+   "beat": 236.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 60,
+   "beat": 236.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 60,
+   "beat": 236.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 60,
+   "beat": 236.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 60,
+   "beat": 236.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 60,
+   "beat": 237.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 60,
+   "beat": 237.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 60,
+   "beat": 238.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 60,
+   "beat": 238.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 60,
+   "beat": 238.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 60,
+   "beat": 238.0,
+   "type": "tap",
+   "key": 3,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 60,
+   "beat": 239.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 60,
+   "beat": 239.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 60,
+   "beat": 239.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 61,
+   "beat": 240.0,
+   "type": "press",
+   "note": 38,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 61,
+   "beat": 240.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 61,
+   "beat": 240.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 61,
+   "beat": 240.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 61,
+   "beat": 240.0,
+   "type": "tap",
+   "key": 2,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 61,
+   "beat": 240.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 61,
+   "beat": 240.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 81,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 61,
+   "beat": 241.0,
+   "type": "chord",
+   "chord": "Dm",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 61,
+   "beat": 241.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 61,
+   "beat": 241.5,
+   "type": "tap",
+   "key": 4,
+   "note": 81,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 61,
+   "beat": 242.0,
+   "type": "press",
+   "note": 38,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 61,
+   "beat": 242.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 61,
+   "beat": 242.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 61,
+   "beat": 242.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 61,
+   "beat": 242.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 61,
+   "beat": 243.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 61,
+   "beat": 243.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 61,
+   "beat": 243.0,
+   "type": "tap",
+   "key": 2,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 62,
+   "beat": 244.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 62,
+   "beat": 244.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 62,
+   "beat": 244.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 62,
+   "beat": 244.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 62,
+   "beat": 244.0,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 62,
+   "beat": 244.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 62,
+   "beat": 244.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 62,
+   "beat": 245.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 62,
+   "beat": 245.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 62,
+   "beat": 246.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 62,
+   "beat": 246.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 62,
+   "beat": 246.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 62,
+   "beat": 246.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 62,
+   "beat": 246.0,
+   "type": "tap",
+   "key": 3,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 62,
+   "beat": 246.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 62,
+   "beat": 246.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 62,
+   "beat": 247.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 62,
+   "beat": 247.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 62,
+   "beat": 247.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 63,
+   "beat": 248.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 63,
+   "beat": 248.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 63,
+   "beat": 248.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 63,
+   "beat": 248.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 63,
+   "beat": 248.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 63,
+   "beat": 248.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 63,
+   "beat": 248.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 63,
+   "beat": 249.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 63,
+   "beat": 249.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 63,
+   "beat": 249.5,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 63,
+   "beat": 250.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 63,
+   "beat": 250.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 63,
+   "beat": 250.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 63,
+   "beat": 250.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 63,
+   "beat": 250.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 63,
+   "beat": 251.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 63,
+   "beat": 251.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 63,
+   "beat": 251.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 64,
+   "beat": 252.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 64,
+   "beat": 252.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 64,
+   "beat": 252.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 64,
+   "beat": 252.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 64,
+   "beat": 252.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 64,
+   "beat": 252.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 64,
+   "beat": 252.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 64,
+   "beat": 253.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 64,
+   "beat": 253.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 64,
+   "beat": 254.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 64,
+   "beat": 254.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 64,
+   "beat": 254.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 64,
+   "beat": 254.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 64,
+   "beat": 254.0,
+   "type": "tap",
+   "key": 3,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 64,
+   "beat": 254.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 64,
+   "beat": 254.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 64,
+   "beat": 255.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 64,
+   "beat": 255.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 64,
+   "beat": 255.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 65,
+   "beat": 256.0,
+   "type": "press",
+   "note": 38,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 65,
+   "beat": 256.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 65,
+   "beat": 256.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 65,
+   "beat": 256.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 65,
+   "beat": 256.0,
+   "type": "tap",
+   "key": 2,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 65,
+   "beat": 256.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 65,
+   "beat": 256.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 81,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 65,
+   "beat": 257.0,
+   "type": "chord",
+   "chord": "Dm",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 65,
+   "beat": 257.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 65,
+   "beat": 257.5,
+   "type": "tap",
+   "key": 4,
+   "note": 81,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 65,
+   "beat": 258.0,
+   "type": "press",
+   "note": 38,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 65,
+   "beat": 258.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 65,
+   "beat": 258.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 65,
+   "beat": 258.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 65,
+   "beat": 258.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 65,
+   "beat": 259.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 65,
+   "beat": 259.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 65,
+   "beat": 259.0,
+   "type": "tap",
+   "key": 2,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 66,
+   "beat": 260.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 66,
+   "beat": 260.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 66,
+   "beat": 260.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 66,
+   "beat": 260.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 66,
+   "beat": 260.0,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 66,
+   "beat": 260.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 66,
+   "beat": 260.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 66,
+   "beat": 261.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 66,
+   "beat": 261.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 66,
+   "beat": 262.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 66,
+   "beat": 262.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 66,
+   "beat": 262.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 66,
+   "beat": 262.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 66,
+   "beat": 262.0,
+   "type": "tap",
+   "key": 3,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 66,
+   "beat": 262.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 66,
+   "beat": 262.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 66,
+   "beat": 263.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 66,
+   "beat": 263.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 66,
+   "beat": 263.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 67,
+   "beat": 264.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 67,
+   "beat": 264.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 67,
+   "beat": 264.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 67,
+   "beat": 264.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 67,
+   "beat": 264.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 67,
+   "beat": 264.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 67,
+   "beat": 264.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 67,
+   "beat": 265.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 67,
+   "beat": 265.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 67,
+   "beat": 265.5,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 67,
+   "beat": 266.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 67,
+   "beat": 266.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 67,
+   "beat": 266.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 67,
+   "beat": 266.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 67,
+   "beat": 266.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 67,
+   "beat": 267.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 67,
+   "beat": 267.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 67,
+   "beat": 267.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 68,
+   "beat": 268.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 68,
+   "beat": 268.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 68,
+   "beat": 268.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 68,
+   "beat": 268.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 68,
+   "beat": 268.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 68,
+   "beat": 268.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 68,
+   "beat": 268.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 68,
+   "beat": 269.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 68,
+   "beat": 269.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 68,
+   "beat": 270.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 68,
+   "beat": 270.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 68,
+   "beat": 270.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 68,
+   "beat": 270.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 68,
+   "beat": 270.0,
+   "type": "tap",
+   "key": 3,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 68,
+   "beat": 270.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 68,
+   "beat": 270.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 68,
+   "beat": 271.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 68,
+   "beat": 271.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 68,
+   "beat": 271.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 69,
+   "beat": 272.0,
+   "type": "press",
+   "note": 38,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 69,
+   "beat": 272.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 69,
+   "beat": 272.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 69,
+   "beat": 272.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 69,
+   "beat": 272.0,
+   "type": "tap",
+   "key": 2,
+   "note": 77,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 69,
+   "beat": 272.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 69,
+   "beat": 272.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 81,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 69,
+   "beat": 273.0,
+   "type": "chord",
+   "chord": "Dm",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 69,
+   "beat": 273.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 69,
+   "beat": 273.5,
+   "type": "tap",
+   "key": 4,
+   "note": 81,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 69,
+   "beat": 274.0,
+   "type": "press",
+   "note": 38,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 69,
+   "beat": 274.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 69,
+   "beat": 274.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 69,
+   "beat": 274.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 69,
+   "beat": 274.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 69,
+   "beat": 275.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 69,
+   "beat": 275.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 69,
+   "beat": 275.0,
+   "type": "tap",
+   "key": 2,
+   "note": 77,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 70,
+   "beat": 276.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 70,
+   "beat": 276.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 70,
+   "beat": 276.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 70,
+   "beat": 276.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 70,
+   "beat": 276.0,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 70,
+   "beat": 276.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 70,
+   "beat": 276.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 70,
+   "beat": 277.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 70,
+   "beat": 277.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 70,
+   "beat": 278.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 70,
+   "beat": 278.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 70,
+   "beat": 278.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 70,
+   "beat": 278.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 70,
+   "beat": 278.0,
+   "type": "tap",
+   "key": 3,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 70,
+   "beat": 278.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 70,
+   "beat": 278.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 70,
+   "beat": 279.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 70,
+   "beat": 279.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 70,
+   "beat": 279.0,
+   "type": "tap",
+   "key": 2,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 71,
+   "beat": 280.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 71,
+   "beat": 280.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 71,
+   "beat": 280.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 71,
+   "beat": 280.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 71,
+   "beat": 280.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 71,
+   "beat": 280.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 71,
+   "beat": 280.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 71,
+   "beat": 281.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 71,
+   "beat": 281.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 71,
+   "beat": 281.5,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 71,
+   "beat": 282.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 71,
+   "beat": 282.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 71,
+   "beat": 282.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 71,
+   "beat": 282.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 71,
+   "beat": 282.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 71,
+   "beat": 283.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 71,
+   "beat": 283.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 71,
+   "beat": 283.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 72,
+   "beat": 284.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 72,
+   "beat": 284.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 72,
+   "beat": 284.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": true,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 72,
+   "beat": 284.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 72,
+   "beat": 284.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 72,
+   "beat": 284.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 72,
+   "beat": 284.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 72,
+   "beat": 285.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 72,
+   "beat": 285.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 72,
+   "beat": 286.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 72,
+   "beat": 286.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 72,
+   "beat": 286.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 72,
+   "beat": 286.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 72,
+   "beat": 286.0,
+   "type": "tap",
+   "key": 3,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 72,
+   "beat": 286.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 72,
+   "beat": 286.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 72,
+   "beat": 287.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 72,
+   "beat": 287.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 72,
+   "beat": 287.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 73,
+   "beat": 288.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 73,
+   "beat": 288.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 74,
+   "beat": 292.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 74,
+   "beat": 292.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 75,
+   "beat": 296.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 75,
+   "beat": 296.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 76,
+   "beat": 300.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 76,
+   "beat": 300.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 77,
+   "beat": 304.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 77,
+   "beat": 304.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 78,
+   "beat": 308.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 78,
+   "beat": 308.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 79,
+   "beat": 312.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 79,
+   "beat": 312.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 80,
+   "beat": 316.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 80,
+   "beat": 316.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 81,
+   "beat": 320.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 81,
+   "beat": 320.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 81,
+   "beat": 320.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 81,
+   "beat": 320.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 81,
+   "beat": 320.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 81,
+   "beat": 320.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 81,
+   "beat": 320.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 81,
+   "beat": 321.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 81,
+   "beat": 321.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 81,
+   "beat": 321.0,
+   "type": "tap",
+   "key": 5,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 81,
+   "beat": 321.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 81,
+   "beat": 322.0,
+   "type": "press",
+   "note": 36,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 81,
+   "beat": 322.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 81,
+   "beat": 322.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 81,
+   "beat": 322.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 81,
+   "beat": 322.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 81,
+   "beat": 322.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 81,
+   "beat": 322.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 3,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 81,
+   "beat": 323.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 81,
+   "beat": 323.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 81,
+   "beat": 323.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 81,
+   "beat": 323.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 82,
+   "beat": 324.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 82,
+   "beat": 324.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 82,
+   "beat": 324.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 82,
+   "beat": 324.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 82,
+   "beat": 324.0,
+   "type": "tap",
+   "key": 6,
+   "note": 83,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 82,
+   "beat": 324.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 82,
+   "beat": 324.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 82,
+   "beat": 325.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 82,
+   "beat": 325.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 82,
+   "beat": 325.0,
+   "type": "tap",
+   "key": 5,
+   "note": 81,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 82,
+   "beat": 325.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 82,
+   "beat": 325.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 82,
+   "beat": 326.0,
+   "type": "press",
+   "note": 43,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 82,
+   "beat": 326.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 82,
+   "beat": 326.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 82,
+   "beat": 326.0,
+   "type": "tap",
+   "key": 4,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 82,
+   "beat": 326.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 82,
+   "beat": 326.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 82,
+   "beat": 327.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 82,
+   "beat": 327.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 82,
+   "beat": 327.0,
+   "type": "tap",
+   "key": 3,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 82,
+   "beat": 327.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 83,
+   "beat": 328.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 83,
+   "beat": 328.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 83,
+   "beat": 328.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 83,
+   "beat": 328.0,
+   "type": "sweep",
+   "from": 6,
+   "to": 0,
+   "dir": -1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 83,
+   "beat": 328.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 83,
+   "beat": 328.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 83,
+   "beat": 328.0,
+   "type": "long",
+   "dur": 3.0,
+   "level": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 83,
+   "beat": 329.0,
+   "type": "chord",
+   "chord": "G",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 83,
+   "beat": 329.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 83,
+   "beat": 329.0,
+   "type": "tap",
+   "key": 5,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 83,
+   "beat": 329.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 83,
+   "beat": 330.0,
+   "type": "press",
+   "note": 38,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 83,
+   "beat": 330.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 83,
+   "beat": 330.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 83,
+   "beat": 330.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 83,
+   "beat": 330.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 83,
+   "beat": 330.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 83,
+   "beat": 330.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 83,
+   "beat": 331.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 83,
+   "beat": 331.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 83,
+   "beat": 331.0,
+   "type": "long",
+   "dur": 1.0,
+   "level": 2,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 83,
+   "beat": 331.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 84,
+   "beat": 332.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 84,
+   "beat": 332.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 84,
+   "beat": 332.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 84,
+   "beat": 332.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 84,
+   "beat": 332.0,
+   "type": "tap",
+   "key": 6,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 84,
+   "beat": 332.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 84,
+   "beat": 332.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 84,
+   "beat": 333.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 84,
+   "beat": 333.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 84,
+   "beat": 333.0,
+   "type": "tap",
+   "key": 5,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 84,
+   "beat": 333.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 84,
+   "beat": 334.0,
+   "type": "press",
+   "note": 40,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 84,
+   "beat": 334.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 84,
+   "beat": 334.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 84,
+   "beat": 334.0,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 84,
+   "beat": 334.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 84,
+   "beat": 334.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 84,
+   "beat": 335.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 84,
+   "beat": 335.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 84,
+   "beat": 335.0,
+   "type": "tap",
+   "key": 3,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 84,
+   "beat": 335.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 85,
+   "beat": 336.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 85,
+   "beat": 336.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 85,
+   "beat": 336.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 85,
+   "beat": 336.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 85,
+   "beat": 336.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 85,
+   "beat": 336.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 85,
+   "beat": 336.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 85,
+   "beat": 337.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 85,
+   "beat": 337.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 85,
+   "beat": 337.0,
+   "type": "tap",
+   "key": 5,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 85,
+   "beat": 337.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 85,
+   "beat": 338.0,
+   "type": "press",
+   "note": 36,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 85,
+   "beat": 338.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 85,
+   "beat": 338.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 85,
+   "beat": 338.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 85,
+   "beat": 338.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 85,
+   "beat": 338.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 85,
+   "beat": 338.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 85,
+   "beat": 339.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 85,
+   "beat": 339.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 85,
+   "beat": 339.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 85,
+   "beat": 339.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 86,
+   "beat": 340.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 86,
+   "beat": 340.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 86,
+   "beat": 340.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 86,
+   "beat": 340.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 86,
+   "beat": 340.0,
+   "type": "tap",
+   "key": 6,
+   "note": 83,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 86,
+   "beat": 340.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 86,
+   "beat": 340.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 86,
+   "beat": 341.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 86,
+   "beat": 341.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 86,
+   "beat": 341.0,
+   "type": "tap",
+   "key": 5,
+   "note": 81,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 86,
+   "beat": 341.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 86,
+   "beat": 341.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 86,
+   "beat": 342.0,
+   "type": "press",
+   "note": 43,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 86,
+   "beat": 342.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 86,
+   "beat": 342.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 86,
+   "beat": 342.0,
+   "type": "tap",
+   "key": 4,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 86,
+   "beat": 342.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 86,
+   "beat": 342.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 3,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 86,
+   "beat": 343.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 86,
+   "beat": 343.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 86,
+   "beat": 343.0,
+   "type": "tap",
+   "key": 3,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 86,
+   "beat": 343.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 87,
+   "beat": 344.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 87,
+   "beat": 344.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 87,
+   "beat": 344.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 87,
+   "beat": 344.0,
+   "type": "sweep",
+   "from": 6,
+   "to": 0,
+   "dir": -1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 87,
+   "beat": 344.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 87,
+   "beat": 344.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 87,
+   "beat": 344.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 87,
+   "beat": 345.0,
+   "type": "chord",
+   "chord": "G",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 87,
+   "beat": 345.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 87,
+   "beat": 345.0,
+   "type": "tap",
+   "key": 5,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 87,
+   "beat": 345.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 87,
+   "beat": 346.0,
+   "type": "press",
+   "note": 38,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 87,
+   "beat": 346.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 87,
+   "beat": 346.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 87,
+   "beat": 346.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 87,
+   "beat": 346.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 87,
+   "beat": 346.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 87,
+   "beat": 346.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 87,
+   "beat": 346.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 87,
+   "beat": 347.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 87,
+   "beat": 347.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 87,
+   "beat": 347.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 88,
+   "beat": 348.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 88,
+   "beat": 348.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 88,
+   "beat": 348.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 88,
+   "beat": 348.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 88,
+   "beat": 348.0,
+   "type": "tap",
+   "key": 6,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 88,
+   "beat": 348.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 88,
+   "beat": 348.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 88,
+   "beat": 349.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 88,
+   "beat": 349.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 88,
+   "beat": 349.0,
+   "type": "tap",
+   "key": 5,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 88,
+   "beat": 349.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 88,
+   "beat": 350.0,
+   "type": "press",
+   "note": 40,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 88,
+   "beat": 350.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 88,
+   "beat": 350.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 88,
+   "beat": 350.0,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 88,
+   "beat": 350.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 88,
+   "beat": 350.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 88,
+   "beat": 351.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 88,
+   "beat": 351.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 88,
+   "beat": 351.0,
+   "type": "tap",
+   "key": 3,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 88,
+   "beat": 351.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 89,
+   "beat": 352.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bow",
+   "bar": 89,
+   "beat": 352.0,
+   "type": "long",
+   "dur": 4.0,
+   "idx": 2,
+   "note": 57,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 89,
+   "beat": 352.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 89,
+   "beat": 352.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 89,
+   "beat": 352.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 89,
+   "beat": 352.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 89,
+   "beat": 352.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 89,
+   "beat": 352.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 89,
+   "beat": 353.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 89,
+   "beat": 353.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 89,
+   "beat": 353.0,
+   "type": "tap",
+   "key": 5,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 89,
+   "beat": 353.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 89,
+   "beat": 354.0,
+   "type": "press",
+   "note": 36,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 89,
+   "beat": 354.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 89,
+   "beat": 354.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 89,
+   "beat": 354.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 89,
+   "beat": 354.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 89,
+   "beat": 354.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 89,
+   "beat": 354.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 3,
+   "note": 71,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 89,
+   "beat": 355.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 89,
+   "beat": 355.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 89,
+   "beat": 355.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 89,
+   "beat": 355.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 90,
+   "beat": 356.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bow",
+   "bar": 90,
+   "beat": 356.0,
+   "type": "long",
+   "dur": 4.0,
+   "idx": 4,
+   "note": 67,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 90,
+   "beat": 356.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 90,
+   "beat": 356.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 90,
+   "beat": 356.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 90,
+   "beat": 356.0,
+   "type": "tap",
+   "key": 6,
+   "note": 83,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 90,
+   "beat": 356.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 90,
+   "beat": 356.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 79,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 90,
+   "beat": 357.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 90,
+   "beat": 357.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 90,
+   "beat": 357.0,
+   "type": "tap",
+   "key": 5,
+   "note": 81,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 90,
+   "beat": 357.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 90,
+   "beat": 357.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 90,
+   "beat": 358.0,
+   "type": "press",
+   "note": 43,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 90,
+   "beat": 358.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 90,
+   "beat": 358.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 90,
+   "beat": 358.0,
+   "type": "tap",
+   "key": 4,
+   "note": 79,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 90,
+   "beat": 358.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 90,
+   "beat": 358.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 90,
+   "beat": 359.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 90,
+   "beat": 359.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 90,
+   "beat": 359.0,
+   "type": "tap",
+   "key": 3,
+   "note": 77,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 90,
+   "beat": 359.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 91,
+   "beat": 360.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bow",
+   "bar": 91,
+   "beat": 360.0,
+   "type": "long",
+   "dur": 4.0,
+   "idx": 4,
+   "note": 62,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 91,
+   "beat": 360.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 91,
+   "beat": 360.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 91,
+   "beat": 360.0,
+   "type": "sweep",
+   "from": 6,
+   "to": 0,
+   "dir": -1,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 91,
+   "beat": 360.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 91,
+   "beat": 360.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 91,
+   "beat": 360.0,
+   "type": "long",
+   "dur": 3.0,
+   "level": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 91,
+   "beat": 361.0,
+   "type": "chord",
+   "chord": "G",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 91,
+   "beat": 361.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 91,
+   "beat": 361.0,
+   "type": "tap",
+   "key": 5,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 91,
+   "beat": 361.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 91,
+   "beat": 362.0,
+   "type": "press",
+   "note": 38,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 91,
+   "beat": 362.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 91,
+   "beat": 362.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 91,
+   "beat": 362.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 91,
+   "beat": 362.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 91,
+   "beat": 362.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 91,
+   "beat": 362.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 91,
+   "beat": 363.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 91,
+   "beat": 363.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 91,
+   "beat": 363.0,
+   "type": "long",
+   "dur": 1.0,
+   "level": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 91,
+   "beat": 363.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 92,
+   "beat": 364.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bow",
+   "bar": 92,
+   "beat": 364.0,
+   "type": "long",
+   "dur": 4.0,
+   "idx": 7,
+   "note": 69,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 92,
+   "beat": 364.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 92,
+   "beat": 364.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 92,
+   "beat": 364.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 92,
+   "beat": 364.0,
+   "type": "tap",
+   "key": 6,
+   "note": 79,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 92,
+   "beat": 364.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 92,
+   "beat": 364.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 92,
+   "beat": 365.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 92,
+   "beat": 365.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 92,
+   "beat": 365.0,
+   "type": "tap",
+   "key": 5,
+   "note": 77,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 92,
+   "beat": 365.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 92,
+   "beat": 366.0,
+   "type": "press",
+   "note": 40,
+   "idx": 4,
+   "judged": false
+  },
+  {
+   "slot": "chords",
+   "bar": 92,
+   "beat": 366.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 92,
+   "beat": 366.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 92,
+   "beat": 366.0,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": false
+  },
+  {
+   "slot": "shaker",
+   "bar": 92,
+   "beat": 366.0,
+   "type": "shake",
+   "len": 2,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 92,
+   "beat": 366.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 92,
+   "beat": 367.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "harp",
+   "bar": 92,
+   "beat": 367.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": false
+  },
+  {
+   "slot": "keys",
+   "bar": 92,
+   "beat": 367.0,
+   "type": "tap",
+   "key": 3,
+   "note": 74,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 92,
+   "beat": 367.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "bass",
+   "bar": 93,
+   "beat": 368.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bow",
+   "bar": 93,
+   "beat": 368.0,
+   "type": "long",
+   "dur": 4.0,
+   "idx": 2,
+   "note": 57,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 93,
+   "beat": 368.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 93,
+   "beat": 368.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": false,
+   "coop": "allaccent"
+  },
+  {
+   "slot": "harp",
+   "bar": 93,
+   "beat": 368.0,
+   "type": "sweep",
+   "from": 0,
+   "to": 6,
+   "dir": 1,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 93,
+   "beat": 368.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 93,
+   "beat": 368.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 93,
+   "beat": 368.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 69,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 93,
+   "beat": 369.0,
+   "type": "chord",
+   "chord": "F",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 93,
+   "beat": 369.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 93,
+   "beat": 369.0,
+   "type": "tap",
+   "key": 5,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 93,
+   "beat": 369.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 93,
+   "beat": 370.0,
+   "type": "press",
+   "note": 36,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 93,
+   "beat": 370.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 93,
+   "beat": 370.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 93,
+   "beat": 370.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 93,
+   "beat": 370.0,
+   "type": "tap",
+   "key": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 93,
+   "beat": 370.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 93,
+   "beat": 370.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 93,
+   "beat": 371.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 93,
+   "beat": 371.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 93,
+   "beat": 371.0,
+   "type": "tap",
+   "key": 2,
+   "note": 69,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 93,
+   "beat": 371.5,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 94,
+   "beat": 372.0,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bow",
+   "bar": 94,
+   "beat": 372.0,
+   "type": "long",
+   "dur": 4.0,
+   "idx": 4,
+   "note": 67,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 94,
+   "beat": 372.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 94,
+   "beat": 372.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 94,
+   "beat": 372.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 94,
+   "beat": 372.0,
+   "type": "tap",
+   "key": 6,
+   "note": 83,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 94,
+   "beat": 372.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 94,
+   "beat": 372.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 79,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 94,
+   "beat": 373.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 94,
+   "beat": 373.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 94,
+   "beat": 373.0,
+   "type": "tap",
+   "key": 5,
+   "note": 81,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 94,
+   "beat": 373.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 94,
+   "beat": 373.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 94,
+   "beat": 374.0,
+   "type": "press",
+   "note": 43,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 94,
+   "beat": 374.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 94,
+   "beat": 374.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 94,
+   "beat": 374.0,
+   "type": "tap",
+   "key": 4,
+   "note": 79,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 94,
+   "beat": 374.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 94,
+   "beat": 374.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 3,
+   "note": 77,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 94,
+   "beat": 375.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 94,
+   "beat": 375.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 94,
+   "beat": 375.0,
+   "type": "tap",
+   "key": 3,
+   "note": 77,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 94,
+   "beat": 375.5,
+   "type": "press",
+   "note": 36,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 95,
+   "beat": 376.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bow",
+   "bar": 95,
+   "beat": 376.0,
+   "type": "long",
+   "dur": 4.0,
+   "idx": 4,
+   "note": 62,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 95,
+   "beat": 376.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 95,
+   "beat": 376.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 95,
+   "beat": 376.0,
+   "type": "sweep",
+   "from": 6,
+   "to": 0,
+   "dir": -1,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 95,
+   "beat": 376.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 95,
+   "beat": 376.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 95,
+   "beat": 376.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 95,
+   "beat": 377.0,
+   "type": "chord",
+   "chord": "G",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 95,
+   "beat": 377.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 95,
+   "beat": 377.0,
+   "type": "tap",
+   "key": 5,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 95,
+   "beat": 377.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 95,
+   "beat": 378.0,
+   "type": "press",
+   "note": 38,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 95,
+   "beat": 378.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 95,
+   "beat": 378.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 95,
+   "beat": 378.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 95,
+   "beat": 378.0,
+   "type": "tap",
+   "key": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 95,
+   "beat": 378.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 95,
+   "beat": 378.0,
+   "type": "long",
+   "dur": 2.0,
+   "level": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 95,
+   "beat": 378.5,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 95,
+   "beat": 379.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 95,
+   "beat": 379.0,
+   "type": "tap",
+   "key": 2,
+   "note": 71,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 95,
+   "beat": 379.5,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 96,
+   "beat": 380.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bow",
+   "bar": 96,
+   "beat": 380.0,
+   "type": "long",
+   "dur": 4.0,
+   "idx": 7,
+   "note": 69,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 96,
+   "beat": 380.0,
+   "type": "bellows",
+   "end": "open",
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 96,
+   "beat": 380.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 96,
+   "beat": 380.0,
+   "type": "pluck",
+   "string": 0,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 96,
+   "beat": 380.0,
+   "type": "tap",
+   "key": 6,
+   "note": 79,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 96,
+   "beat": 380.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 96,
+   "beat": 380.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 96,
+   "beat": 381.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 96,
+   "beat": 381.0,
+   "type": "pluck",
+   "string": 2,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 96,
+   "beat": 381.0,
+   "type": "tap",
+   "key": 5,
+   "note": 77,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 96,
+   "beat": 381.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 96,
+   "beat": 382.0,
+   "type": "press",
+   "note": 40,
+   "idx": 4,
+   "judged": true
+  },
+  {
+   "slot": "chords",
+   "bar": 96,
+   "beat": 382.0,
+   "type": "bellows",
+   "end": "close",
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 96,
+   "beat": 382.0,
+   "type": "pluck",
+   "string": 4,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 96,
+   "beat": 382.0,
+   "type": "tap",
+   "key": 4,
+   "note": 76,
+   "judged": true
+  },
+  {
+   "slot": "shaker",
+   "bar": 96,
+   "beat": 382.0,
+   "type": "shake",
+   "len": 2,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 96,
+   "beat": 382.5,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 96,
+   "beat": 383.0,
+   "type": "strike",
+   "pad": 1,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "harp",
+   "bar": 96,
+   "beat": 383.0,
+   "type": "pluck",
+   "string": 3,
+   "judged": true
+  },
+  {
+   "slot": "keys",
+   "bar": 96,
+   "beat": 383.0,
+   "type": "tap",
+   "key": 3,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 96,
+   "beat": 383.5,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 97,
+   "beat": 384.0,
+   "type": "press",
+   "note": 29,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 97,
+   "beat": 384.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 97,
+   "beat": 384.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 72,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 97,
+   "beat": 386.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 98,
+   "beat": 388.0,
+   "type": "press",
+   "note": 31,
+   "idx": 0,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 98,
+   "beat": 388.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "wind",
+   "bar": 98,
+   "beat": 388.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 4,
+   "note": 74,
+   "judged": true
+  },
+  {
+   "slot": "drums",
+   "bar": 98,
+   "beat": 390.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": true
+  },
+  {
+   "slot": "bass",
+   "bar": 99,
+   "beat": 392.0,
+   "type": "press",
+   "note": 33,
+   "idx": 0,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 99,
+   "beat": 392.0,
+   "type": "strike",
+   "pad": 3,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "wind",
+   "bar": 99,
+   "beat": 392.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 2,
+   "note": 72,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 99,
+   "beat": 394.0,
+   "type": "strike",
+   "pad": 2,
+   "accent": false,
+   "judged": false
+  },
+  {
+   "slot": "drums",
+   "bar": 100,
+   "beat": 396.0,
+   "type": "strike",
+   "pad": 0,
+   "accent": true,
+   "judged": false,
+   "coop": "allaccent"
+  },
+  {
+   "slot": "wind",
+   "bar": 100,
+   "beat": 396.0,
+   "type": "long",
+   "dur": 4.0,
+   "level": 0,
+   "note": 69,
+   "judged": true
+  }
+ ],
+ "intros": [
+  {
+   "bar": 1,
+   "skill": "strike",
+   "text": "挥向亮起的鼓",
+   "slot": "drums",
+   "coop": false
+  },
+  {
+   "bar": 5,
+   "skill": "button",
+   "text": "环合拢时按键",
+   "slot": "bass",
+   "coop": false
+  },
+  {
+   "bar": 13,
+   "skill": "harp",
+   "text": "划过琴弦",
+   "slot": "harp",
+   "coop": false
+  },
+  {
+   "bar": 21,
+   "skill": "accordion",
+   "text": "拉开再合拢",
+   "slot": "chords",
+   "coop": false
+  },
+  {
+   "bar": 30,
+   "skill": "allaccent",
+   "text": "举高再砸下",
+   "slot": null,
+   "coop": true
+  },
+  {
+   "bar": 34,
+   "skill": "shaker",
+   "text": "摇一摇",
+   "slot": "shaker",
+   "coop": false
+  },
+  {
+   "bar": 40,
+   "skill": "clap",
+   "text": "和邻座击掌",
+   "slot": null,
+   "coop": true
+  },
+  {
+   "bar": 45,
+   "skill": "wind",
+   "text": "举到嘴边吹",
+   "slot": "wind",
+   "coop": false
+  },
+  {
+   "bar": 49,
+   "skill": "marimba",
+   "text": "敲亮起的键",
+   "slot": "keys",
+   "coop": false
+  },
+  {
+   "bar": 53,
+   "skill": "string",
+   "text": "拨响琴弦",
+   "slot": null,
+   "coop": true
+  },
+  {
+   "bar": 61,
+   "skill": "position",
+   "text": "站进一个区",
+   "slot": null,
+   "coop": true
+  },
+  {
+   "bar": 71,
+   "skill": "solo",
+   "text": "独奏来了",
+   "slot": null,
+   "coop": true
+  },
+  {
+   "bar": 81,
+   "skill": "mirror",
+   "text": "和搭档同步",
+   "slot": null,
+   "coop": true
+  },
+  {
+   "bar": 85,
+   "skill": "pass",
+   "text": "接住光球",
+   "slot": null,
+   "coop": true
+  },
+  {
+   "bar": 89,
+   "skill": "bow",
+   "text": "来回拉弓",
+   "slot": "bow",
+   "coop": false
+  }
+ ],
+ "coop": [
+  {
+   "kind": "allaccent",
+   "charge_bar": 32,
+   "hit_bar": 33,
+   "hit_beat": 128.0,
+   "first": true
+  },
+  {
+   "kind": "allaccent",
+   "charge_bar": 92,
+   "hit_bar": 93,
+   "hit_beat": 368.0,
+   "first": false
+  },
+  {
+   "kind": "allaccent",
+   "charge_bar": 99,
+   "hit_bar": 100,
+   "hit_beat": 396.0,
+   "first": false
+  },
+  {
+   "kind": "clap",
+   "bar": 41,
+   "beats": [
+    160.0,
+    161.0,
+    162.0,
+    163.0
+   ],
+   "first": true
+  },
+  {
+   "kind": "clap",
+   "bar": 88,
+   "beats": [
+    350.0,
+    351.0
+   ],
+   "first": false
+  },
+  {
+   "kind": "string",
+   "from_bar": 54,
+   "to_bar": 58,
+   "events": [
+    {
+     "beat": 212.0,
+     "idx": 0
+    },
+    {
+     "beat": 214.0,
+     "idx": 2
+    },
+    {
+     "beat": 216.0,
+     "idx": 4
+    },
+    {
+     "beat": 218.0,
+     "idx": 2
+    },
+    {
+     "beat": 220.0,
+     "idx": 2
+    },
+    {
+     "beat": 222.0,
+     "idx": 4
+    },
+    {
+     "beat": 224.0,
+     "idx": 4
+    },
+    {
+     "beat": 226.0,
+     "idx": 5
+    },
+    {
+     "beat": 228.0,
+     "idx": 4
+    },
+    {
+     "beat": 230.0,
+     "idx": 2
+    }
+   ],
+   "first": true
+  },
+  {
+   "kind": "position",
+   "from_bar": 61,
+   "listen_to_bar": 64,
+   "lock_bar": 65,
+   "lock_beat": 256.0,
+   "zones": [
+    {
+     "name": "节奏",
+     "slots": [
+      "drums",
+      "shaker"
+     ],
+     "color_class": "drum",
+     "icon": "drum"
+    },
+    {
+     "name": "低音",
+     "slots": [
+      "bass",
+      "keys"
+     ],
+     "color_class": "key",
+     "icon": "bass"
+    },
+    {
+     "name": "旋律",
+     "slots": [
+      "wind"
+     ],
+     "color_class": "wind",
+     "icon": "wind"
+    },
+    {
+     "name": "和声",
+     "slots": [
+      "harp",
+      "chords"
+     ],
+     "color_class": "string",
+     "icon": "harp"
+    }
+   ],
+   "first": true
+  },
+  {
+   "kind": "solo",
+   "call_bar": 71,
+   "from_bar": 73,
+   "to_bar": 80,
+   "events": [
+    {
+     "beat": 288.0,
+     "dur": 2.0,
+     "idx": 4,
+     "note": 76
+    },
+    {
+     "beat": 290.0,
+     "dur": 2.0,
+     "idx": 5,
+     "note": 77
+    },
+    {
+     "beat": 292.0,
+     "dur": 2.0,
+     "idx": 4,
+     "note": 72
+    },
+    {
+     "beat": 294.0,
+     "dur": 2.0,
+     "idx": 2,
+     "note": 69
+    },
+    {
+     "beat": 296.0,
+     "dur": 2.0,
+     "idx": 2,
+     "note": 76
+    },
+    {
+     "beat": 298.0,
+     "dur": 2.0,
+     "idx": 4,
+     "note": 79
+    },
+    {
+     "beat": 300.0,
+     "dur": 2.0,
+     "idx": 1,
+     "note": 69
+    },
+    {
+     "beat": 302.0,
+     "dur": 2.0,
+     "idx": 2,
+     "note": 71
+    },
+    {
+     "beat": 304.0,
+     "dur": 2.0,
+     "idx": 4,
+     "note": 76
+    },
+    {
+     "beat": 306.0,
+     "dur": 2.0,
+     "idx": 7,
+     "note": 81
+    },
+    {
+     "beat": 308.0,
+     "dur": 2.0,
+     "idx": 5,
+     "note": 74
+    },
+    {
+     "beat": 310.0,
+     "dur": 2.0,
+     "idx": 4,
+     "note": 72
+    },
+    {
+     "beat": 312.0,
+     "dur": 2.0,
+     "idx": 2,
+     "note": 76
+    },
+    {
+     "beat": 314.0,
+     "dur": 2.0,
+     "idx": 4,
+     "note": 79
+    },
+    {
+     "beat": 316.0,
+     "dur": 4.0,
+     "idx": 0,
+     "note": 67
+    }
+   ]
+  },
+  {
+   "kind": "mirror",
+   "from_bar": 82,
+   "to_bar": 84,
+   "targets": [
+    {
+     "beat": 324.0,
+     "x": -0.8
+    },
+    {
+     "beat": 325.0,
+     "x": -0.3
+    },
+    {
+     "beat": 326.0,
+     "x": 0.3
+    },
+    {
+     "beat": 327.0,
+     "x": 0.8
+    },
+    {
+     "beat": 328.0,
+     "x": -0.8
+    },
+    {
+     "beat": 329.0,
+     "x": -0.3
+    },
+    {
+     "beat": 330.0,
+     "x": 0.3
+    },
+    {
+     "beat": 331.0,
+     "x": 0.8
+    },
+    {
+     "beat": 332.0,
+     "x": -0.8
+    },
+    {
+     "beat": 333.0,
+     "x": -0.3
+    },
+    {
+     "beat": 334.5,
+     "x": 0.3
+    },
+    {
+     "beat": 335.0,
+     "x": 0.8
+    }
+   ],
+   "first": true
+  },
+  {
+   "kind": "pass",
+   "from_bar": 86,
+   "to_bar": 88,
+   "notes": [
+    {
+     "beat": 340.0,
+     "idx": 4,
+     "note": 79
+    },
+    {
+     "beat": 342.0,
+     "idx": 2,
+     "note": 76
+    },
+    {
+     "beat": 344.0,
+     "idx": 2,
+     "note": 71
+    },
+    {
+     "beat": 346.0,
+     "idx": 4,
+     "note": 74
+    },
+    {
+     "beat": 348.0,
+     "idx": 4,
+     "note": 76
+    }
+   ],
+   "first": true
+  }
+ ],
+ "safe": [
+  [
+   2,
+   4
+  ],
+  [
+   6,
+   8
+  ],
+  [
+   14,
+   16
+  ],
+  [
+   22,
+   24
+  ],
+  [
+   31,
+   33
+  ],
+  [
+   35,
+   37
+  ],
+  [
+   41,
+   41
+  ],
+  [
+   46,
+   48
+  ],
+  [
+   50,
+   52
+  ],
+  [
+   54,
+   58
+  ],
+  [
+   62,
+   64
+  ],
+  [
+   82,
+   84
+  ],
+  [
+   86,
+   88
+  ],
+  [
+   90,
+   92
+  ]
+ ],
+ "transition_bars": [
+  32,
+  40,
+  42,
+  53,
+  59,
+  61,
+  65,
+  73,
+  81,
+  89,
+  92,
+  99
+ ],
+ "keys5": [
+  0,
+  2,
+  3,
+  4,
+  6
+ ]
+}
