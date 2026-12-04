@@ -25,7 +25,9 @@ static func import_file(src_path: String, title: String = "", artist: String = "
 	var display := title if title != "" else src_path.get_file().get_basename()
 	var id := SongLibrary.make_id(display)
 	var base := SongLibrary.path_of(id)
-	DirAccess.make_dir_recursive_absolute(base)
+	var mk := DirAccess.make_dir_recursive_absolute(base)
+	if mk != OK:
+		return {"ok": false, "error": "无法创建歌曲目录 %s（%d）" % [base, mk]}
 
 	# 1. 拷贝音频。wav / ogg / mp3 三种 Godot 都能直接用对应的 stream 读，
 	#    所以不需要转码：原样拷贝，读取时按扩展名选解码器。
@@ -42,11 +44,15 @@ static func import_file(src_path: String, title: String = "", artist: String = "
 	if length <= 0.0:
 		length = SongAnalyze.probe_length_pcm(stored)
 
-	# 3. 分析出建议谱面
+	# 3. 分析出建议谱面。ogg / mp3 没有可读 PCM，分析会返回 ok:false——
+	#    这不算导入失败，给出空谱面，留到标谱器里手标。
 	var analyze := SongAnalyze.new()
 	var result: Dictionary = analyze.build(stored)
 	var chart: Dictionary = result.get("chart", SongLibrary.empty_chart(120.0))
-	chart["length"] = length if length > 0.0 else float(chart.get("length", 0.0))
+	var chart_len := float(chart.get("length", 0.0))
+	chart["length"] = length if length > 0.0 else chart_len
+	chart["auto"] = bool(result.get("ok", false))
+	length = float(chart["length"])
 
 	# 4. 写元数据
 	SongLibrary.write_json("%s/meta.json" % base, {
@@ -58,7 +64,7 @@ static func import_file(src_path: String, title: String = "", artist: String = "
 		"imported_at": Time.get_datetime_string_from_system(),
 	})
 	SongLibrary.save_chart(id, chart)
-	return {"ok": true, "id": id, "chart": chart, "length": length}
+	return {"ok": true, "id": id, "chart": chart, "length": length, "auto": chart["auto"]}
 
 
 static func load_audio(path: String) -> AudioStream:

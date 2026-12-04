@@ -58,6 +58,59 @@ static func read_pcm(path: String) -> Dictionary:
 	return _read_wav(path)
 
 
+static var _pcm_cache := {}
+
+
+static func clear_cache() -> void:
+	_pcm_cache.clear()
+
+
+static func read_pcm_fast(path: String) -> Dictionary:
+	## 标谱器要反复用波形和检音结果，按「路径 + 修改时间」缓存一次解码结果。
+	var key := "%s|%d" % [path, FileAccess.get_modified_time(path)]
+	if _pcm_cache.has(key):
+		return _pcm_cache[key]
+	var pcm := read_pcm(path)
+	if pcm.is_empty():
+		return pcm
+	# 只留一条单声道混音，省一半内存；标谱只需要能量包络
+	var l: PackedFloat32Array = pcm["left"]
+	var r: PackedFloat32Array = pcm["right"]
+	var mono := PackedFloat32Array()
+	mono.resize(l.size())
+	for i in l.size():
+		mono[i] = (l[i] + r[i]) * 0.5
+	var out := {"rate": pcm["rate"], "left": l, "right": r, "mono": mono,
+		"length": float(l.size()) / float(pcm["rate"])}
+	_pcm_cache[key] = out
+	return out
+
+
+## 按列求包络：把 samples 压成 cols 段，每段输出 (min, max)。用于波形与缩略图。
+static func envelope(mono: PackedFloat32Array, cols: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	out.resize(maxi(1, cols))
+	var n := mono.size()
+	if n == 0 or cols <= 0:
+		return out
+	var step := float(n) / float(cols)
+	for c in cols:
+		var a := int(c * step)
+		var b := mini(n, int((c + 1) * step))
+		if b <= a:
+			b = a + 1
+		var lo := 0.0
+		var hi := 0.0
+		for i in range(a, b):
+			var v := mono[i]
+			if v < lo:
+				lo = v
+			elif v > hi:
+				hi = v
+		out[c] = Vector2(lo, hi)
+	return out
+
+
 static func probe_length_pcm(path: String) -> float:
 	if path.get_extension().to_lower() != "wav":
 		return 0.0

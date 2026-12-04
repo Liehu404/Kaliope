@@ -3,9 +3,11 @@ extends RefCounted
 ## 导入歌曲的存放与读取。
 ##
 ## 每首歌是一个目录：user://songs/<id>/
-##   audio.<ext>   原音频（wav / ogg 由 Godot 直接读，mp3 在导入时转为 wav）
+##   audio.<ext>   原音频（wav / ogg / mp3，按扩展名直接解码）
 ##   meta.json     标题、艺术家、bpm、时长
-##   chart.json    谱面：{"lanes": [[{t,dur,type}], ...], "bpm", "length"}
+##   chart.json    谱面：{"lanes": [[{t,dur,type}], ...], "bpm", "length",
+##                          "detected": {...}, "grid": "1/8"}
+##   stems/        demucs 分离结果：drums.wav / bass.wav / other.wav + info.json
 ##
 ## 内置歌曲（res://data/song.json + res://audio/bed.ogg）不在这里，由 Clock 直接加载。
 
@@ -28,9 +30,11 @@ static func list() -> Array[Dictionary]:
 	var name := dir.get_next()
 	while name != "":
 		if dir.current_is_dir() and not name.begins_with("."):
-			var meta: Dictionary = read_json("%s/%s/meta.json" % [ROOT, name], {})
-			meta["id"] = name
-			out.append(meta)
+			# 只有目录里有音频才算一首歌，避免失败导入留下的空目录变成幽灵条目
+			if audio_path(name) != "":
+				var meta: Dictionary = read_json("%s/%s/meta.json" % [ROOT, name], {})
+				meta["id"] = name
+				out.append(meta)
 		name = dir.get_next()
 	dir.list_dir_end()
 	out.sort_custom(func(a, b): return str(a.get("title", a["id"])) < str(b.get("title", b["id"])))
@@ -92,15 +96,33 @@ static func load_chart(id: String) -> Dictionary:
 
 
 static func save_chart(id: String, chart: Dictionary) -> Error:
-	return write_json("%s/chart.json" % path_of(id), {
-		"bpm": float(chart.get("bpm", 120.0)),
-		"length": float(chart.get("length", 0.0)),
-		"lanes": chart.get("lanes", [[], [], []]),
-	})
+	# 写全谱面字段（lanes / detected / grid / stem ...），但去掉只属于运行时的键
+	var data: Dictionary = chart.duplicate(true)
+	data.erase("title")
+	data.erase("artist")
+	data.erase("id")
+	data["bpm"] = float(chart.get("bpm", 120.0))
+	data["length"] = float(chart.get("length", 0.0))
+	data["lanes"] = chart.get("lanes", [[], [], []])
+	return write_json("%s/chart.json" % path_of(id), data)
 
 
 static func empty_chart(bpm: float) -> Dictionary:
 	return {"bpm": bpm, "length": 0.0, "lanes": [[], [], []]}
+
+
+static func stems_dir(id: String) -> String:
+	return "%s/stems" % path_of(id)
+
+
+## 分轨目录里的某一轨（drums / bass / other），没有返回 ""。
+static func stem_path(id: String, part: String) -> String:
+	var p := "%s/%s.wav" % [stems_dir(id), part]
+	return p if _exists(p) else ""
+
+
+static func has_stems(id: String) -> bool:
+	return _exists("%s/info.json" % stems_dir(id))
 
 
 static func make_id(title: String) -> String:
@@ -116,6 +138,11 @@ static func make_id(title: String) -> String:
 			safe += ch
 	safe = safe.strip_edges()
 	if safe == "" or safe.replace("_", "") == "":
+		safe = "song"
+	# Windows 单段路径上限 255 字符；中文按 3 字节算，留足余量
+	if safe.to_utf8_buffer().size() > 180:
+		safe = safe.to_utf8_buffer().slice(0, 180).get_string_from_utf8()
+	if safe == "":
 		safe = "song"
 	var candidate := safe
 	var n := 2

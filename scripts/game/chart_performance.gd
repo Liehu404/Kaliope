@@ -26,7 +26,6 @@ var t := 0.0
 var hits := 0
 var total := 0
 var any_miss := false
-var _player: AudioStreamPlayer
 var _hold := {}                # lane -> note
 var _y_judge := 0.0
 var _canvas: Control
@@ -40,26 +39,29 @@ var _active := false
 const JUDGE_LINE := 0.7
 
 
-func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> void:
+## 返回 false 表示没法开演（没有音频 / 解码失败 / 谱面全空），调用方负责提示。
+func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> bool:
 	rig = camera
 	stage = venue
 	chart = data
-	_player = AudioStreamPlayer.new()
-	_player.bus = "Bed"
-	_player.stream = Clock._decode(audio)
-	add_child(_player)
+	var stream: AudioStream = _bus("Clock")._decode(audio)
+	if stream == null:
+		push_error("[ChartPerformance] 无法解码音频：%s" % audio)
+		return false
+
+	# 谱面时长缺失时用音频时长补上，否则开场 1.5 秒就会判"结束"
+	var length := float(chart.get("length", 0.0))
+	if length <= 0.0:
+		length = stream.get_length()
+		chart["length"] = length
 
 	_build_notes()
 	_build_ui()
 
-	Clock.load_external(chart, audio)
-	Clock.t = 0.0
-	Clock._seek(0.0)
-	Clock.mode = "song"
-	Clock._done = false
-	t = 0.0
-	Clock.start_song()
-	_player.play(0.0)
+	# 唯一的音源就是 Clock 的 bed：load_external 把它设成这首歌，start_song 负责播放。
+	# 之前这里再多放一个 _player 会把同一首歌叠两遍、相位对不上。
+	_bus("Clock").load_external(chart, audio)
+	_bus("Clock").start_song()
 
 	rig.live = true
 	rig.set_view("stage")
@@ -67,10 +69,12 @@ func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> voi
 		stage.set_performing(true)
 		stage.show_poster("KALIOPE", str(chart.get("title", "")), "num")
 		rig.subject = stage.focus_instrument("guitar")
-	G.set_palette("chorus")
+	_bus("G").set_palette("chorus")
 	_active = true
 	playing = true
-	_finish_t = float(chart.get("length", 0.0)) + 1.5
+	t = 0.0
+	_finish_t = length + 1.5
+	return true
 
 
 func _build_notes() -> void:
@@ -98,14 +102,14 @@ func _build_ui() -> void:
 	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_canvas)
 
-	_acc_label = _label(Vector2(24, 18), 40, G.PAPER)
-	_combo_label = _label(Vector2(24, 70), 60, G.GOLD)
-	_judge_label = _label(Vector2(24, 140), 48, G.GOLD)
+	_acc_label = _label(Vector2(24, 18), 40, _bus("G").PAPER)
+	_combo_label = _label(Vector2(24, 70), 60, _bus("G").GOLD)
+	_judge_label = _label(Vector2(24, 140), 48, _bus("G").GOLD)
 	_judge_label.text = ""
 
 	for lane in 3:
 		var lbl := _label(Vector2(0, 0), 26, LANE_COLORS[lane])
-		lbl.text = LANE_NAMES[lane] + "  " + KEY_to_string(LANE_KEYS[lane])
+		lbl.text = "%s  %s / 点这一列" % [LANE_NAMES[lane], KEY_to_string(LANE_KEYS[lane])]
 		lbl.set_meta("lane_hint", lane)
 		_nodes.append({"kind": "hint", "lane": lane, "node": lbl})
 
@@ -125,7 +129,7 @@ func KEY_to_string(k: int) -> String:
 func _label(pos: Vector2, size: int, color: Color) -> Label:
 	var l := Label.new()
 	l.position = pos
-	l.add_theme_font_override("font", G.font("cn"))
+	l.add_theme_font_override("font", _bus("G").font("cn"))
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -137,10 +141,23 @@ func _lane_x(lane: int, w: float) -> float:
 	return w * (0.25 + lane * 0.25)
 
 
+## 鼠标 x → 轨；0.25w 间距下，距离某轨中心 0.12w 以内算命中。
+func _lane_at(x: float, w: float) -> int:
+	for lane in 3:
+		if absf(x - _lane_x(lane, w)) <= w * 0.12:
+			return lane
+	return -1
+
+
+## 用名字取 autoload（Clock / Sfx / G）：测试里也能按名字挂上
+func _bus(n: String) -> Node:
+	return get_node_or_null("/root/" + n)
+
+
 func _process(dt: float) -> void:
 	if not _active or not playing:
 		return
-	t = Clock.t
+	t = _bus("Clock").t
 	_draw()
 	_expire()
 	if t >= _finish_t:
@@ -152,7 +169,7 @@ func _draw() -> void:
 	var w := vp.x
 	var h := vp.y
 	var judge_y := h * JUDGE_LINE
-	var speed := h * 0.55          # 每秒走多少像素
+	var speed := minf(h * 0.55, w * 0.30)   # 每秒走多少像素（超宽/高屏都不会过冲）
 
 	_acc_label.text = "ACC  %d%%" % roundi(100.0 * hits / maxf(1.0, float(_judged())))
 	_combo_label.text = "" if hits == 0 else str(hits)
@@ -193,6 +210,14 @@ func _expire() -> void:
 func play_input(ev: InputEvent) -> void:
 	if not _active or not playing:
 		return
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed:
+		# 鼠标：点哪条轨就打哪条轨（和手柄/键盘同一套判定）
+		var vp := _canvas.get_viewport_rect().size
+		var lane := _lane_at(ev.position.x, vp.x)
+		if lane >= 0:
+			_press(lane)
+		get_viewport().set_input_as_handled()
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		var lane := LANE_KEYS.find(ev.keycode)
 		if lane >= 0:
@@ -224,7 +249,7 @@ func _press(lane: int) -> void:
 		_hold[lane] = best
 	_play_click(lane, best_dt)
 	_judge_label.text = "PERFECT" if best_dt < 0.07 else "GOOD"
-	_judge_label.modulate = G.GOLD if best_dt < 0.07 else G.PAPER
+	_judge_label.modulate = _bus("G").GOLD if best_dt < 0.07 else _bus("G").PAPER
 
 
 func _release(lane: int) -> void:
@@ -233,27 +258,25 @@ func _release(lane: int) -> void:
 
 func _play_click(lane: int, dt: float) -> void:
 	# 内置采样里挑一个近似音色，够玩家听见"自己打中了"
-	var name: String = ["kick", "snare", "hat"][lane]
-	if Sfx.has_sample(name):
-		Sfx.play(name, -6.0, float(lane) * 20.0)
-	G.punch(0.6)
-	G.add_shake(0.15)
+	var name: String = ["drum_kick", "drum_snare", "drum_hat"][lane]
+	if _bus("Sfx").has_sample(name):
+		_bus("Sfx").play(name, -6.0, float(lane) * 20.0)
+	_bus("G").punch(0.6)
+	_bus("G").add_shake(0.15)
 
 
 func close() -> void:
 	_active = false
 	playing = false
-	_player.stop()
-	Clock.stop()
-	Clock.load_builtin()
+	_bus("Clock").stop()
+	_bus("Clock").load_builtin()
 	queue_free()
 
 
 func _finish() -> void:
 	playing = false
 	_active = false
-	_player.stop()
-	Clock.stop()
+	_bus("Clock").stop()
 	var completeness := float(hits) / maxf(1.0, float(total))
 	finished.emit(completeness, hits)
 	queue_free()

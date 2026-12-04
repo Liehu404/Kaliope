@@ -16,7 +16,8 @@ godot --editor --path .
 godot --path .
 ```
 
-首次打开时 Godot 会重建 `.godot/` 导入缓存（不入库）。所有运行时资源（音频、模型、谱面数据）都已包含在仓库中，无需额外生成步骤。
+首次打开时 Godot 会重建 `.godot/` 导入缓存（不入库）。如果启动后不是全屏，检查编辑器
+「编辑器设置 → 运行 → 窗口位置 → 嵌入游戏窗口」是否关闭（本机默认关闭）。所有运行时资源（音频、模型、谱面数据）都已包含在仓库中，无需额外生成步骤。
 
 ## 操作（主玩法：多轨即时演奏）
 
@@ -29,6 +30,28 @@ godot --path .
 
 休止处也可补奏，在当前和声内立即发声；段落按歌曲时钟推进。
 
+## 导入歌曲与标谱
+
+标题页 →「导入歌曲」选音频（wav / ogg / mp3）→ 填标题 → 导入；首页下拉框里选中后点「游玩导入的歌」或「标谱」。
+
+- **游玩**：D / F / J 或点击对应音轨，命中叠加打击音；进度与完成度按导入的谱面判定。
+- **标谱器**：空格播放/暂停；单击时间轴空白放音符；拖动音符改时间、上下拖换轨；拖长按尾部改长度；
+  右键删除；滚轮缩放；1/2/3 选轨；D/F/J 在播放头打点；Ctrl+Z / Ctrl+Y 撤销重做；Esc 返回。
+  左侧标尺同时显示小节号与 mm:ss.ms，工具栏可选 1/4、1/8、1/16、三连吸附。
+- **按轨试听**：导入后会自动在后台调用本机 demucs 把歌曲拆成 鼓 / 贝斯 / 其他，
+  拆完后标谱器按轨播放原声，并在每轨上标出自动检音得到的候选点（淡色）。分离期间用合成音色。
+
+### 分离环境（可选）
+
+需要在 ``user://songs/<id>`` 对应的本机目录里有音频，然后在标谱器顶部会显示分离进度。解释器按以下顺序查找：
+
+1. 设置里的 Python 路径（``user://settings.cfg`` 的 ``separate/python``，也可通过 ``SongSeparate.set_python()`` 写入）
+2. ``~/.keliPo-venv/venv/Scripts/python.exe``
+3. ``PATH`` 上的 ``python3`` / ``python`` / ``py``
+
+该解释器需要装有 ``demucs``（4.x）和 ``soundfile``，例如 ``pip install demucs soundfile``。
+首次运行会下载 htdemucs 权重（约 80 MB）。没有环境时标谱器会自动退化为合成音色。
+
 ## 目录结构
 
 ```
@@ -40,9 +63,10 @@ assets/        乐队模型（.glb）、字体
 audio/         伴奏 bed.ogg、各乐器采样、现场声部、乐句
 data/          song.json（原谱）、live_score / live_voices / live_arrangement（现场分轨谱）
 docs/          玩法设计、美术方向、现场演奏需求
-tools/         谱面与音频生成脚本（Python）
+tools/         谱面与音频生成脚本（Python）、separate_song.py（demucs 分轨）
+background/    后台分离任务的 headless 入口（不入游戏运行时）
 tests/         Godot headless 回归测试
-addons/godot_ai/  Godot AI MCP 插件（MIT）
+third_party/godot_ai/  Godot MCP 编辑器插件（MIT，仅参考未启用）
 ```
 
 ## 文档
@@ -61,7 +85,8 @@ godot --headless --fixed-fps 30 --script res://tests/live_performance.gd
 godot --headless --fixed-fps 30 --script res://tests/end_to_end.gd
 ```
 
-`tests/` 下另有 `import_smoke.gd`、`analyze_smoke.gd`、`editor_smoke.gd`。
+`tests/import_play.gd` 覆盖导入歌曲的播放路径，`tests/editor_smoke.gd` 用真实鼠标/键盘事件驱动标谱器；
+`tests/` 下另有 `import_smoke.gd`、`analyze_smoke.gd`。
 
 ## 重新生成谱面 / 音频
 

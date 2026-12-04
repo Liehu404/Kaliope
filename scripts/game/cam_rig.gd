@@ -54,10 +54,10 @@ func _process(dt: float) -> void:
 	var p: Dictionary = POSES[view]
 	if live and is_instance_valid(subject):
 		var center := subject.global_position
-		var bars := Clock.beat / 4.0
+		var bars: float = _bus("Clock").beat / 4.0
 		var travel := 0.5 + 0.5 * sin(bars * PI / 4.0)
 		var orbit := sin(bars * PI / 8.0 + 0.9)
-		var wide := 1.0 if Clock.cur_view in ["stage","map"] else 0.0
+		var wide: float = 1.0 if _bus("Clock").cur_view in ["stage","map"] else 0.0
 		var distance := 5.4 + travel * 1.65 + wide * 2.8
 		var look := center.lerp(Vector3(0,0,0), wide * 0.58)
 		p = {"pos":center + Vector3(orbit*1.62 + wide*.55, 1.32 + travel*.65 + wide*1.1, distance),
@@ -78,9 +78,13 @@ func _process(dt: float) -> void:
 	_apply(dt)
 
 
+func _bus(n: String) -> Node:
+	return get_node_or_null("/root/" + n)
+
+
 func _apply(_dt: float) -> void:
-	var sh := G.shake
-	var off := Vector3(sin(_t * 41.0), cos(_t * 37.0), 0.0) * sh * 0.07
+	var sh: float = _bus("G").shake
+	var off: Vector3 = Vector3(sin(_t * 41.0), cos(_t * 37.0), 0.0) * sh * 0.07
 	var swing := Vector3(sin(_t * 0.31) * 0.35, sin(_t * 0.23) * 0.12, 0.0) * sway
 	if view == "map":
 		swing *= 0.2
@@ -89,7 +93,7 @@ func _apply(_dt: float) -> void:
 	var tgt_roll := sin(_t * 0.2) * 0.012 * sway + (0.015 if view == "stage" else 0.0)
 	_roll = lerpf(_roll, tgt_roll, 0.05)
 	cam.rotate_object_local(Vector3.BACK, _roll + sin(_t * 53.0) * sh * 0.01)
-	cam.fov = _fov - G.beat_pulse * 0.44 - _kick * 1.4
+	cam.fov = _fov - _bus("G").beat_pulse * 0.44 - _kick * 1.4
 	# The score occupies the right half of the screen. Compose the musician
 	# into the left of the same camera instead of covering the close-up.
 	var viewport_size := get_viewport().get_visible_rect().size

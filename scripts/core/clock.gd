@@ -1,4 +1,5 @@
 extends Node
+const GScript := preload("res://scripts/core/g.gd")
 ## 歌曲时钟：和铺底音频同步的歌曲时间、拍/小节/段落/视图信号、谱面索引。
 ## 三种模式：idle（软件时钟，空转节拍）、song（铺底播放）、loop（铺底循环一段小节，标题页用）。
 
@@ -65,12 +66,10 @@ func _reload_from(path: String, bed: String) -> void:
 ## 用户导入的歌曲在 user:// 下，不属于 res://，不能走 ResourceLoader；
 ## 这里按扩展名选解码器，外部歌曲和内置曲目共用同一套播放与时钟。
 static func _decode(path: String) -> AudioStream:
-	var ext := path.get_extension().to_lower()
-	if FileAccess.file_exists(path) and not path.begins_with("res://"):
-		return SongImport.load_audio(path)
-	if ResourceLoader.exists(path):
-		return load(path)
-	return null
+	if path.begins_with("res://"):
+		return load(path) if ResourceLoader.exists(path) else null
+	# user:// 等虚拟路径：FileAccess.file_exists 对它们不可靠，直接按扩展名解码。
+	return SongImport.load_audio(path)
 
 
 func _load_bed(path: String) -> void:
@@ -154,6 +153,11 @@ func _seek(sec: float) -> void:
 		_bed.play(_clock)
 
 
+## 用名字找 G 单例：正常运行时是 autoload；无头测试里也是按名字挂上去的节点
+func _g():
+	return get_node("/root/G")
+
+
 func _reset_edges() -> void:
 	_last_beat = -999
 	_last_bar = -999
@@ -181,7 +185,7 @@ func _process(dt: float) -> void:
 	if mode == "song" and t >= length and not _done:
 		_done = true
 		song_finished.emit()
-	G.beat_phase = beat - floorf(beat)
+	_g().beat_phase = beat - floorf(beat)
 	_edges()
 
 
@@ -189,7 +193,7 @@ func _edges() -> void:
 	var bi := floori(beat)
 	if bi != _last_beat:
 		_last_beat = bi
-		G.punch(1.0 if posmod(bi, 4) == 0 else 0.7)
+		_g().punch(1.0 if posmod(bi, 4) == 0 else 0.7)
 		beat_hit.emit(bi)
 	var b := 0 if beat < 0.0 else mini(floori(beat / 4.0) + 1, int(song.get("bars", 100)))
 	if b != _last_bar:

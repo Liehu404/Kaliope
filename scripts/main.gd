@@ -1,6 +1,12 @@
 extends Node3D
 ## 主场景：搭起 3D 舞台、相机、后处理，并驱动屏幕流程。
 
+const SongSeparate := preload("res://scripts/song/song_separate.gd")
+const SongImport := preload("res://scripts/song/song_import.gd")
+const SongLibrary := preload("res://scripts/song/song_library.gd")
+# 显式引用 autoload 保证在测试（无 autoload）里也能静态解析
+const ClockScript := preload("res://scripts/core/clock.gd")
+
 const PerformanceScene := preload("res://scripts/game/performance.gd")
 const ChartPerformance := preload("res://scripts/game/chart_performance.gd")
 const SongEditor := preload("res://scripts/editor/song_editor.gd")
@@ -29,9 +35,10 @@ func _ready() -> void:
 	_make_menu()
 	_title()
 	_setup_title_buttons()
-	if GameSession.start_imported != "":
-		var want := GameSession.start_imported
-		GameSession.start_imported = ""
+	var session := _bus("GameSession")
+	if session != null and str(session.get("start_imported")) != "":
+		var want: String = str(session.get("start_imported"))
+		session.set("start_imported", "")
 		_play_imported(want)
 
 
@@ -42,9 +49,10 @@ func _go_fullscreen() -> void:
 	var w := get_window()
 	w.mode = Window.MODE_FULLSCREEN
 	w.borderless = true
-	# 按当前显示器的实际分辨率渲染，回退到 1920×1080。
-	var size := w.size
-	w.content_scale_size = size if size.x >= 640 else Vector2i(1920, 1080)
+	# 设成 FULLSCREEN 之后 w.size 还是旧值（窗口管理器下一帧才改），
+	# 直接读会得到 1920×1080，画面就按 16:9 塞在 3:2 屏里。等一帧再按实际屏幕尺寸渲染。
+	await get_tree().process_frame
+	w.content_scale_size = DisplayServer.screen_get_size(w.current_screen)
 
 
 func _toggle_fullscreen() -> void:
@@ -60,11 +68,13 @@ func _toggle_fullscreen() -> void:
 		w.content_scale_size = Vector2i(1920, 1080)
 	else:
 		w.mode = Window.MODE_FULLSCREEN
-		w.content_scale_size = w.size
+		await get_tree().process_frame
+		w.content_scale_size = DisplayServer.screen_get_size(w.current_screen)
 
 
+## F11 在任何界面都能切换窗口/全屏（包括标谱器），且不再传给下面的逻辑
 func _skippable_input(ev: InputEvent) -> bool:
-	if _find_editor() == null and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F11:
+	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F11:
 		_toggle_fullscreen()
 		get_viewport().set_input_as_handled()
 		return true
@@ -72,7 +82,7 @@ func _skippable_input(ev: InputEvent) -> bool:
 
 
 func _title() -> void:
-	Clock.start_idle()
+	_bus("Clock").start_idle()
 	rig.set_view("title")
 	stage.set_performing(false)
 	menu.show()
@@ -133,7 +143,7 @@ func _make_menu() -> void:
 func _start() -> void:
 	if performance != null:
 		return
-	if not Clock.has_song():
+	if not _bus("Clock").has_song():
 		start_button.text = "谱面或伴奏缺失"
 		return
 	menu.hide()
@@ -144,7 +154,10 @@ func _start() -> void:
 
 
 func _end_play() -> void:
-	performance.close()
+	# performance 为空是常态（标题页点「游玩导入的歌」之前还没演过内置曲目），
+	# 这里曾经无条件调用 .close()，直接抛 SCRIPT ERROR，导入的歌就永远起不来。
+	if performance != null and is_instance_valid(performance):
+		performance.close()
 	performance = null
 
 
@@ -175,17 +188,20 @@ func _make_env() -> void:
 
 func _input(ev: InputEvent) -> void:
 	var down: bool = ev is InputEventKey and ev.pressed and not ev.echo
-	# 标谱器盖在最上层时，键盘先给它
-	var editor := _find_editor()
-	if editor != null:
-		return
 	# F11 切换窗口/全屏：编辑器、标题页、演奏中都生效，且不传给下面的逻辑
 	if _skippable_input(ev):
 		return
+	# 标谱器打开时其它输入都归它（Esc 也已由 SongEditor 处理）
+	if _find_editor() != null:
+		return
 	if performance != null:
 		if down and ev.keycode == KEY_ESCAPE:
+			var was_imported := imported_id != ""
 			_end_play()
-			_title()
+			if was_imported:
+				_leave_imported()
+			else:
+				_title()
 		else:
 			performance.play_input(ev)
 		if ev is InputEventKey or ev is InputEventMouseButton:
@@ -217,53 +233,113 @@ func _pick_import() -> void:
 	var dlg := FileDialog.new()
 	dlg.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	dlg.access = FileDialog.ACCESS_FILESYSTEM
-	dlg.title = "选择要导入的歌曲（wav 效果最好）"
+	dlg.title = "选择要导入的歌曲（wav / ogg / mp3）"
 	dlg.add_filter("*.wav,*.ogg,*.mp3", "音频文件")
 	dlg.use_native_dialog = false
 	dlg.size = Vector2i(1000, 680)
-	var title_edit := LineEdit.new()
-	title_edit.placeholder_text = "歌曲名（留空则用文件名）"
-	var artist_edit := LineEdit.new()
-	artist_edit.placeholder_text = "艺术家（可选）"
-	var info := Label.new()
-	info.text = "提示：wav 可以直接分析出建议谱面；ogg / mp3 会自动分析时长，谱面请到标谱器里标。"
-	info.add_theme_font_override("font", G.font("cn"))
-	info.add_theme_color_override("font_color", Color("8F8AA8"))
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	box.add_child(title_edit)
-	box.add_child(artist_edit)
-	box.add_child(info)
-	dlg.add_child(box)
-	dlg.file_selected.connect(func(path: String):
-		var t: String = title_edit.text.strip_edges()
-		var a: String = artist_edit.text.strip_edges()
-		var r := SongImport.import_file(path, t, a)
-		dlg.queue_free()
-		if bool(r.get("ok", false)):
-			var id: String = r.get("id", "")
-			_play_imported(id)
-		else:
-			start_button.text = "导入失败：%s" % r.get("error", "未知错误")
-	)
 	add_child(dlg)
 	dlg.popup_centered_ratio(0.8)
+	dlg.file_selected.connect(func(path: String):
+		dlg.queue_free()
+		_confirm_import(path))
+
+
+## 第二步：填标题 / 艺术家再导入。FileDialog 里塞输入框会被文件列表盖住，分成两步更稳。
+func _confirm_import(path: String) -> void:
+	var dlg := ConfirmationDialog.new()
+	dlg.title = "导入歌曲"
+	dlg.ok_button_text = "导入"
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	var box_pad := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		box_pad.add_theme_constant_override("margin_" + side, 16)
+	box_pad.add_child(box)
+	dlg.add_child(box_pad)
+
+	var file_lbl := Label.new()
+	file_lbl.text = path.get_file()
+	file_lbl.add_theme_font_override("font", G.font("cn"))
+	file_lbl.add_theme_color_override("font_color", Color("8F8AA8"))
+	box.add_child(file_lbl)
+
+	var title_edit := LineEdit.new()
+	title_edit.placeholder_text = "歌曲名（留空则用文件名）"
+	title_edit.text = path.get_file().get_basename()
+	title_edit.custom_minimum_size = Vector2(420, 40)
+	box.add_child(title_edit)
+	var artist_edit := LineEdit.new()
+	artist_edit.placeholder_text = "艺术家（可选）"
+	artist_edit.custom_minimum_size = Vector2(420, 40)
+	box.add_child(artist_edit)
+	var info := Label.new()
+	info.text = "导入后会在后台自动分离鼓 / 贝斯 / 其他声部，标谱时可以按轨听。
+分离完成前先用合成音色。"
+	info.add_theme_font_override("font", G.font("cn"))
+	info.add_theme_color_override("font_color", Color("8F8AA8"))
+	box.add_child(info)
+
+	add_child(dlg)
+	dlg.popup_centered()
+	dlg.confirmed.connect(func():
+		var r := SongImport.import_file(path, title_edit.text.strip_edges(), artist_edit.text.strip_edges())
+		dlg.queue_free()
+		if not bool(r.get("ok", false)):
+			_notice("导入失败：%s" % r.get("error", "未知错误"))
+			return
+		var id: String = r.get("id", "")
+		SongSeparate.start_async(id)
+		_setup_title_buttons()
+		_notice("已导入「%s」。分离在后台进行，可以先点「标谱」开始标。" % id)
+	)
+	dlg.canceled.connect(dlg.queue_free)
 
 
 func _play_imported(id: String) -> void:
 	var chart := SongLibrary.load_chart(id)
 	var audio := SongLibrary.audio_path(id)
 	if audio == "":
-		start_button.text = "这首歌没有音频文件"
+		_notice("这首歌没有音频文件，请重新导入")
 		return
 	_end_play()
+	if overlay != null:
+		overlay.visible = false
 	menu.hide()
 	imported_id = id
 	var perf := ChartPerformance.new()
 	add_child(perf)
-	perf.start(rig, stage, chart, audio)
 	performance = perf
 	perf.finished.connect(_imported_finished)
+	if not perf.start(rig, stage, chart, audio):
+		_notice("这首歌的音频无法解码，请换一个文件重新导入")
+		_leave_imported()
+
+
+## 导入演奏退出（Esc / 失败 / 结束）后，把标题界面恢复成可用状态
+func _leave_imported() -> void:
+	performance = null
+	imported_id = ""
+	_bus("Clock").load_builtin()
+	rig.set_view("title")
+	G.set_palette("title")
+	stage.show_poster("KALIOPE", "一首只有铺底的歌", "num")
+	menu.show()
+	start_button.text = "开始演奏    ↵"
+	_setup_title_buttons()
+
+
+func _bus(n: String) -> Node:
+	return get_node_or_null("/root/" + n)
+
+
+func _notice(text: String) -> void:
+	var dlg := AcceptDialog.new()
+	dlg.title = "提示"
+	dlg.dialog_text = text
+	add_child(dlg)
+	dlg.popup_centered()
+	dlg.confirmed.connect(dlg.queue_free)
+	dlg.canceled.connect(dlg.queue_free)
 
 
 func play_imported(id: String) -> void:
@@ -281,24 +357,41 @@ func _imported_finished(completeness: float, hits: int) -> void:
 	performance = null
 	var id := imported_id
 	imported_id = ""
-	Clock.load_builtin()
+	_bus("Clock").load_builtin()
 	rig.set_view("results")
 	G.set_palette("results")
 	stage.show_poster("%d%%" % roundi(completeness * 100), "命中 %d 个音符" % hits, "num")
+	stage.poster_sub.show()
+	menu.show()
+	start_button.text = "再演一次    ↵"
 	_setup_title_buttons(id)
 
 
 func _open_editor(id: String) -> void:
+	if _find_editor() != null:
+		return
 	if id == "":
 		var songs := SongLibrary.list()
 		if songs.is_empty():
-			start_button.text = "还没有导入的歌曲，先点「导入歌曲」"
+			_notice("还没有导入的歌曲，先点「导入歌曲」")
 			return
 		id = songs[0]["id"]
+	# 标谱器要盖在舞台和标题按钮上面，并且能拿到鼠标：隐藏标题菜单与 overlay
+	menu.hide()
+	if overlay != null:
+		overlay.visible = false
 	var ed := SongEditor.new()
-	ed.setup(id)
 	add_child(ed)
+	ed.setup(id)
 	ed.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## 标谱器关闭后由 SongEditor 调用
+func _editor_closed() -> void:
+	_setup_title_buttons()
+	if overlay != null:
+		overlay.visible = true
+	menu.show()
 
 
 func _setup_title_buttons(replay_id: String = "") -> void:
@@ -345,6 +438,10 @@ func _setup_title_buttons(replay_id: String = "") -> void:
 
 
 func _play_index(songs: Array, i: int) -> void:
+	if songs.is_empty():
+		_notice("还没有导入的歌曲，先点「导入歌曲」")
+		return
 	if i < 0 or i >= songs.size():
+		_notice("先在左边的下拉框里选一首歌")
 		return
 	_play_imported(str(songs[i]["id"]))
