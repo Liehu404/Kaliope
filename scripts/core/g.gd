@@ -132,7 +132,9 @@ func font(kind: String = "cn") -> Font:
 		var ff2 := FontFile.new()
 		ff2.load_dynamic_font("res://assets/fonts/SmileySans-Oblique.ttf")
 		var sys := SystemFont.new()
-		sys.font_names = PackedStringArray(["Hiragino Sans GB", "Heiti SC", "Arial Unicode MS"])
+		# macOS 黑体在前，Windows 的微软雅黑/黑体在后
+		sys.font_names = PackedStringArray(["Hiragino Sans GB", "Heiti SC", "Arial Unicode MS",
+				"Microsoft YaHei", "SimHei", "Noto Sans CJK SC"])
 		ff2.fallbacks = [sys]
 		f = ff2
 	_fonts[kind] = f

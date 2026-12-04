@@ -18,6 +18,7 @@ var env: WorldEnvironment
 
 func _ready() -> void:
 	get_window().title = "Kaliope"
+	_go_fullscreen()
 	_make_env()
 	stage = Stage.new()
 	add_child(stage)
@@ -32,6 +33,42 @@ func _ready() -> void:
 		var want := GameSession.start_imported
 		GameSession.start_imported = ""
 		_play_imported(want)
+
+
+## 默认铺满显示器（无边框窗口，不独占显示），F11 在两种模式间切换。
+func _go_fullscreen() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var w := get_window()
+	w.mode = Window.MODE_FULLSCREEN
+	w.borderless = true
+	# 按当前显示器的实际分辨率渲染，回退到 1920×1080。
+	var size := w.size
+	w.content_scale_size = size if size.x >= 640 else Vector2i(1920, 1080)
+
+
+func _toggle_fullscreen() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var w := get_window()
+	if w.mode == Window.MODE_FULLSCREEN:
+		var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+		var size := (screen.size * 3 / 5).snapped(Vector2i(2, 2))
+		w.mode = Window.MODE_WINDOWED
+		w.size = size
+		w.position = screen.position + (screen.size - size) / 2
+		w.content_scale_size = Vector2i(1920, 1080)
+	else:
+		w.mode = Window.MODE_FULLSCREEN
+		w.content_scale_size = w.size
+
+
+func _skippable_input(ev: InputEvent) -> bool:
+	if _find_editor() == null and ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F11:
+		_toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+		return true
+	return false
 
 
 func _title() -> void:
@@ -141,6 +178,9 @@ func _input(ev: InputEvent) -> void:
 	# 标谱器盖在最上层时，键盘先给它
 	var editor := _find_editor()
 	if editor != null:
+		return
+	# F11 切换窗口/全屏：编辑器、标题页、演奏中都生效，且不传给下面的逻辑
+	if _skippable_input(ev):
 		return
 	if performance != null:
 		if down and ev.keycode == KEY_ESCAPE:
