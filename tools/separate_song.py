@@ -25,6 +25,40 @@ from pathlib import Path
 PARTS = ("drums", "bass", "other")
 
 
+def estimate_bpm(mono, sr, seconds=8.0):
+    """起音包络自相关估 BPM。
+
+    把歌切成 seconds 秒一段，每段的起音序列各自自相关，取 30–80 帧
+    （0.3–0.8 秒，对应 75–200 BPM）里最强的那个峰；所有段的 BPM 取中位数。
+    短于 5 秒的片段估不准，直接返回 0。
+    """
+    import numpy as np
+    hop = max(1, int(sr * 0.01))
+    seg = max(1, int(seconds * 100))
+    if len(mono) // hop < 500:
+        return 0.0
+    vals = []
+    for s0 in range(0, len(mono) // hop - seg + 1, seg):
+        chunk = mono[s0 * hop:(s0 + seg) * hop]
+        rms = np.sqrt(np.add.reduceat(chunk ** 2, np.arange(0, seg * hop, hop)) / hop)
+        onset = np.maximum(0.0, np.diff(rms, prepend=rms[0]))
+        onset -= onset.mean()
+        best_lag, best = 0, -1.0
+        for lag in range(30, 81):
+            acc = float(np.dot(onset[:seg - lag], onset[lag:]))
+            if acc > best:
+                best, best_lag = acc, lag
+        if best_lag > 0:
+            vals.append(6000.0 / best_lag)
+    if not vals:
+        return 0.0
+    vals.sort()
+    bpm = vals[len(vals) // 2]
+    while bpm > 180.0:                         # 180 以上折回一倍
+        bpm /= 2.0
+    return bpm
+
+
 def write_progress(stems: Path, pct: int, note: str = "") -> None:
     tmp = stems / "progress.tmp"
     tmp.write_text(json.dumps({"pct": pct, "note": note}), encoding="utf-8")
@@ -93,9 +127,17 @@ def main() -> int:
         sf.write(str(tmp), pcm, sr, subtype="PCM_16")
         os.replace(tmp, stems / f"{name}.wav")
 
+    write_progress(stems, 96, "测速")
+    try:
+        _, drums_data = sf.read(str(stems / "drums.wav"), dtype="float32")
+        mono = drums_data.mean(axis=1) if drums_data.ndim > 1 else drums_data
+        bpm = estimate_bpm(mono, sr)
+    except Exception:  # noqa: BLE001
+        bpm = 0.0
+
     (stems / "info.json").write_text(
-        json.dumps({"done": True, "model": args.model, "sources": list(separated.keys())},
-                   ensure_ascii=False),
+        json.dumps({"done": True, "model": args.model, "sources": list(separated.keys()),
+                    "bpm": bpm}, ensure_ascii=False),
         encoding="utf-8",
     )
     write_progress(stems, 100, "完成")

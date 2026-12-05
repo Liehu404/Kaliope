@@ -61,6 +61,47 @@ static func read_pcm(path: String) -> Dictionary:
 static var _pcm_cache := {}
 
 
+## 从单声道 PCM 估 BPM：找最强的周期性（60–200 BPM），返回结果已被折到 60–180。
+static func estimate_bpm(pcm: Dictionary, analyze_all: bool = false) -> float:
+	if pcm.is_empty():
+		return 0.0
+	var mono: PackedFloat32Array = pcm.get("mono", pcm["left"])
+	var rate: int = pcm["rate"]
+	var hop := maxi(1, int(rate * 0.01))
+	var n := mono.size() / hop if analyze_all else mini(mono.size() / hop, 1200)
+	if n < 100:
+		return 0.0
+	var rms := PackedFloat32Array()
+	rms.resize(n)
+	for f in n:
+		var acc := 0.0
+		var a := f * hop
+		for i in range(a, mini(a + hop, mono.size()), 4):
+			acc += mono[i] * mono[i]
+		rms[f] = sqrt(acc / float(maxi(1, hop / 4)))
+	var onset := PackedFloat32Array()
+	onset.resize(n)
+	for f in range(1, n):
+		onset[f] = maxf(0.0, rms[f] - rms[f - 1])
+	var best_lag := 0
+	var best := -1.0
+	for lag in range(30, mini(101, n / 2)):
+		var acc := 0.0
+		for f in range(n - lag):
+			acc += onset[f] * onset[f + lag]
+		if acc > best:
+			best = acc
+			best_lag = lag
+	if best_lag <= 0 or best <= 0.0:
+		return 0.0
+	var bpm := 6000.0 / float(best_lag)
+	while bpm < 70.0:
+		bpm *= 2.0
+	while bpm > 180.0:
+		bpm /= 2.0
+	return snappedf(bpm, 0.1)
+
+
 static func clear_cache() -> void:
 	_pcm_cache.clear()
 

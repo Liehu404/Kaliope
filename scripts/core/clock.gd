@@ -25,6 +25,7 @@ var bar := 0
 var cur_section: Dictionary = {}
 var cur_view := "panel"
 
+var bars := 100
 var _bed: AudioStreamPlayer
 var _by_slot: Dictionary = {}
 var _clock := 0.0
@@ -57,6 +58,7 @@ func _reload_from(path: String, bed: String) -> void:
 	beat_len = 60.0 / bpm
 	lead = float(song.get("lead_beats", 4))
 	length = float(song.get("length", 214.0))
+	bars = int(song.get("bars", 100))
 	_by_slot.clear()
 	for e in song.get("events", []):
 		(_by_slot.get_or_add(e["slot"], []) as Array).append(e)
@@ -89,6 +91,7 @@ func load_external(chart: Dictionary, audio: String) -> void:
 	beat_len = 60.0 / bpm
 	lead = 0.0
 	length = float(built.get("length", 0.0))
+	bars = maxi(1, int(ceil(length / maxf(0.1, beat_len) / 4.0)))
 	_by_slot.clear()
 
 
@@ -101,6 +104,10 @@ func load_builtin() -> void:
 
 func has_song() -> bool:
 	return not song.is_empty() and _bed.stream != null
+
+
+func set_bars(n: int) -> void:
+	bars = maxi(1, n)
 
 
 func now() -> float:
@@ -195,7 +202,7 @@ func _edges() -> void:
 		_last_beat = bi
 		_g().punch(1.0 if posmod(bi, 4) == 0 else 0.7)
 		beat_hit.emit(bi)
-	var b := 0 if beat < 0.0 else mini(floori(beat / 4.0) + 1, int(song.get("bars", 100)))
+	var b := 0 if beat < 0.0 else mini(floori(beat / 4.0) + 1, bars)
 	if b != _last_bar:
 		_last_bar = b
 		bar = b

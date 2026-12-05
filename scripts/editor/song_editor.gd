@@ -51,7 +51,7 @@ var t := 0.0
 var duration := 0.0
 var loop := Vector2(-1.0, -1.0)
 var lane := 0
-var span := 8.0                     # 当前视窗宽度（秒）
+var span := 4.0                     # 当前视窗宽度（秒），播放中每帧按拍子重算
 var snap_label := "1/8"
 var _playing_follow := true
 
@@ -63,6 +63,7 @@ var _thumb: Control
 var _status: Label
 var _sel_label: Label
 var _grid_sel: OptionButton
+var _bpm_edit: LineEdit
 var _history: Array = []
 var _future: Array = []
 var _drag := {}                     # {kind, x0, y0, orig: [...] , moved}
@@ -103,6 +104,8 @@ func setup(id: String) -> void:
 		_fill_duration()
 	_attach_players()
 	_stem_ready = SongLibrary.has_stems(song_id)
+	if _stem_ready:
+		_apply_stem_tempo()
 	_refresh_sources()
 	_build()
 
@@ -112,6 +115,19 @@ func _fill_duration() -> void:
 	var s: AudioStream = SongImport.load_audio(audio) if audio != "" else null
 	duration = s.get_length() if s is AudioStream else 0.0
 	chart["length"] = duration
+
+
+## 分轨时 Python 会把鼓轨测出的 BPM 写进 stems/info.json；
+## 自动分析的 BPM 很不靠谱，这里用它覆盖一次，并且至少把格子调到四分音符能分辨的宽度。
+func _apply_stem_tempo(announce: bool = false) -> void:
+	var info: Variant = SongLibrary.read_json("%s/info.json" % SongLibrary.stems_dir(song_id), {})
+	if info is Dictionary and float(info.get("bpm", 0.0)) > 0.0:
+		var b: float = float(info["bpm"])
+		if absf(b - float(chart.get("bpm", 0.0))) > 0.05 or announce:
+			chart["bpm"] = b
+			_flash("分轨测得 BPM %.1f" % b)
+			_bpm_edit_query()
+	span = maxf(MIN_SPAN, 60.0 / float(chart.get("bpm", 120.0)) * 8.0)   # 视窗默认 8 拍
 
 
 func _attach_players() -> void:
@@ -213,12 +229,19 @@ func _toolbar() -> Control:
 	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", G.PAPER)
 	row.add_child(title)
-	var bpm := Label.new()
-	bpm.text = "BPM %d" % roundi(float(chart.get("bpm", 120.0)))
-	bpm.add_theme_font_override("font", G.font("cn"))
-	bpm.add_theme_font_size_override("font_size", 18)
-	bpm.add_theme_color_override("font_color", G.GOLD)
-	row.add_child(bpm)
+	var bpm_lbl := Label.new()
+	bpm_lbl.text = "BPM"
+	bpm_lbl.add_theme_font_override("font", G.font("cn"))
+	bpm_lbl.add_theme_color_override("font_color", G.GRAY)
+	row.add_child(bpm_lbl)
+	_bpm_edit = LineEdit.new()
+	_bpm_edit.text = _fmt_num(float(chart.get("bpm", 120.0)))
+	_bpm_edit.custom_minimum_size = Vector2(72, 0)
+	_bpm_edit.tooltip_text = "自动分析的 BPM 常常不准，格子和小节线以这里为准"
+	_bpm_edit.text_submitted.connect(func(t): _set_bpm(t))
+	_bpm_edit.focus_exited.connect(func(): _set_bpm(_bpm_edit.text))
+	row.add_child(_bpm_edit)
+	row.add_child(_button("测速", _measure_bpm))
 	row.add_child(_spacer())
 
 	var gl := Label.new()
@@ -643,6 +666,7 @@ func _check_stems() -> void:
 	var st: Dictionary = SongSeparate.status(song_id)
 	if st["state"] == "done":
 		_stem_ready = true
+		_apply_stem_tempo()
 		_refresh_sources()
 		if (detected.get("drums", []) as Array).is_empty():
 			detected = SongDetect.detect_stems(song_id)
@@ -653,6 +677,37 @@ func _check_stems() -> void:
 
 
 # ---------------------------------------------------------------- editing
+
+## 去掉多余的小数位：75.0 -> "75"，74.95 -> "74.95"
+func _fmt_num(v: float) -> String:
+	var r := snappedf(v, 0.01)
+	return str(int(r)) if is_equal_approx(r, roundf(r)) else str(r)
+
+
+func _bpm_edit_query() -> void:
+	if _bpm_edit != null:
+		_bpm_edit.text = _fmt_num(float(chart.get("bpm", 120.0)))
+
+
+func _set_bpm(text: String) -> void:
+	var v := float(text.strip_edges())
+	if v < 40.0 or v > 300.0:
+		_bpm_edit.text = _fmt_num(float(chart.get("bpm", 120.0)))
+		_flash("BPM 需要在 40–300 之间")
+		return
+	chart["bpm"] = snappedf(v, 0.01)
+	_bpm_edit.text = _fmt_num(float(chart["bpm"]))
+	_refresh()
+
+
+## 测速：分轨时 Python 已给出 BPM（写在 stems/info.json，导入后就自动用上了）；
+## 没有分轨就直接提示去跑分离，避免在 GDScript 里逐帧解码压缩音频。
+func _measure_bpm() -> void:
+	if SongLibrary.has_stems(song_id):
+		_apply_stem_tempo(true)
+		return
+	_flash("测速需要先分轨；也可以直接手动填 BPM")
+
 
 func _grid_seconds() -> float:
 	var beat := 60.0 / float(chart.get("bpm", 120.0))

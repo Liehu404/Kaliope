@@ -44,8 +44,8 @@ static func import_file(src_path: String, title: String = "", artist: String = "
 	if length <= 0.0:
 		length = SongAnalyze.probe_length_pcm(stored)
 
-	# 3. 分析出建议谱面。ogg / mp3 没有可读 PCM，分析会返回 ok:false——
-	#    这不算导入失败，给出空谱面，留到标谱器里手标。
+	# 3. 分析出建议谱面。ogg / mp3 没有可读 PCM，分析给不出节奏，谱面留给标谱器；
+	#    BPM 由后台分轨脚本给出（它在 Python 里能直接解码任意格式），见 SongSeparate。
 	var analyze := SongAnalyze.new()
 	var result: Dictionary = analyze.build(stored)
 	var chart: Dictionary = result.get("chart", SongLibrary.empty_chart(120.0))

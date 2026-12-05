@@ -10,7 +10,7 @@ const PAST := 1.15
 const AHEAD := 5.85
 
 var tracks: Array
-var played: Array[Dictionary]
+var played: Array
 var colors: Array[Color] = []
 var starts := PackedInt32Array()
 var bed: Array
@@ -27,13 +27,15 @@ var _pads := {}
 var _traces: Array[PackedVector2Array] = []
 var _trace_beat := -INF
 
-func setup(rows: Array, marks: Array[Dictionary], peaks: Array) -> void:
+func setup(rows: Array, marks: Array, peaks: Array) -> void:
 	tracks = rows
 	played = marks
 	bed = peaks
 	starts.resize(rows.size())
 	_energy.resize(rows.size())
 	_landed.resize(rows.size())
+	colors.clear()
+	_traces.clear()
 	for track: Dictionary in tracks:
 		colors.append(Color(track.color))
 		_traces.append(PackedVector2Array())
@@ -43,6 +45,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func strike(lane: int, landed: bool) -> void:
+	if lane < 0 or lane >= _energy.size():
+		return
 	_energy[lane] = 1.0
 	_landed[lane] = int(landed)
 
@@ -173,7 +177,7 @@ func _draw_notes(lane: int, left: float, right: float, mark: float) -> void:
 		var head := _x(at,left,right)
 		var tail := minf(right,_x(at+float(event.length),left,right))
 		if tail>=left and head<=right:
-			var struck := played[lane].has(index)
+			var struck: bool = played[lane].has(index)
 			var tint := col if at>=beat-.07 or struck else col.darkened(.48)
 			var h := 10.0 if float(event.length)<.7 else 14.0
 			var start := maxf(left,head)
@@ -208,7 +212,7 @@ func _draw_stage_info(limit_x: float) -> void:
 	var x := 41.0
 	draw_rect(Rect2(x,53,235,88),Color(.065,.055,.085,.90))
 	_text(section_name,Vector2(x+16,94),37,PAPER)
-	_text("%02d  /  %d" % [bar,int(Clock.song.bars)],Vector2(x+18,128),25,GOLD,"num")
+	_text("%02d  /  %d" % [bar,int(Clock.bars)],Vector2(x+18,128),25,GOLD,"num")
 	var y := size.y-145
 	var w := minf(480,limit_x-2*x)
 	draw_rect(Rect2(x,y,w,93),Color(.057,.049,.082,.95))

@@ -72,21 +72,32 @@ func _init() -> void:
 	check(clock.mode == "song", "Clock should be in song mode, got %s" % clock.mode)
 	check(clock._bed.stream != null, "Clock bed stream should be non-null (decode failed?)")
 
-	# 目标位置：把时钟推到 0.5s 附近再敲
-	clock._seek(0.42)
-	perf.set("t", 0.42)
-	clock.t = 0.42
-	perf._press(0)
-	# 鼠标点第二条轨：lane_x(1)=0.5w
-	var vp: Vector2 = (perf.get("_canvas") as Control).get_viewport_rect().size
+	# 时间对准：让 play 模式自己的 t 落在第一拍（0.5s）的判定窗里，再键 + 鼠标各打一下
+	var note_t: float = float(perf.get("lanes_sec")[0][0]["t"])
+	perf.set("t", note_t + 0.02)
+	perf.call("_press", "test", 0)
+	var hud: Control = perf.get("hud")
+	var row1: Rect2 = hud.call("row_rect", 1)
+	perf.set("t", note_t + 0.02)
 	var mb := InputEventMouseButton.new()
 	mb.button_index = MOUSE_BUTTON_LEFT
 	mb.pressed = true
-	mb.position = Vector2(vp.x * 0.5, vp.y * 0.5)
-	clock.t = 0.42
+	mb.position = row1.get_center()
 	perf.play_input(mb)
 	var hits_before: int = int(perf.get("hits"))
 	check(hits_before >= 2, "mouse + key hits expected >= 2, got %d" % hits_before)
+	# 命中后该轨的「补声层」应该被触发（缺口被补回来）
+	await process_frame
+	var restored := 0
+	for q in perf.get("_lanes_gain"):
+		if q.playing:
+			restored += 1
+	var quality_ok := false
+	for e in perf.get("lanes_sec")[0]:
+		if e["judged"] and e["hit"] and e["quality"] in ["perfect", "good"]:
+			quality_ok = true
+	check(quality_ok, "a hit should be graded perfect/good")
+	print("restored voices playing=", restored, " (0 in headless without stems; sample path used)")
 
 	# Esc / close
 	perf.close()
