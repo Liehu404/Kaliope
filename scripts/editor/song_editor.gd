@@ -35,7 +35,6 @@ const RULER_H := 40.0          # 每轨顶部的小节标尺高度
 const MIN_SPAN := 2.0
 const MAX_SPAN := 40.0
 const DRAG_PX := 5.0
-const SNAP_CAND := 0.04
 
 const FS_TITLE := 34
 const FS_STATUS := 24
@@ -56,7 +55,7 @@ var duration := 0.0
 var loop := Vector2(-1.0, -1.0)
 var lane := 0
 var span := 6.0
-var snap_label := "1/8"
+var snap_label := "关闭"
 
 var _player: AudioStreamPlayer
 var _scrub: AudioStreamPlayer
@@ -108,9 +107,10 @@ func setup(id: String) -> void:
 			n["type"] = str(n.get("type", "tap"))
 		lanes[l].sort_custom(func(a, b): return a["t"] < b["t"])
 	detected = (chart.get("detected", {}) as Dictionary).duplicate(true)
-	snap_label = str(chart.get("grid", "1/8"))
+	# 默认不吸附：先按听到/看到的准确位置打点，需要时再手动开网格
+	snap_label = str(chart.get("grid", "关闭"))
 	if snap_label == "":
-		snap_label = "1/8"
+		snap_label = "关闭"
 	duration = float(chart.get("length", 0.0))
 	_build_players()
 	if duration <= 0.0:
@@ -298,6 +298,7 @@ func _top_bar() -> Control:
 	for name in ["关闭", "1/4", "1/8", "1/16", "三连"]:
 		_grid_sel.add_item(name)
 		_grid_sel.set_item_metadata(_grid_sel.item_count - 1, name)
+	_grid_sel.focus_mode = Control.FOCUS_NONE
 	_grid_sel.select(maxi(0, ["关闭", "1/4", "1/8", "1/16", "三连"].find(snap_label)))
 	_grid_sel.item_selected.connect(func(i):
 		snap_label = str(_grid_sel.get_item_metadata(i))
@@ -716,7 +717,7 @@ func _on_left_press(ev: InputEventMouseButton, sz: Vector2) -> void:
 			"orig": _drag_orig(selection), "moved": false}
 		_schedule()
 		return
-	_drag = {"kind": "pending", "x0": p.x, "y0": p.y, "orig": [], "moved": false}
+	_drag = {"kind": "pending", "x0": p.x, "y0": p.y, "t0": tt, "orig": [], "moved": false}
 
 
 func _drag_orig(sel: Dictionary) -> Array:
@@ -787,6 +788,8 @@ func _on_left_release(ev: InputEventMouseButton, sz: Vector2) -> void:
 			if moved:
 				seek(_time_at(ev.position.x, sz.x))
 			else:
+				# 用松手那一刻的时间换算（此刻画面上的蓝线就在点击位置），
+				# 而不是按下时缓存的时间——播放中视窗一直在滚动，按下到松手会差出好几百毫秒。
 				var l := _lane_at(ev.position.y)
 				if l >= 0 and ev.position.x >= HEAD_W:
 					_add_note(l, _time_at(ev.position.x, sz.x), not ev.alt_pressed)
@@ -809,6 +812,8 @@ func _on_right_press(ev: InputEventMouseButton, sz: Vector2) -> void:
 	_schedule()
 
 
+## 滚轮缩放：以鼠标下的时间点为锚，窗口缩到最短 2 秒 / 最长 40 秒。
+## 不在播放中时用一个精确的 t；播放中不用改 t（时钟继续走），锚点在下一帧由新 span 重新计算。
 func _on_wheel(ev: InputEventMouseButton, sz: Vector2) -> void:
 	var dir := 1.0 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0
 	var anchor := _time_at(clampf(ev.position.x, HEAD_W, sz.x), sz.x)
@@ -817,8 +822,8 @@ func _on_wheel(ev: InputEventMouseButton, sz: Vector2) -> void:
 	if absf(new_span - span) < 1e-4:
 		return
 	if not playing:
-		var lead := new_span * 0.5
-		t = clampf(anchor + lead - rel * new_span, 0.0, duration)
+		# 暂停时让鼠标下的时间点保持在原位
+		t = clampf(anchor - (rel - 0.5) * new_span, 0.0, duration)
 	span = new_span
 	_wave_cache.clear()
 	_schedule()
@@ -848,19 +853,23 @@ func _grid_seconds() -> float:
 	return beat / 2.0
 
 
+## 点击/拖动的落点。默认不吸附：标记点就落在点击时的位置，和画面上的蓝线对齐。
+## 选了吸附才会取整到节拍网格；若网格附近有检音候选，只取误差更小的那一个。
 func _snap_time(at: float, use_snap: bool = true) -> float:
 	if not use_snap or snap_label == "关闭":
-		return snappedf(at, 0.001)
+		return snappedf(clampf(at, 0.0, duration), 0.001)
 	var g := _grid_seconds()
+	if g <= 0.0:
+		return snappedf(clampf(at, 0.0, duration), 0.001)
 	var s := snappedf(at / g, 1.0) * g
 	var best := s
-	var best_d := SNAP_CAND
+	var best_d := absf(s - at)
 	for l in 3:
 		for d in (detected.get(LANE_STEM[l], []) as Array):
 			var dt := float(d.get("t", 0.0))
-			var dist := absf(dt - s)
-			if dist < best_d:
-				best_d = dist
+			# 候选点必须比网格更接近点击位置，且误差不超过 1/4 格
+			if absf(dt - at) < best_d and absf(dt - at) < g * 0.25:
+				best_d = absf(dt - at)
 				best = dt
 	return snappedf(clampf(best, 0.0, duration), 0.001)
 
