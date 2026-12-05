@@ -94,6 +94,7 @@ third_party/godot_ai/  Godot MCP 插件参考副本（MIT，仅参考未启用�
 - [开发规范](docs/development-standards.md) — 场景与代码职责、开发流程和验收
 - [包体管理规范](docs/package-management.md) — 资源分发边界、体积基线和发布验收
 - [`docs/live-performance.md`](docs/live-performance.md) — 当前主玩法需求
+- [下一版乐团演奏制作规格](docs/ensemble-performance-spec.md) — 四轨、握把、十个席位、首曲编排及验收
 - [`docs/gameplay-design.md`](docs/gameplay-design.md) — 完整玩法设计
 - [乐句演奏设计](docs/instrument-performance-design.md)与[乐队手势场景](docs/ensemble-gesture-scenes.md)
 - [`docs/art-style.md`](docs/art-style.md) — 美术方向、色板、运动规则
