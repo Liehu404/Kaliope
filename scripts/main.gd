@@ -19,6 +19,7 @@ var performance: Node3D
 var imported_id := ""
 var _songs: Array
 var _title_final := true
+var _four_hands := false
 var _replay_imported_id := ""
 
 @onready var stage: Stage = $Stage
@@ -40,6 +41,7 @@ func _ready() -> void:
 	var credits := actions_layer.get_node("CreditsDialog") as AcceptDialog
 	actions.get_node("Credits").pressed.connect(func(): credits.popup_centered(Vector2i(680, 220)))
 	actions.get_node("Original").pressed.connect(_start)
+	menu.get_node("FourHands").pressed.connect(_start_final.bind(true))
 	actions.get_node("Import").pressed.connect(_pick_import)
 	actions.get_node("PlayImported").pressed.connect(_play_selected)
 	actions.get_node("ChartEditor").pressed.connect(_edit_selected)
@@ -98,9 +100,10 @@ func _title() -> void:
 	menu.show()
 	actions_layer.show()
 	_title_final = true
+	_four_hands = false
 	_replay_imported_id = ""
 	start_button.text = _start_label
-	hint.text = "最终音轨  ·  F G H J / 空格"
+	hint.text = "只用空格 · 短音点按，长音按住"
 	G.set_palette("title", true)
 	stage.show_poster("KALIOPE", "最终音轨 · 现场接棒")
 
@@ -109,14 +112,15 @@ func _start_selected() -> void:
 	if _replay_imported_id != "":
 		_play_imported(_replay_imported_id)
 	elif _title_final:
-		_start_final()
+		_start_final(_four_hands)
 	else:
 		_start()
 
 
-func _start_final() -> void:
+func _start_final(use_four_hands := false) -> void:
 	if performance != null:
 		return
+	_four_hands = use_four_hands
 	var take := FinalTrack.new()
 	add_child(take)
 	performance = take
@@ -124,7 +128,7 @@ func _start_final() -> void:
 	take.grip_feedback.connect(concert_grip_feedback.emit)
 	menu.hide()
 	actions_layer.hide()
-	if not take.start(rig, stage):
+	if not take.start(rig, stage, use_four_hands):
 		_end_play()
 		_title()
 		_notice("最终音轨尚未导入。请先在 Godot 中完成资源导入。")
@@ -173,7 +177,10 @@ func _show_result(completeness: float, caption: String, final_track: bool) -> vo
 	stage.show_poster("%d%%" % roundi(completeness * 100), caption, completeness)
 	_title_final = final_track
 	_replay_imported_id = ""
-	hint.text = "F G H J / 空格" if final_track else PlayKeys.hint_builtin()
+	if final_track:
+		hint.text = "F / G / H / J · 四手位" if _four_hands else "只用空格 · 短音点按，长音按住"
+	else:
+		hint.text = PlayKeys.hint_builtin()
 	menu.show()
 	actions_layer.show()
 	start_button.text = "再演一次    ↵"

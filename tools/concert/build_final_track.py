@@ -15,6 +15,7 @@ from scipy.io.wavfile import WavFileWarning
 
 ROOT = Path(__file__).resolve().parents[2]
 SCORE = ROOT / "data/final_track.json"
+GUIDE = ROOT / "data/final_track_guide.json"
 OUT = ROOT / "audio/final_track"
 TRACKS = ("人声", "鼓", "贝斯", "吉他", "钢琴", "持续音", "短促瞬态", "其余声音")
 DEPTH = {"strike": 0.78, "phrase": 0.80, "span": 0.72, "relay": 0.66}
@@ -66,12 +67,43 @@ def extract_stems(archive: Path, directory: Path) -> None:
                     out.write(chunk)
 
 
+def write_track_guide(stems, rate: int, frames: int) -> None:
+    """Record the attacks heard in each lane on the same timebase as the song."""
+    hop = round(rate / 200)
+    count = frames // hop
+    rows = {}
+    for role, sources, spacing, threshold in (
+        ("drummer", (2,), 0.170, 0.21),
+        ("bass", (3,), 0.215, 0.19),
+        ("guitar", (4,), 0.215, 0.20),
+        ("keys", (5, 6, 8), 0.325, 0.22),
+    ):
+        flux = np.zeros(count, dtype=np.float32)
+        audible = np.zeros(count, dtype=np.float32)
+        for source in sources:
+            pcm = stems[source - 1][:count * hop].reshape(count, hop, 2)
+            rms = np.sqrt(np.mean(pcm * pcm, axis=(1, 2)))
+            envelope = np.log1p(220.0 * rms)
+            attack = envelope[3:] - envelope[:-3]
+            flux[3:] = np.maximum(flux[3:], attack)
+            audible = np.maximum(audible, rms)
+        peaks, _ = signal.find_peaks(flux, distance=round(spacing * rate / hop),
+                                     prominence=threshold, height=threshold)
+        peaks = peaks[audible[peaks] >= (0.008 if role == "drummer" else 0.005)]
+        rows[role] = [round(max(0.0, (sample - 1) * hop / rate), 3) for sample in peaks]
+        print(f"{role:8} {len(rows[role]):4} guide attacks", flush=True)
+    GUIDE.write_text("{\n" + ",\n".join(
+        f"  {json.dumps(role)}: {json.dumps(notes, separators=(',', ':'))}"
+        for role, notes in rows.items()) + "\n}\n")
+
+
 def render(directory: Path) -> None:
     chart = json.loads(SCORE.read_text())
     rate, stems = load_stems(directory)
     frames = round(chart["length"] * rate)
     if frames > len(stems[0]):
         raise ValueError("The score extends beyond the source takes")
+    write_track_guide(stems, rate, frames)
     shape = (frames, 2)
     bed = np.zeros(shape, dtype=np.float32)
     for stem in stems:

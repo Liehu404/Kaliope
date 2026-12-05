@@ -1,7 +1,8 @@
 extends SceneTree
-## Validates the full authored route, a one-button run, and the grip adapter on the real stage.
+## Validates the full four-hand and guided routes, cue gates, and the grip adapter.
 
 const SCORE := preload("res://data/final_track.json")
+const GUIDE := preload("res://data/final_track_guide.json")
 const KEYS := [KEY_F, KEY_G, KEY_H, KEY_J]
 
 var _failures: Array[String] = []
@@ -73,7 +74,12 @@ func _run() -> void:
 	root.get_node("G").offset_ms = 0.0
 	_main.concert_grip_feedback.connect(func(hand, state, strength): _grip_events.append(hand + ":" + state))
 	var cues: Array = SCORE.data.cues
-	_main.start_button.pressed.emit()
+	for role in ["drummer", "bass", "guitar", "keys"]:
+		var notes: Array = GUIDE.data.get(role, [])
+		var ordered := notes.duplicate()
+		ordered.sort()
+		_check(notes.size() > 100 and ordered == notes, "%s needs a timed, sorted real audio guide" % role)
+	_main.menu.get_node("FourHands").pressed.emit()
 	if _main.performance == null:
 		_check(false, "The title button did not open the authored song")
 		_done()
@@ -99,15 +105,33 @@ func _run() -> void:
 	_check(perf.current_section == SCORE.data.sections.size() - 1, "The route skipped the outro")
 	_seek(float(SCORE.data.length) + 0.02)
 	_check(_main.performance == null and _main.menu.visible, "End of the song should show results")
+	_main._title()
 	_main.start_button.pressed.emit()
+	await process_frame
 	perf = _main.performance
+	_check(not perf.four_hands, "The primary title button should open the single-button route")
+	var gates := 0
 	for i in cues.size():
-		_play_cue(cues[i], true)
-		_check(perf.hits == i + 1, "Single-button route lost a cue at %.3f" % float(cues[i].at))
+		var cue: Dictionary = cues[i]
+		if cue.has("gate"):
+			gates += 1
+			_check_guided_gate(perf, cue)
+		else:
+			_play_cue(cue, true)
+		_check(perf.hits == i + 1, "Single-button route lost a cue at %.3f" % float(cue.at))
+		if cue.kind == "strike" and cue.has("partner"):
+			_check(perf._gains.x > 0.7 and perf._gains.z > 0.7,
+				"One input should restore both original stems on linked accents")
+	_check(gates == 4, "All four key entrances must wait for the player")
 	_main._end_play()
 	_main._title()
 
 	_main.start_button.pressed.emit()
+	_seek(2.51)
+	_check(_main.performance.waiting_for_player, "A new run should wait for the first hold again")
+	_tap(KEY_ESCAPE)
+	_check(_main.performance == null and not _clock.song_paused, "Escape should clear a paused gate and return to title")
+	_main.menu.get_node("FourHands").pressed.emit()
 	perf = _main.performance
 	_seek(2.57)
 	_check(_main.feed_grip_event({"kind": "span", "amount": 0.86}), "The grip span event should be accepted")
@@ -143,6 +167,53 @@ func _run() -> void:
 	_check(_main.performance != null and _main.performance.tracks.size() == 10, "Original rehearsal is still playable")
 	_main._end_play()
 	_done()
+
+
+func _check_guided_gate(perf: Node, cue: Dictionary) -> void:
+	var at := float(cue.at)
+	_seek(at - 0.10)
+	var waiting_at: float = _clock.now()
+	_check(perf.waiting_for_player and _clock.song_paused, "Song should wait before %.3f" % at)
+	_clock._process(0.5)
+	perf._process(0.5)
+	_check(is_equal_approx(_clock.now(), waiting_at), "Waiting must freeze the song and the stage clock")
+	var previous: int = perf.hits
+	_tap(KEY_F)
+	_check(perf.waiting_for_player and perf.hits == previous, "Guide mode should keep waiting for the visible control")
+	var use_mouse := at > 10.0 and at < 20.0
+	if use_mouse:
+		var board: Control = perf._board
+		var unit: float = board._layout_scale()
+		_click(Vector2(5.0, 5.0), true)
+		_check(perf.waiting_for_player, "Clicking the stage should not skip a gate")
+		var pad_position: Vector2 = board.get_global_transform_with_canvas() * (
+			board._layout_origin(unit) + board.PAD.get_center() * unit)
+		_check(board.is_guided_button_at(pad_position), "The visible Space pad should receive a viewport-space click")
+		_click(pad_position, true)
+	else:
+		_key(KEY_SPACE, true)
+	_check(not perf.waiting_for_player and not _clock.song_paused, "The guided button should resume the transport")
+	_clock._process(0.015)
+	_check(_clock.now() > waiting_at, "Audio transport must advance after resuming")
+	_seek(at + 0.01)
+	if cue.kind == "span":
+		var held_gain: float = perf._gains.x
+		_key(KEY_SPACE, false)
+		perf._process(0.15)
+		_check(perf._gains.x < held_gain * 0.4, "Releasing Space should clearly lower the long note")
+	elif use_mouse:
+		_click(Vector2(5.0, 5.0), false)
+	else:
+		_key(KEY_SPACE, false)
+
+
+func _click(position: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = position
+	event.pressed = down
+	# Main receives mouse positions after the engine applies viewport stretch.
+	_main._input(event)
 
 
 func _done() -> void:
