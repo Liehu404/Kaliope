@@ -9,10 +9,12 @@
 *.md        text eol=lf
 *.json      text eol=lf
 *.py        text eol=lf
-
 # binary media: never diff, never line-convert
 *.ogg   binary
 *.wav   binary
 *.glb   binary
 *.ttf   binary
 *.png   binary
+charted_songs/**/*.mp3 filter=lfs diff=lfs merge=lfs -text
+charted_songs/**/*.ogg filter=lfs diff=lfs merge=lfs -text
+charted_songs/**/*.wav filter=lfs diff=lfs merge=lfs -text

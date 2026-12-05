@@ -12,12 +12,57 @@ extends RefCounted
 ## 内置歌曲（res://data/song.json + res://audio/bed.ogg）不在这里，由 Clock 直接加载。
 
 const ROOT := "user://songs"
+## 随仓库分发的已标定歌曲（res://charted_songs/<id>/）。首次启动时复制到 user://songs，
+## 这样别人拉下仓库就能直接玩到这些手工标好的歌。
+const BUNDLED := "res://charted_songs"
 const LANE_NAMES := ["鼓", "吉他", "钢琴"]
 const LANE_COLORS := [Color("FF6A2B"), Color("2F6BFF"), Color("B25CFF")]
 
 
 static func ensure_root() -> void:
 	DirAccess.make_dir_recursive_absolute(ROOT)
+	_sync_bundled()
+
+
+## 把仓库自带的 charted_songs/* 复制进 user://songs（已存在的不动）。
+static func _sync_bundled() -> void:
+	if not DirAccess.dir_exists_absolute(BUNDLED):
+		return
+	var src := DirAccess.open(BUNDLED)
+	if src == null:
+		return
+	src.list_dir_begin()
+	var name := src.get_next()
+	while name != "":
+		if src.current_is_dir() and not name.begins_with("."):
+			var dst := "%s/%s" % [ROOT, name]
+			if not DirAccess.dir_exists_absolute(dst):
+				_copy_dir("%s/%s" % [BUNDLED, name], dst)
+		name = src.get_next()
+	src.list_dir_end()
+
+
+static func _copy_dir(from: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	var d := DirAccess.open(from)
+	if d == null:
+		return
+	d.list_dir_begin()
+	var n := d.get_next()
+	while n != "":
+		var sp := "%s/%s" % [from, n]
+		var tp := "%s/%s" % [to, n]
+		if d.current_is_dir():
+			_copy_dir(sp, tp)
+		else:
+			var data := FileAccess.get_file_as_bytes(sp)
+			if data.size() > 0:
+				var f := FileAccess.open(tp, FileAccess.WRITE)
+				if f != null:
+					f.store_buffer(data)
+					f.close()
+		n = d.get_next()
+	d.list_dir_end()
 
 
 static func list() -> Array[Dictionary]:
