@@ -2,10 +2,10 @@
 class_name Hud
 extends Control
 
-const INK := Color("171423")
-const PAPER := Color("F6EDDD")
-const MUTED := Color("ABA5B6")
-const GOLD := Color("FFDD74")
+const INK := Color("101717")
+const PAPER := Color("E6EFEC")
+const MUTED := Color("9DAFAC")
+const GOLD := Color("E9CC91")
 const PAST := 1.15
 const AHEAD := 5.85
 const PREVIEW_SCORE := preload("res://data/live_score.json")
@@ -51,7 +51,7 @@ func setup(rows: Array, marks: Array[Dictionary], peaks: Array) -> void:
 	_energy.resize(rows.size())
 	_landed.resize(rows.size())
 	for track: Dictionary in tracks:
-		colors.append(Color(track.color))
+		colors.append(Color(track.color).lerp(Color("C9D8D2"), 0.46))
 		_traces.append(PackedVector2Array())
 
 func _ready() -> void:
@@ -138,14 +138,14 @@ func _draw() -> void:
 		var col := colors[i]
 		var energy := _energy[i]
 		var hover := row.has_point(get_local_mouse_position())
-		var base := Color("282333") if i%2==0 else Color("211D2D")
+		var base := Color("192323") if i%2==0 else Color("141E1F")
 		if hover or held_lanes.has(i):
 			base = base.lightened(.075)
 		draw_rect(Rect2(row.position,row.size-Vector2(0,2)),base.lerp(col,.17*energy))
 		var cy := row.get_center().y
 		draw_rect(Rect2(row.position.x+2,cy-14,4,28),col)
 		var key_box := Rect2(row.position.x+16,cy-15,31,30)
-		draw_rect(key_box,col if held_lanes.has(i) else Color("393445"))
+		draw_rect(key_box,col if held_lanes.has(i) else Color("2C3939"))
 		_text(str((i+1)%10),key_box.position+Vector2(10,23),21,INK if held_lanes.has(i) else PAPER,"num")
 		_text(tracks[i].label,Vector2(key_box.end.x+13,cy+11),30,col)
 		for device in _pads:
@@ -155,7 +155,7 @@ func _draw() -> void:
 	for tick in range(ceili(beat-PAST),floori(beat+AHEAD)+1):
 		var tx := _x(tick,left,right)
 		var major := posmod(tick,4)==0
-		draw_line(Vector2(tx,top-5),Vector2(tx,bottom),Color("686172") if major else Color("433C50"),2 if major else 1)
+		draw_line(Vector2(tx,top-5),Vector2(tx,bottom),Color("576865") if major else Color("2F3D3D"),2 if major else 1)
 		if tick>=0 and major:
 			_text("%02d" % (floori(tick/4.0)+1),Vector2(tx+4,top-13),23,MUTED,"num")
 	var bed_y := bottom+42
@@ -166,12 +166,12 @@ func _draw() -> void:
 			continue
 		var xx := _x(j*.25-lead,left,right)
 		var amp := maxf(1.5,float(bed[j])*16)
-		draw_line(Vector2(xx,bed_y-amp),Vector2(xx,bed_y+amp),Color("A5A2AD"),4,true)
+		draw_line(Vector2(xx,bed_y-amp),Vector2(xx,bed_y+amp),Color("82B7AD"),4,true)
 	draw_line(Vector2(mark,top-12),Vector2(mark,bed_y+21),GOLD,2,true)
 	_diamond(Vector2(mark,top-13),6,GOLD)
 	for i in tracks.size():
 		_draw_notes(i,left,right,mark)
-	draw_line(Vector2(box.position.x+22,bottom+72),Vector2(right,bottom+72),Color("453F50"),1)
+	draw_line(Vector2(box.position.x+22,bottom+72),Vector2(right,bottom+72),Color("354444"),1)
 	_text("合拍  %d" % hits,Vector2(right-154,box.end.y-11),23,PAPER)
 	_draw_stage_info()
 
@@ -184,7 +184,7 @@ func _draw_notes(lane: int, left: float, right: float, mark: float) -> void:
 	var next := starts[lane]
 	if next<events.size() and float(events[next].beat)>beat+AHEAD+1.0:
 		var next_bar := floori(float(events[next].beat)/4.0)+1
-		_text("%02d 小节进" % next_bar,Vector2(right-100,cy+7),20,Color("938B9C"))
+		_text("%02d 小节进" % next_bar,Vector2(right-100,cy+7),20,Color("96A8A6"))
 	var index := maxi(0,starts[lane]-1)
 	while index>0 and float(events[index-1].beat)+float(events[index-1].length)>=beat-PAST:
 		index -= 1
@@ -200,7 +200,15 @@ func _draw_notes(lane: int, left: float, right: float, mark: float) -> void:
 			var tint := col if at>=beat-.07 or struck else col.darkened(.48)
 			var h := 10.0 if float(event.length)<.7 else 14.0
 			var start := maxf(left,head)
-			draw_rect(Rect2(start,cy-h*.5,maxf(2,tail-start),h),Color(tint,.70))
+			var length := maxf(2, tail - start)
+			draw_rect(Rect2(start, cy - h * 0.5, length, h), Color(tint, 0.24))
+			draw_line(Vector2(start, cy), Vector2(tail, cy), tint, 1.5, true)
+			# Preserve the attack at its actual beat as the phrase scrolls past.
+			for pulse in range(ceili((start - head) / 7.0), floori((tail - head) / 7.0) + 1):
+				var x := head + pulse * 7.0
+				var progress := (x - head) / maxf(1.0, _x(at + float(event.length), left, right) - head)
+				var amplitude := (1.0 - progress) * h * (0.22 + 0.61 * absf(sin(pulse * 1.17 + lane)))
+				draw_line(Vector2(x, cy - amplitude), Vector2(x, cy + amplitude), tint, 2.0)
 			if head>=left:
 				if event.get("guide",false):
 					_diamond(Vector2(head,cy),12,GOLD if not struck else PAPER)
@@ -236,7 +244,7 @@ func _draw_stage_info() -> void:
 	var beat_duration := 60.0 / float(BUILTIN_SONG.data.bpm) if Engine.is_editor_hint() else Clock.beat_len
 	var ready := absf(guide_beat - beat) * beat_duration <= .24
 	draw_rect(Rect2(prompt_origin, Vector2(5, prompt_card.size.y)), GOLD if ready else MUTED)
-	draw_rect(Rect2(prompt_origin + Vector2(18, 23), Vector2(83, 46)), GOLD if ready else Color("443D50"))
+	draw_rect(Rect2(prompt_origin + Vector2(18, 23), Vector2(83, 46)), GOLD if ready else Color("344440"))
 	_text("空格", prompt_origin + Vector2(31, 56), 29, INK if ready else PAPER)
 	var message := "尾奏" if guide_lane < 0 else str(tracks[guide_lane].label)
 	_text(message, prompt_origin + Vector2(117, 53), 39, PAPER)

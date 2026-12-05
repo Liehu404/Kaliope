@@ -23,7 +23,6 @@ var _guide_beats := {}
 var _held := {}
 var _pad_lane := {}
 var _active := false
-var _impact := 0.0
 var _camera_until := -1.0
 var _pick_side := 1.0
 var _mouse_origin := 0.0
@@ -131,6 +130,7 @@ func _press(source: String, lane: int) -> void:
 	_held[source] = {"lane":lane,"voice":voice}
 	hud.strike(lane,new_hit)
 	var member = stage.focus_instrument(track.id)
+	stage.strike(member, strength)
 	if now>=_camera_until:
 		rig.subject = member
 		_camera_until = now+Clock.beat_len*3
@@ -194,7 +194,6 @@ func play_input(event: InputEvent) -> void:
 func _note(role: String, lane: float, force: float) -> void:
 	_pick_side *= -1
 	stage.members[role].play(lane,force,_pick_side)
-	_impact = maxf(_impact,force*.58)
 
 func _joy_connection(device: int, connected: bool) -> void:
 	if not connected:
@@ -231,8 +230,6 @@ func _process(dt: float) -> void:
 	band.advance(dt)
 	_refresh()
 	G.energy = minf(1,float(guide_hits.size())/maxi(1,guide_cursor+1))
-	_impact = move_toward(_impact,0,dt*1.9)
-	stage.wall_mat.set_shader_parameter("impact",_impact)
 
 func _finish() -> void:
 	if _active:

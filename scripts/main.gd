@@ -37,6 +37,7 @@ func _title() -> void:
 	rig.set_view("title")
 	stage.set_performing(false)
 	menu.show()
+	$TitleUI/ActionsLayer.show()
 	start_button.text = _start_label
 	G.set_palette("title", true)
 	stage.show_poster(stage.title_text, stage.subtitle_text, "num")
@@ -49,6 +50,7 @@ func _start() -> void:
 		start_button.text = "谱面或伴奏缺失"
 		return
 	menu.hide()
+	$TitleUI/ActionsLayer.hide()
 	performance = PerformanceScene.new()
 	add_child(performance)
 	performance.finished.connect(_finished)
@@ -68,6 +70,7 @@ func _finished(completeness: float, hits: int) -> void:
 	stage.show_poster("%d%%" % roundi(completeness * 100), "主拍完成度  ·  合拍 %d 次" % hits, "num")
 	stage.poster_sub.show()
 	menu.show()
+	$TitleUI/ActionsLayer.show()
 	start_button.text = "再演一次    ↵"
 
 
@@ -136,6 +139,7 @@ func _play_imported(id: String) -> void:
 		return
 	_end_play()
 	menu.hide()
+	$TitleUI/ActionsLayer.hide()
 	var perf := ChartPerformance.new()
 	add_child(perf)
 	perf.start(rig, stage, chart, audio)
@@ -155,6 +159,7 @@ func _find_editor() -> Node:
 
 
 func _imported_finished(completeness: float, hits: int) -> void:
+	$TitleUI/ActionsLayer.show()
 	performance = null
 	Clock.load_builtin()
 	rig.set_view("results")

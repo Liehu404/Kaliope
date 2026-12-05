@@ -29,7 +29,7 @@ offset_right = -38.0
 offset_bottom = -50.0
 grow_horizontal = 0
 mouse_filter = 2
-color = Color(0.063, 0.055, 0.095, 0.97)
+color = Color(0.035, 0.061, 0.065, 0.96)
 
 [node name="Shadow" type="ColorRect" parent="Hud/ScorePanel"]
 show_behind_parent = true
@@ -42,21 +42,21 @@ offset_top = 10.0
 offset_right = 9.0
 offset_bottom = 10.0
 mouse_filter = 2
-color = Color(0.025, 0.02, 0.04, 0.5)
+color = Color(0.008, 0.012, 0.013, 0.35)
 
 [node name="Accent" type="ColorRect" parent="Hud/ScorePanel"]
 layout_mode = 1
 anchor_right = 1.0
-offset_bottom = 3.0
+offset_bottom = 2.0
 mouse_filter = 2
-color = Color(1, 0.866667, 0.454902, 1)
+color = Color(0.91, 0.80, 0.57, 1)
 
 [node name="Title" type="Label" parent="Hud/ScorePanel"]
 layout_mode = 1
 offset_left = 26.0
 offset_top = 12.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.964706, 0.929412, 0.866667, 1)
+theme_override_colors/font_color = Color(0.91, 0.94, 0.92, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 43
 text = "现场总谱"
@@ -68,7 +68,7 @@ anchor_right = 1.0
 offset_left = -299.0
 offset_top = 23.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.670588, 0.647059, 0.713725, 1)
+theme_override_colors/font_color = Color(0.64, 0.72, 0.70, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 25
 text = "点轨即奏   /   数字键 1–0"
@@ -80,7 +80,7 @@ anchor_bottom = 1.0
 offset_left = 27.0
 offset_top = -32.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.866667, 0.454902, 1)
+theme_override_colors/font_color = Color(0.91, 0.80, 0.57, 1)
 theme_override_fonts/font = ExtResource("2")
 theme_override_font_sizes/font_size = 21
 text = "◆  主拍"
@@ -93,7 +93,7 @@ offset_top = 53.0
 offset_right = 276.0
 offset_bottom = 141.0
 mouse_filter = 2
-color = Color(0.065, 0.055, 0.085, 0.9)
+color = Color(0.035, 0.063, 0.065, 0.94)
 
 [node name="PromptCard" type="ColorRect" parent="Hud"]
 show_behind_parent = true
@@ -105,4 +105,4 @@ offset_top = -145.0
 offset_right = 521.0
 offset_bottom = -52.0
 mouse_filter = 2
-color = Color(0.057, 0.049, 0.082, 0.95)
+color = Color(0.035, 0.063, 0.065, 0.94)

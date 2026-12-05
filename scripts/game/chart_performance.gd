@@ -186,7 +186,7 @@ func _press(lane: int) -> void:
 		_hold[lane] = best
 	_play_click(lane, best_dt)
 	_judge_label.text = "PERFECT" if best_dt < 0.07 else "GOOD"
-	_judge_label.modulate = G.GOLD if best_dt < 0.07 else G.PAPER
+	_judge_label.add_theme_color_override("font_color", G.pal[5] if best_dt < 0.07 else G.pal[4])
 
 
 func _release(lane: int) -> void:
@@ -194,6 +194,8 @@ func _release(lane: int) -> void:
 
 
 func _play_click(lane: int, dt: float) -> void:
+	if stage != null:
+		stage.strike(stage.members[["drummer", "guitar", "keys"][lane]], 0.85)
 	# 内置采样里挑一个近似音色，够玩家听见"自己打中了"
 	var name: String = ["kick", "snare", "hat"][lane]
 	if Sfx.has_sample(name):

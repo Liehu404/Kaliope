@@ -21,16 +21,16 @@ const CLASS_COLORS := {
 
 ## c0 最深 … c4 最亮，最后一个是强调色。
 const PALETTES := {
-	"title":  ["14102B", "FF3B6B", "FFB000", "19D3FF", "FFF6E5", "FFE14D"],
-	"intro":  ["0B0B3B", "2438FF", "4C86FF", "A9C8FF", "FFF1D6", "FFE14D"],
-	"verse":  ["3A0B2E", "E83A3A", "FF7A2B", "FFC24D", "FFF3D6", "19D3C5"],
-	"pre":    ["07253B", "0E7C86", "28D1B0", "C9F27A", "FFF8DC", "FF4FA3"],
-	"chorus": ["1B0638", "D321A4", "FF4F7A", "FFC84A", "FFFBE0", "00E5FF"],
-	"bridge": ["04141F", "0A5C5A", "17A98C", "8BE6A8", "F0FFE0", "FFB627"],
-	"solo":   ["05050A", "2A0F3F", "7A1F5C", "FF8A3D", "FFE08A", "FFFFFF"],
-	"final":  ["240B4D", "6A22C9", "FF4F9A", "FF9E52", "FFF1B8", "3CF0FF"],
-	"outro":  ["0B1030", "3B3A9A", "8A63D2", "F3A6C8", "FFF0E0", "FFE14D"],
-	"results": ["0B1030", "6A22C9", "FF4F9A", "FFC84A", "FFF6E5", "3CF0FF"],
+	"title":  ["0D1317", "28383D", "537174", "9BD7CE", "E9F1ED", "EDCC8C"],
+	"intro":  ["0D1317", "28383D", "537174", "9FCBD4", "E9F1ED", "EDCC8C"],
+	"verse":  ["0D1317", "28383D", "537174", "99B4B8", "E9F1ED", "EDCC8C"],
+	"pre":    ["0D1317", "28383D", "537174", "BAD0AC", "E9F1ED", "EDCC8C"],
+	"chorus": ["0D1317", "28383D", "537174", "C1DCD3", "E9F1ED", "EDCC8C"],
+	"bridge": ["0D1317", "28383D", "537174", "8299AA", "E9F1ED", "EDCC8C"],
+	"solo":   ["0D1317", "28383D", "537174", "CABBA0", "E9F1ED", "EDCC8C"],
+	"final":  ["0D1317", "28383D", "537174", "AEDAD7", "E9F1ED", "EDCC8C"],
+	"outro":  ["0D1317", "28383D", "537174", "97ABAB", "E9F1ED", "EDCC8C"],
+	"results": ["0D1317", "28383D", "537174", "D5CBAD", "E9F1ED", "EDCC8C"],
 }
 
 var pal: Array[Color] = []
