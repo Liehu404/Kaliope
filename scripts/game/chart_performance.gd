@@ -33,6 +33,7 @@ const LANE_STEM := ["drums", "bass", "other"]
 const LANE_ROLE := ["drummer", "bass", "keys"]
 const SAMPLE_NAMES := ["drum_kick", "drum_snare", "drum_hat"]
 const G_PLAYER_COLORS := 6
+const PHASES := ["intro", "verse", "pre", "chorus", "bridge", "solo", "final", "outro"]
 ## 子轨（动作）→ 采样音色。三条乐器轨各一套：鼓用不同鼓件，吉他/钢琴用不同音高。
 const SUB_SAMPLES := [
 	["drum_kick", "drum_snare", "drum_hat"],
@@ -61,6 +62,7 @@ var _hold := {}                        # lane -> event（长按中）
 var _bpm := 120.0
 var _bars := 1
 var _finish_t := 0.0
+var _look_beat := -1
 var _camera_until := -1.0
 var _pick_side := 1.0
 var _mouse_origin := 0.0
@@ -118,9 +120,10 @@ func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> boo
 	rig.set_view("stage")
 	if stage != null:
 		stage.set_performing(true)
-		stage.show_poster(stage.title_text, str(chart.get("title", "")), "num")
 		rig.subject = stage.focus_instrument("guitar")
 	_g().set_palette(_palette_at(0.0))
+	if stage != null:
+		stage.director.external_phase(_palette_at(0.0), _phase_duration())
 	_active = true
 	playing = true
 	t = 0.0
@@ -141,10 +144,12 @@ func _beat(sec: float) -> float:
 
 
 func _palette_at(at_sec: float) -> String:
-	# 和内置曲目一样按段落换色：一首歌均分成九段，沿用九套现场配色
-	var keys := ["intro", "verse", "pre", "chorus", "bridge", "solo", "final", "outro"]
-	var dur := maxf(1.0, _finish_t - 1.2)
-	return keys[clampi(int(at_sec / dur * keys.size()), 0, keys.size() - 1)]
+	# 导入谱面无段落标注时，沿用等长的演奏段落。
+	return PHASES[clampi(int(at_sec / _phase_duration()), 0, PHASES.size() - 1)]
+
+
+func _phase_duration() -> float:
+	return maxf(1.0, _finish_t - 1.2) / PHASES.size()
 
 
 # ---------------------------------------------------------------- data
@@ -457,16 +462,18 @@ func _press(source: String, lane: int) -> void:
 		if best["quality"] == "perfect":
 			hits += 1
 		_restore(best_lane, best, str(best["quality"]))
-		_action_fx(best_lane, int(best.get("sub", 0)), str(best["quality"]))
+		hud.strike(best_lane, true, t - float(best["t"]))
+		_action_fx(best_lane, int(best.get("sub", 0)), str(best["quality"]), best.get("clip") as AudioStreamWAV)
 		if str(best["type"]) == "hold":
 			_hold[best_lane] = best
-		hud.strike(best_lane, true, t - float(best["t"]))
+		if stage != null:
+			stage.accent_combo(hud.combo)
 		rig.kick(0.08)
 		_judge("PERFECT" if best_dt <= PERFECT else "GOOD", best_dt <= PERFECT)
 	else:
 		# 打偏 / 来晚了：这一拍留缺口，给一声轻反馈和明确的 MISS，别让人以为没按上
 		_play_sample(best_lane, int(best.get("sub", 0)) if not best.is_empty() else 0)
-		_react(best_lane, 0.35)
+		_react(best_lane, 0.35, StageVfx.Hit.MISS)
 		hud.miss(best_lane)
 		rig.kick(0.03)
 		var late := not best.is_empty() and best_dt > LATE
@@ -490,7 +497,7 @@ func _judge(text: String, perfect: bool) -> void:
 ##   动作 1（重击） 大幅冲击 + 闪光 + 震屏
 ##   动作 2（普通） 中幅冲击
 ##   动作 3（轻点） 小幅、只闪一下
-func _action_fx(lane: int, action: int, quality: String) -> void:
+func _action_fx(lane: int, action: int, quality: String, sound: AudioStreamWAV) -> void:
 	var g := _g()
 	var strength: float
 	match clampi(action, 0, 2):
@@ -506,7 +513,8 @@ func _action_fx(lane: int, action: int, quality: String) -> void:
 		2:
 			strength = 0.55
 			g.call("punch", 0.55)
-	_react(lane, strength)
+	var hit := StageVfx.Hit.PERFECT if quality == "perfect" else StageVfx.Hit.GOOD
+	_react(lane, strength, hit, ["kick", "snare", "hat"][clampi(action, 0, 2)], ConcertTimbre.imported(sound))
 
 
 func _release(source: String) -> void:
@@ -520,15 +528,18 @@ func _notification(what: int) -> void:
 		_held_by_source.clear()
 
 
-func _react(lane: int, strength: float) -> void:
+func _react(lane: int, strength: float, hit: int, drum_piece := "", timbre := ConcertTimbre.UNKNOWN) -> void:
 	if stage == null:
 		return
 	var m = stage.members.get(LANE_ROLE[clampi(lane, 0, 2)])
 	if m == null:
 		return
 	_pick_side *= -1.0
-	m.play(lane, strength, _pick_side)
-	stage.strike(m, strength)
+	var gesture := lane
+	if lane == 0:
+		gesture = {"kick": 3, "snare": 2, "hat": 2}.get(drum_piece, lane)
+	m.play(gesture, strength, _pick_side)
+	stage.strike(m, strength, hud.colors[lane], hit, drum_piece, lane, timbre, hud.combo)
 	if _camera_until < t:
 		rig.subject = stage.focus_instrument(LANE_STEM[lane] if lane < 2 else "keys")
 		_camera_until = t + 60.0 / _bpm * 3.0
@@ -602,8 +613,14 @@ func _process(_dt: float) -> void:
 		_judge_text = ""
 		hud.set_judge("", Color.WHITE)
 	var pal := _palette_at(t)
+	var visual_beat := floori(_beat(t) + 0.0001)
+	if stage != null and visual_beat != _look_beat:
+		_look_beat = visual_beat
+		stage.director.external_phase(_palette_at(visual_beat * 60.0 / _bpm), _phase_duration())
 	if pal != str(_g().get("pal_key")):
 		_g().set_palette(pal)
+		if stage != null:
+			stage.accent_section()
 	if t >= _finish_t:
 		_finish()
 

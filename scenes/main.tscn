@@ -19,7 +19,7 @@ script = ExtResource("1_o5qli")
 [node name="CameraRig" parent="." instance=ExtResource("3_camera")]
 
 [node name="Post" type="CanvasLayer" parent="."]
-layer = 50
+layer = 1
 script = ExtResource("5_post")
 
 [node name="ScreenEffects" type="ColorRect" parent="Post"]

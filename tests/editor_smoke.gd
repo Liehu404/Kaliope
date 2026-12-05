@@ -59,17 +59,20 @@ func _init() -> void:
 	var board: Control = ed.get("_board")
 	var sz := board.size
 	print("board size=", sz)
-	const HEAD := 230.0
-	var lane_pitch: float = ed.LANE_H + ed.ROW_GAP
-	var cell_h: float = ed.LANE_H / float(ed.SUB_TRACKS.size())
-	# 第 0 条乐器轨第 0 个子轨的竖直中线
-	var y0: float = ed.RULER_H + cell_h * 0.5
-	var y_lane1: float = lane_pitch + ed.RULER_H + cell_h * 0.5
+	var head: float = ed.HEAD_W
+	var cell_h: float = ed.call("_sub_h")
+	var y0: float = ed.call("_sub_mid", 0, 0)
+	var y_lane1: float = ed.call("_sub_mid", 1, 0)
+	for instrument in ed.LANE_NAMES.size():
+		for action in ed.SUB_TRACKS.size():
+			var y: float = ed.call("_sub_mid", instrument, action)
+			check(ed.call("_sub_at", y) == Vector2i(instrument, action),
+				"every drawn sub-track center should resolve to the same hit target")
 	# 让视窗覆盖 0–3 秒左右
 	ed.call("seek", 1.5)
 
 	# --- 左键单击空白 = 修正可见时间条（不新建） ---
-	var click_x := lerpf(HEAD + 40.0, HEAD + (sz.x - HEAD) * 0.3, 0.5)
+	var click_x := lerpf(head + 40.0, head + (sz.x - head) * 0.3, 0.5)
 	board.gui_input.emit(_mb(true, Vector2(click_x, y0)))
 	board.gui_input.emit(_mb(false, Vector2(click_x, y0)))
 	check(ed.lanes[0].size() == 0, "left click on empty lane must not create a note")
@@ -77,7 +80,7 @@ func _init() -> void:
 	check(absf(anchor_after - float(ed.get("view").anchor())) < 0.001, "view anchor should stay self-consistent after click")
 
 	# --- 右��单击空白 = 新建 tap ---
-	var new_x := lerpf(HEAD + 60.0, HEAD + (sz.x - HEAD) * 0.4, 0.5)
+	var new_x := lerpf(head + 60.0, head + (sz.x - head) * 0.4, 0.5)
 	var exp_t: float = ed.call("_time_at", new_x, sz.x)
 	board.gui_input.emit(_mb_right(Vector2(new_x, y0)))
 	var n0: int = ed.lanes[0].size()

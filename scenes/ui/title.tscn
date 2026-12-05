@@ -1,223 +1,93 @@
 [gd_scene format=3]
 
-[ext_resource type="FontVariation" path="res://assets/fonts/chinese.tres" id="1"]
-[ext_resource type="Shader" path="res://shaders/glass.gdshader" id="2_glass"]
-[ext_resource type="Script" path="res://scripts/ui/glass_panel.gd" id="3_panel"]
-
-[sub_resource type="ShaderMaterial" id="Material_actions"]
-shader = ExtResource("2_glass")
-
-[sub_resource type="StyleBoxFlat" id="StartNormal"]
-bg_color = Color(0.996, 0.796, 0.478, 1)
-corner_radius_top_left = 36
-corner_radius_top_right = 36
-corner_radius_bottom_right = 36
-corner_radius_bottom_left = 36
-corner_detail = 12
-anti_aliasing_size = 1.2
-shadow_color = Color(0.996, 0.796, 0.478, 0.30)
-shadow_size = 22
-shadow_offset = Vector2(0, 6)
-
-[sub_resource type="StyleBoxFlat" id="StartHover"]
-bg_color = Color(1.0, 0.878, 0.69, 1)
-corner_radius_top_left = 36
-corner_radius_top_right = 36
-corner_radius_bottom_right = 36
-corner_radius_bottom_left = 36
-corner_detail = 12
-anti_aliasing_size = 1.2
-shadow_color = Color(0.996, 0.796, 0.478, 0.46)
-shadow_size = 30
-shadow_offset = Vector2(0, 6)
-
-[sub_resource type="StyleBoxFlat" id="StartPressed"]
-bg_color = Color(0.89, 0.65, 0.32, 1)
-corner_radius_top_left = 36
-corner_radius_top_right = 36
-corner_radius_bottom_right = 36
-corner_radius_bottom_left = 36
-corner_detail = 12
-anti_aliasing_size = 1.2
-shadow_color = Color(0.996, 0.796, 0.478, 0.20)
-shadow_size = 14
-shadow_offset = Vector2(0, 3)
-
-[sub_resource type="StyleBoxFlat" id="SmallNormal"]
-bg_color = Color(0.980, 0.949, 0.910, 0.0)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-corner_detail = 10
-anti_aliasing_size = 1.0
-content_margin_left = 24.0
-content_margin_right = 24.0
-content_margin_top = 8.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="SmallHover"]
-bg_color = Color(0.980, 0.949, 0.910, 0.14)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-corner_detail = 10
-anti_aliasing_size = 1.0
-content_margin_left = 24.0
-content_margin_right = 24.0
-content_margin_top = 8.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="SmallPressed"]
-bg_color = Color(0.996, 0.796, 0.478, 0.22)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-corner_detail = 10
-anti_aliasing_size = 1.0
-content_margin_left = 24.0
-content_margin_right = 24.0
-content_margin_top = 8.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxEmpty" id="Empty"]
-
 [node name="TitleUI" type="Node"]
 
 [node name="ActionsLayer" type="CanvasLayer" parent="."]
 layer = 66
 
-[node name="ActionsGlass" type="ColorRect" parent="ActionsLayer"]
-material = SubResource("Material_actions")
-mouse_filter = 2
-color = Color(1, 1, 1, 1)
-script = ExtResource("3_panel")
-radius = 28.0
-pad = 36.0
-tint = 0.58
-rim = 0.9
-shadow = 0.45
-follow = NodePath("../Actions")
-margin = 6.0
-
 [node name="Actions" type="HBoxContainer" parent="ActionsLayer"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -380.0
-offset_right = 380.0
-offset_top = -92.0
-offset_bottom = -44.0
-grow_horizontal = 2
-theme_override_constants/separation = 4
-alignment = 1
+anchor_left = 0.057
+anchor_right = 0.057
+anchor_top = 0.895
+anchor_bottom = 0.895
+theme_override_constants/separation = 8
 
 [node name="Songs" type="OptionButton" parent="ActionsLayer/Actions"]
+mouse_default_cursor_shape = 2
 visible = false
-layout_mode = 2
-focus_mode = 0
-theme_override_colors/font_color = Color(0.980, 0.949, 0.910, 1)
-theme_override_fonts/font = ExtResource("1")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("SmallNormal")
-theme_override_styles/hover = SubResource("SmallHover")
-theme_override_styles/pressed = SubResource("SmallPressed")
-theme_override_styles/focus = SubResource("Empty")
+fit_to_longest_item = false
+custom_minimum_size = Vector2(180, 0)
+clip_text = true
 
 [node name="Import" type="Button" parent="ActionsLayer/Actions"]
-layout_mode = 2
-focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.945, 0.918, 0.973, 1)
-theme_override_colors/font_hover_color = Color(0.980, 0.949, 0.910, 1)
-theme_override_fonts/font = ExtResource("1")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("SmallNormal")
-theme_override_styles/hover = SubResource("SmallHover")
-theme_override_styles/pressed = SubResource("SmallPressed")
-theme_override_styles/focus = SubResource("Empty")
 text = "导入歌曲"
 
 [node name="PlayImported" type="Button" parent="ActionsLayer/Actions"]
-layout_mode = 2
-focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.945, 0.918, 0.973, 1)
-theme_override_colors/font_hover_color = Color(0.980, 0.949, 0.910, 1)
-theme_override_fonts/font = ExtResource("1")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("SmallNormal")
-theme_override_styles/hover = SubResource("SmallHover")
-theme_override_styles/pressed = SubResource("SmallPressed")
-theme_override_styles/focus = SubResource("Empty")
 text = "游玩导入的歌"
 
 [node name="ChartEditor" type="Button" parent="ActionsLayer/Actions"]
-layout_mode = 2
-focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.945, 0.918, 0.973, 1)
-theme_override_colors/font_hover_color = Color(0.980, 0.949, 0.910, 1)
-theme_override_fonts/font = ExtResource("1")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("SmallNormal")
-theme_override_styles/hover = SubResource("SmallHover")
-theme_override_styles/pressed = SubResource("SmallPressed")
-theme_override_styles/focus = SubResource("Empty")
 text = "标谱"
 
 [node name="TitleLayer" type="CanvasLayer" parent="."]
 layer = 65
 
 [node name="Menu" type="Control" parent="TitleLayer"]
-layout_mode = 3
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
 
 [node name="Start" type="Button" parent="TitleLayer/Menu"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -180.0
-offset_top = -272.0
-offset_right = 180.0
-offset_bottom = -188.0
-grow_horizontal = 2
-focus_mode = 0
+anchor_left = 0.057
+anchor_right = 0.057
+anchor_top = 0.565
+anchor_bottom = 0.565
+offset_right = 258.0
+offset_bottom = 66.0
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 27
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.039, 0.028, 0.114, 1)
-theme_override_colors/font_hover_color = Color(0.039, 0.028, 0.114, 1)
-theme_override_colors/font_pressed_color = Color(0.039, 0.028, 0.114, 1)
-theme_override_fonts/font = ExtResource("1")
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StartNormal")
-theme_override_styles/hover = SubResource("StartHover")
-theme_override_styles/pressed = SubResource("StartPressed")
-theme_override_styles/focus = SubResource("Empty")
 text = "开始演奏    ↵"
 
 [node name="Hint" type="Label" parent="TitleLayer/Menu"]
-anchor_left = 0.5
-anchor_right = 0.5
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = -380.0
-offset_top = -164.0
-offset_right = 380.0
-offset_bottom = -124.0
-grow_horizontal = 2
+anchor_left = 0.057
+anchor_right = 0.057
+anchor_top = 0.565
+anchor_bottom = 0.565
+offset_top = 84.0
+offset_bottom = 118.0
+offset_right = 560.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.702, 0.663, 0.827, 1)
-theme_override_fonts/font = ExtResource("1")
+theme_override_colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 0.79)
 theme_override_font_sizes/font_size = 20
 text = "空格跟主拍　·　点任意音轨加入演奏"
+
+[node name="Credits" type="Button" parent="ActionsLayer/Actions"]
+mouse_default_cursor_shape = 2
+text = "制作名单"
+
+[node name="CreditsDialog" type="AcceptDialog" parent="ActionsLayer"]
+title = "角色美术"
+ok_button_text = "关闭"
+
+[node name="CreditsBody" type="VBoxContainer" parent="ActionsLayer/CreditsDialog"]
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="Credit" type="Label" parent="ActionsLayer/CreditsDialog/CreditsBody"]
 horizontal_alignment = 1
-vertical_alignment = 1
+text = "奶蛙  ·  Bu-Ji-Bo-Pu-Bu-Xiao\nKaliope 改编了材质、腋下拓扑、骨骼蒙皮和演奏动画。"
+
+[node name="Links" type="HBoxContainer" parent="ActionsLayer/CreditsDialog/CreditsBody"]
+alignment = 1
+theme_override_constants/separation = 22
+
+[node name="Artist" type="LinkButton" parent="ActionsLayer/CreditsDialog/CreditsBody/Links"]
+text = "原作与作者"
+uri = "https://sketchfab.com/3d-models/0cd6cf7ce3894c08a24201af25f3be7f"
+
+[node name="License" type="LinkButton" parent="ActionsLayer/CreditsDialog/CreditsBody/Links"]
+text = "CC BY 4.0 许可"
+uri = "https://creativecommons.org/licenses/by/4.0/"

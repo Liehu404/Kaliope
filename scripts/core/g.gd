@@ -2,11 +2,11 @@ extends Node
 ## 全局单例 G：色板、字体、全局 shader 参数、设置。
 ## 色板按段落切换，0.5 秒内插值；所有 3D 着色器读取同一组全局色板，所以整个画面一起换色。
 
-const INK := Color("0A071D")
-const PAPER := Color("FAF2E8")
-const GOLD := Color("FECB7A")
-const GOLD_DEEP := Color("F2A65A")
-const GRAY := Color("A79FC6")
+const INK := Color("111817")
+const PAPER := Color("F3F0E7")
+const GOLD := Color("DFC39A")
+const GOLD_DEEP := Color("C89C6D")
+const GRAY := Color("ABB8AE")
 
 const PLAYER_COLORS: Array[Color] = [
 	Color("FF4B5C"), Color("1ED6FF"), Color("B6F33C"),
@@ -22,23 +22,23 @@ const CLASS_COLORS := {
 ## 十条演奏轨的颜色。前四条是四位乐手的主轨，色相拉开：青、粉、紫、琥珀。
 ## 其余六条填在同一条色相弧上，明度和彩度一致。
 const TRACK_COLORS: Array[Color] = [
-	Color("54D0EC"), Color("FFB1E9"), Color("B7A8FF"), Color("FAC374"), Color("9BD6FF"),
-	Color("D7A8F3"), Color("FB9EB8"), Color("FFBAB2"), Color("9DBDFE"), Color("F9A878"),
+	Color("8BCBB8"), Color("D8ABBD"), Color("ABAED5"), Color("DBBC86"), Color("91BED1"),
+	Color("C5A9C9"), Color("D2969C"), Color("DEC0AF"), Color("9CAFD2"), Color("DDA17E"),
 ]
 
 ## c0、c1、c4 和强调色在所有段落里不变，段落只平移 c2、c3 的色相。
 ## c0 最深，c4 最亮，最后一个是强调色。
 const PALETTES := {
-	"title":   ["0A071D", "22194F", "6941A1", "D9A1F5", "FAF2E8", "FECB7A"],
-	"intro":   ["0A071D", "22194F", "3F50AD", "B4B0FE", "FAF2E8", "FECB7A"],
-	"verse":   ["0A071D", "22194F", "01628E", "87BFFE", "FAF2E8", "FECB7A"],
-	"pre":     ["0A071D", "22194F", "5A47A8", "CAA6FF", "FAF2E8", "FECB7A"],
-	"chorus":  ["0A071D", "22194F", "912E6E", "FE96B9", "FAF2E8", "FECB7A"],
-	"bridge":  ["0A071D", "22194F", "016770", "39CEF3", "FAF2E8", "FECB7A"],
-	"solo":    ["0A071D", "22194F", "9E2B32", "FE9D83", "FAF2E8", "FECB7A"],
-	"final":   ["0A071D", "22194F", "972B5D", "FF98A8", "FAF2E8", "FECB7A"],
-	"outro":   ["0A071D", "22194F", "6B409F", "DBA0F3", "FAF2E8", "FECB7A"],
-	"results": ["0A071D", "22194F", "854A00", "EAAE50", "FAF2E8", "FECB7A"],
+	"title":   ["111817", "26312E", "45645C", "A6BCAF", "F3F0E7", "DFC39A"],
+	"intro":   ["111817", "26312E", "4E6460", "AABDB3", "F3F0E7", "DFC39A"],
+	"verse":   ["111817", "26312E", "44636A", "A1B7B7", "F3F0E7", "DFC39A"],
+	"pre":     ["111817", "26312E", "5B615E", "BDC3B3", "F3F0E7", "DFC39A"],
+	"chorus":  ["111817", "26312E", "716956", "CBB997", "F3F0E7", "DFC39A"],
+	"bridge":  ["111817", "26312E", "445C69", "A1B8C4", "F3F0E7", "DFC39A"],
+	"solo":    ["111817", "26312E", "716350", "D9BA96", "F3F0E7", "DFC39A"],
+	"final":   ["111817", "26312E", "746554", "D6BC97", "F3F0E7", "DFC39A"],
+	"outro":   ["111817", "26312E", "465C55", "ABBCA9", "F3F0E7", "DFC39A"],
+	"results": ["111817", "26312E", "5E6656", "BFC8AE", "F3F0E7", "DFC39A"],
 }
 
 var pal: Array[Color] = []
@@ -54,7 +54,8 @@ var flash := 0.0              # 全屏闪白，已经限制在光敏安全范围
 var shake := 0.0              # 相机震动，由命中和重音触发
 var aberration := 0.0         # 色差强度
 
-var _fonts: Dictionary = {}
+const TEXT_FONT := preload("res://assets/fonts/chinese.tres")
+const NUMBER_FONT := preload("res://assets/fonts/Anton-Regular.ttf")
 var _flash_times: Array[float] = []
 var _clock := 0.0
 const SETTINGS := "user://settings.cfg"
@@ -129,26 +130,7 @@ func hex_linear(c: Color) -> Vector3:
 
 ## 字体：中文用得意黑，拉丁和数字用 Anton。得意黑没有的字形回退到系统黑体。
 func font(kind: String = "cn") -> Font:
-	if _fonts.has(kind):
-		return _fonts[kind]
-	var f: Font
-	if kind == "num":
-		var ff := FontFile.new()
-		ff.load_dynamic_font("res://assets/fonts/Anton-Regular.ttf")
-		var fv := FontVariation.new()
-		fv.base_font = ff
-		f = fv
-	else:
-		var ff2 := FontFile.new()
-		ff2.load_dynamic_font("res://assets/fonts/SmileySans-Oblique.ttf")
-		var sys := SystemFont.new()
-		# macOS 黑体在前，Windows 的微软雅黑/黑体在后
-		sys.font_names = PackedStringArray(["Hiragino Sans GB", "Heiti SC", "Arial Unicode MS",
-				"Microsoft YaHei", "SimHei", "Noto Sans CJK SC"])
-		ff2.fallbacks = [sys]
-		f = ff2
-	_fonts[kind] = f
-	return f
+	return NUMBER_FONT if kind == "num" else TEXT_FONT
 
 
 func _load_settings() -> void:

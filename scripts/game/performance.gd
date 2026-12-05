@@ -47,7 +47,6 @@ func start(camera: CamRig, venue: Stage) -> void:
 	Clock.song_finished.connect(_finish)
 	Input.joy_connection_changed.connect(_joy_connection)
 	stage.set_performing(true)
-	stage.show_poster(stage.title_text,"","num")
 	rig.live = true
 	rig.set_view("stage")
 	rig.subject = stage.focus_instrument("guitar")
@@ -60,6 +59,7 @@ func _section(section: Dictionary) -> void:
 	if _active:
 		hud.section_name = section.name
 		G.set_palette(section.pal)
+		stage.accent_section()
 
 func _beat(now: float) -> float:
 	return Clock.time_to_beat(now - G.offset_ms*.001)
@@ -135,7 +135,13 @@ func _press(source: String, lane: int) -> void:
 	_held[source] = {"lane":lane,"voice":voice}
 	hud.strike(lane,new_hit,offset)
 	var member = stage.focus_instrument(track.id)
-	stage.strike(member, strength, lane)
+	var hit := StageVfx.Hit.FREE
+	if new_hit:
+		hit = StageVfx.Hit.PERFECT if absf(offset) < Hud.PERFECT_WINDOW else StageVfx.Hit.GOOD
+	var drum_piece := "hat" if track.id == "shaker" else part.trim_prefix("kit_")
+	stage.strike(member, strength, hud.colors[lane], hit, drum_piece, lane, ConcertTimbre.sample(part), hud.combo)
+	if new_hit:
+		stage.accent_combo(hud.combo)
 	if now>=_camera_until:
 		rig.subject = member
 		_camera_until = now+Clock.beat_len*3

@@ -1,42 +1,14 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/stage_mirror.gdshader" id="1_gepgc"]
-[ext_resource type="Shader" path="res://shaders/stage_surface.gdshader" id="2_kwo7f"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_psghk"]
-render_priority = 0
-shader = ExtResource("1_gepgc")
-shader_parameter/tint = Color(0.98039216, 0.9490196, 0.9098039, 1)
-shader_parameter/use_role = null
-shader_parameter/pal_slot = null
-shader_parameter/pal_amount = null
-shader_parameter/gloss = 0.85
-shader_parameter/spec_gain = 1.2
-shader_parameter/metal = null
-shader_parameter/rim_gain = null
-shader_parameter/sss = null
-shader_parameter/emit = null
-shader_parameter/sheen = null
-shader_parameter/wrap = null
-shader_parameter/strength = null
-shader_parameter/fade_rate = null
-shader_parameter/center = null
-shader_parameter/radius = null
+[ext_resource type="Shader" path="res://shaders/instrument_pbr.gdshader" id="1_pbr"]
 
 [resource]
 resource_name = "paint2"
-render_priority = 0
-next_pass = SubResource("ShaderMaterial_psghk")
-shader = ExtResource("2_kwo7f")
-shader_parameter/tint = Color(0.98039216, 0.9490196, 0.9098039, 1)
-shader_parameter/use_role = null
-shader_parameter/pal_slot = null
-shader_parameter/pal_amount = null
-shader_parameter/gloss = 0.85
-shader_parameter/spec_gain = 1.2
-shader_parameter/metal = null
-shader_parameter/rim_gain = null
-shader_parameter/sss = null
-shader_parameter/emit = null
-shader_parameter/sheen = null
-shader_parameter/wrap = null
+shader = ExtResource("1_pbr")
+shader_parameter/tint = Color(0.79, 0.73, 0.63, 1)
+shader_parameter/roughness = 0.55
+shader_parameter/metallic = 0.0
+shader_parameter/coat = 0.1
+shader_parameter/finish = 3
+shader_parameter/use_role = 0
+shader_parameter/emit = 0

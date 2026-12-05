@@ -2,36 +2,19 @@
  "title": "fluid",
  "results": "fluid",
  "bars": [
-  {
-   "bar": 1,
-   "look": "ink",
-   "note": "前奏 1–4：留白，墨在暗处落下"
-  },
-  {
-   "bar": 5,
-   "look": "fluid",
-   "note": "主歌 1 到副歌 1（5–44）：主画风，流体玻璃随低频起伏"
-  },
-  {
-   "bar": 45,
-   "look": "ribbon",
-   "note": "主歌 2 到桥段（45–72）：丝带，每条轨各走各的线"
-  },
-  {
-   "bar": 73,
-   "look": "fluid",
-   "note": "独奏到副歌 2（73–96）：回到主画风收尾"
-  },
-  {
-   "bar": 97,
-   "look": "ink",
-   "note": "尾声：余墨散去"
-  }
+  {"bar": 1, "look": "fluid", "note": "前奏与主歌由流体玻璃和银线频谱铺开"},
+  {"bar": 21, "look": "ribbon", "note": "导歌的极光丝带逐层打开"},
+  {"bar": 29, "look": "ink", "note": "副歌 1 让水墨铺满环幕"},
+  {"bar": 45, "look": "ribbon", "note": "极光在主歌 2 与桥段回流"},
+  {"bar": 73, "look": "fluid", "note": "独奏的玻璃流场随起音液化"},
+  {"bar": 81, "look": "ink", "note": "副歌 2 让水墨再次铺满环幕"},
+  {"bar": 97, "look": "ribbon", "note": "尾声退回疏朗的丝带"}
  ],
- "cycle": [
-  "fluid",
-  "ribbon",
-  "ink"
- ],
- "cycle_bars": 16
+ "external_looks": {
+  "pre": "ribbon",
+  "chorus": "ink",
+  "bridge": "ribbon",
+  "final": "ink",
+  "outro": "ribbon"
+ }
 }

@@ -1,6 +1,7 @@
 extends Node
 ## 主场景：连接舞台、镜头和界面，驱动演奏流程。
 
+const UI := preload("res://scripts/ui/ui_kit.gd")
 const SongSeparate := preload("res://scripts/song/song_separate.gd")
 const PlayKeys := preload("res://scripts/core/play_keys.gd")
 const SongImport := preload("res://scripts/song/song_import.gd")
@@ -31,6 +32,8 @@ func _ready() -> void:
 	stage.rig = rig
 	start_button.pressed.connect(_start)
 	var actions := actions_layer.get_node("Actions")
+	var credits := actions_layer.get_node("CreditsDialog") as AcceptDialog
+	actions.get_node("Credits").pressed.connect(func(): credits.popup_centered(Vector2i(680, 220)))
 	actions.get_node("Import").pressed.connect(_pick_import)
 	actions.get_node("PlayImported").pressed.connect(_play_selected)
 	actions.get_node("ChartEditor").pressed.connect(_edit_selected)
@@ -45,15 +48,14 @@ func _ready() -> void:
 
 ## 默认铺满显示器（无边框窗口，不独占显示），F11 在两种模式间切换。
 func _go_fullscreen() -> void:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or OS.has_feature("movie"):
 		return
 	var w := get_window()
 	w.mode = Window.MODE_FULLSCREEN
 	w.borderless = true
-	# 设成 FULLSCREEN 之后 w.size 还是旧值（窗口管理器下一帧才改），
-	# 直接读会得到 1920×1080，画面就按 16:9 塞在 3:2 屏里。等一帧再按实际屏幕尺寸渲染。
+	# 高 DPI 与窗口模式共用同一套逻辑画布。
 	await get_tree().process_frame
-	w.content_scale_size = DisplayServer.screen_get_size(w.current_screen)
+	w.content_scale_size = Vector2i(1920, 1080)
 
 
 func _toggle_fullscreen() -> void:
@@ -70,7 +72,7 @@ func _toggle_fullscreen() -> void:
 	else:
 		w.mode = Window.MODE_FULLSCREEN
 		await get_tree().process_frame
-		w.content_scale_size = DisplayServer.screen_get_size(w.current_screen)
+		w.content_scale_size = Vector2i(1920, 1080)
 
 
 ## F11 在任何界面都能切换窗口/全屏（包括标谱器），且不再传给下面的逻辑
@@ -92,7 +94,7 @@ func _title() -> void:
 	start_button.text = _start_label
 	hint.text = PlayKeys.hint_builtin()
 	G.set_palette("title", true)
-	stage.show_poster(stage.title_text, stage.subtitle_text, "num")
+	stage.show_poster("KALIOPE", "一首只有铺底的歌")
 
 
 func _start() -> void:
@@ -122,8 +124,7 @@ func _finished(completeness: float, hits: int) -> void:
 	rig.set_view("results")
 	G.set_palette("results")
 	stage.set_look(stage.results_look)
-	stage.show_poster("%d%%" % roundi(completeness * 100), "主拍完成度  ·  合拍 %d 次" % hits, "num")
-	stage.poster_sub.show()
+	stage.show_poster("%d%%" % roundi(completeness * 100), "主拍完成度  ·  合拍 %d 次" % hits, completeness)
 	menu.show()
 	actions_layer.show()
 	start_button.text = "再演一次    ↵"
@@ -174,6 +175,7 @@ func _input(ev: InputEvent) -> void:
 
 func _pick_import() -> void:
 	var dlg := SongImportDialog.instantiate() as FileDialog
+	dlg.get_ok_button().theme_type_variation = &"PrimaryButton"
 	dlg.canceled.connect(dlg.queue_free)
 	dlg.file_selected.connect(func(path: String):
 		dlg.queue_free()
@@ -187,6 +189,8 @@ func _confirm_import(path: String) -> void:
 	var dlg := ConfirmationDialog.new()
 	dlg.title = "导入歌曲"
 	dlg.ok_button_text = "导入"
+	dlg.cancel_button_text = "取消"
+	dlg.get_ok_button().theme_type_variation = &"PrimaryButton"
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	var box_pad := MarginContainer.new()
@@ -198,7 +202,7 @@ func _confirm_import(path: String) -> void:
 	var file_lbl := Label.new()
 	file_lbl.text = path.get_file()
 	file_lbl.add_theme_font_override("font", G.font("cn"))
-	file_lbl.add_theme_color_override("font_color", Color("8F8AA8"))
+	file_lbl.add_theme_color_override("font_color", UI.fade(UI.PAPER, 0.68))
 	box.add_child(file_lbl)
 
 	var title_edit := LineEdit.new()
@@ -214,7 +218,7 @@ func _confirm_import(path: String) -> void:
 	info.text = "导入后会在后台自动分离鼓 / 贝斯 / 其他声部，标谱时可以按轨听。
 分离完成前先用合成音色。"
 	info.add_theme_font_override("font", G.font("cn"))
-	info.add_theme_color_override("font_color", Color("8F8AA8"))
+	info.add_theme_color_override("font_color", UI.fade(UI.PAPER, 0.68))
 	box.add_child(info)
 
 	add_child(dlg)
@@ -269,6 +273,8 @@ func _bus(n: String) -> Node:
 func _notice(text: String) -> void:
 	var dlg := AcceptDialog.new()
 	dlg.title = "提示"
+	dlg.ok_button_text = "确定"
+	dlg.get_ok_button().theme_type_variation = &"PrimaryButton"
 	dlg.dialog_text = text
 	add_child(dlg)
 	dlg.popup_centered()
@@ -294,8 +300,7 @@ func _imported_finished(completeness: float, hits: int) -> void:
 	rig.set_view("results")
 	G.set_palette("results")
 	stage.set_look(stage.results_look)
-	stage.show_poster("%d%%" % roundi(completeness * 100), "命中 %d 个音符" % hits, "num")
-	stage.poster_sub.show()
+	stage.show_poster("%d%%" % roundi(completeness * 100), "命中 %d 个音符" % hits, completeness)
 	menu.show()
 	actions_layer.show()
 	start_button.text = "再演一次    ↵"

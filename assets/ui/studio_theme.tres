@@ -1,0 +1,246 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontVariation" path="res://assets/fonts/chinese.tres" id="cn"]
+[ext_resource type="Script" path="res://scripts/ui/cut_style.gd" id="cut"]
+
+[sub_resource type="StyleBox" id="Secondary"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+script = ExtResource("cut")
+stroke = Color(0.9450980, 0.9294118, 0.8823529, 0.3600)
+rule = true
+cut_size = 14.0
+
+[sub_resource type="StyleBox" id="SecondaryHover"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+script = ExtResource("cut")
+fill = Color(0.9450980, 0.9294118, 0.8823529, 0.1200)
+stroke = Color(0.8784314, 0.9529412, 0.3411765, 0.9500)
+rule = true
+cut_size = 14.0
+
+[sub_resource type="StyleBox" id="SecondaryDown"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+script = ExtResource("cut")
+fill = Color(0.9450980, 0.9294118, 0.8823529, 0.1500)
+stroke = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+rule = true
+cut_size = 14.0
+
+[sub_resource type="StyleBox" id="Disabled"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+script = ExtResource("cut")
+stroke = Color(0.9450980, 0.9294118, 0.8823529, 0.2000)
+rule = true
+cut_size = 14.0
+
+[sub_resource type="StyleBox" id="Focus"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+script = ExtResource("cut")
+stroke = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+cut_size = 14.0
+
+[sub_resource type="StyleBox" id="PrimaryFocus"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+script = ExtResource("cut")
+stroke = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+cut_size = 14.0
+
+[sub_resource type="StyleBox" id="Primary"]
+content_margin_left = 22.0
+content_margin_top = 11.0
+content_margin_right = 22.0
+content_margin_bottom = 11.0
+script = ExtResource("cut")
+fill = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+cut_size = 20.0
+
+[sub_resource type="StyleBox" id="PrimaryHover"]
+content_margin_left = 22.0
+content_margin_top = 11.0
+content_margin_right = 22.0
+content_margin_bottom = 11.0
+script = ExtResource("cut")
+fill = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+cut_size = 20.0
+
+[sub_resource type="StyleBox" id="PrimaryDown"]
+content_margin_left = 22.0
+content_margin_top = 11.0
+content_margin_right = 22.0
+content_margin_bottom = 11.0
+script = ExtResource("cut")
+fill = Color(0.8784314, 0.9529412, 0.3411765, 0.8000)
+cut_size = 20.0
+
+[sub_resource type="StyleBox" id="Field"]
+content_margin_left = 12.0
+content_margin_top = 9.0
+content_margin_right = 12.0
+content_margin_bottom = 9.0
+script = ExtResource("cut")
+fill = Color(0.0823529, 0.0862745, 0.0980392, 0.9300)
+stroke = Color(0.9450980, 0.9294118, 0.8823529, 0.4700)
+rule = true
+cut_size = 10.0
+
+[sub_resource type="StyleBox" id="FieldHover"]
+content_margin_left = 12.0
+content_margin_top = 9.0
+content_margin_right = 12.0
+content_margin_bottom = 9.0
+script = ExtResource("cut")
+fill = Color(0.9450980, 0.9294118, 0.8823529, 0.1100)
+stroke = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+rule = true
+cut_size = 10.0
+
+[sub_resource type="StyleBox" id="Panel"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+script = ExtResource("cut")
+fill = Color(0.0823529, 0.0862745, 0.0980392, 1.0000)
+stroke = Color(0.9450980, 0.9294118, 0.8823529, 0.2400)
+cut_size = 12.0
+
+[sub_resource type="StyleBox" id="Window"]
+script = ExtResource("cut")
+fill = Color(0.0823529, 0.0862745, 0.0980392, 1.0000)
+stroke = Color(0.9450980, 0.9294118, 0.8823529, 0.4600)
+cut_size = 14.0
+extend_top = 32.0
+
+[sub_resource type="StyleBox" id="ListHover"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 7.0
+script = ExtResource("cut")
+fill = Color(0.9450980, 0.9294118, 0.8823529, 0.1100)
+stroke = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+rule = true
+cut_size = 8.0
+
+[sub_resource type="StyleBox" id="Selected"]
+content_margin_left = 8.0
+content_margin_top = 7.0
+content_margin_right = 8.0
+content_margin_bottom = 7.0
+script = ExtResource("cut")
+fill = Color(0.8784314, 0.9529412, 0.3411765, 0.2100)
+stroke = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+rule = true
+cut_size = 8.0
+
+[resource]
+default_font = ExtResource("cn")
+default_font_size = 20
+PrimaryButton/base_type = &"Button"
+Button/styles/normal = SubResource("Secondary")
+Button/styles/hover = SubResource("SecondaryHover")
+Button/styles/pressed = SubResource("SecondaryDown")
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/focus = SubResource("Focus")
+PrimaryButton/styles/normal = SubResource("Primary")
+PrimaryButton/styles/hover = SubResource("PrimaryHover")
+PrimaryButton/styles/pressed = SubResource("PrimaryDown")
+PrimaryButton/styles/disabled = SubResource("Disabled")
+PrimaryButton/styles/focus = SubResource("PrimaryFocus")
+OptionButton/styles/normal = SubResource("Field")
+OptionButton/styles/hover = SubResource("FieldHover")
+OptionButton/styles/pressed = SubResource("FieldHover")
+OptionButton/styles/disabled = SubResource("Disabled")
+OptionButton/styles/focus = SubResource("Focus")
+LineEdit/styles/normal = SubResource("Field")
+LineEdit/styles/read_only = SubResource("Panel")
+LineEdit/styles/focus = SubResource("Focus")
+PopupMenu/styles/panel = SubResource("Panel")
+PopupMenu/styles/hover = SubResource("ListHover")
+PanelContainer/styles/panel = SubResource("Panel")
+Window/styles/embedded_border = SubResource("Window")
+Window/styles/embedded_unfocused_border = SubResource("Window")
+AcceptDialog/styles/panel = SubResource("Panel")
+TabContainer/styles/panel = SubResource("Panel")
+TabContainer/styles/tab_selected = SubResource("Selected")
+TabContainer/styles/tab_unselected = SubResource("Secondary")
+TabContainer/styles/tab_hovered = SubResource("SecondaryHover")
+Tree/styles/panel = SubResource("Panel")
+Tree/styles/selected = SubResource("Selected")
+Tree/styles/selected_focus = SubResource("Selected")
+Tree/styles/hovered = SubResource("ListHover")
+ItemList/styles/panel = SubResource("Panel")
+ItemList/styles/selected = SubResource("Selected")
+ItemList/styles/selected_focus = SubResource("Selected")
+ItemList/styles/hovered = SubResource("ListHover")
+Button/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+Button/colors/font_hover_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+Button/colors/font_pressed_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+Button/colors/font_focus_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+Button/colors/font_disabled_color = Color(0.9450980, 0.9294118, 0.8823529, 0.4500)
+Button/colors/icon_normal_color = Color(0.9450980, 0.9294118, 0.8823529, 0.9000)
+Button/colors/icon_hover_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+Button/colors/icon_pressed_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+PrimaryButton/colors/font_color = Color(0.0823529, 0.0862745, 0.0980392, 1.0000)
+PrimaryButton/colors/font_hover_color = Color(0.0823529, 0.0862745, 0.0980392, 1.0000)
+PrimaryButton/colors/font_pressed_color = Color(0.0823529, 0.0862745, 0.0980392, 1.0000)
+PrimaryButton/colors/font_focus_color = Color(0.0823529, 0.0862745, 0.0980392, 1.0000)
+PrimaryButton/colors/font_disabled_color = Color(0.9450980, 0.9294118, 0.8823529, 0.4500)
+PrimaryButton/colors/icon_normal_color = Color(0.9450980, 0.9294118, 0.8823529, 0.9000)
+PrimaryButton/colors/icon_hover_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+PrimaryButton/colors/icon_pressed_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+OptionButton/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+OptionButton/colors/font_hover_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+OptionButton/colors/font_pressed_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+OptionButton/colors/font_focus_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+OptionButton/colors/font_disabled_color = Color(0.9450980, 0.9294118, 0.8823529, 0.4500)
+OptionButton/colors/icon_normal_color = Color(0.9450980, 0.9294118, 0.8823529, 0.9000)
+OptionButton/colors/icon_hover_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+OptionButton/colors/icon_pressed_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+Label/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+PanelContainer/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+AcceptDialog/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+LineEdit/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+LineEdit/colors/font_selected_color = Color(0.0823529, 0.0862745, 0.0980392, 1.0000)
+LineEdit/colors/font_placeholder_color = Color(0.9450980, 0.9294118, 0.8823529, 0.5300)
+LineEdit/colors/caret_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+LineEdit/colors/selection_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+PopupMenu/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+PopupMenu/colors/font_hover_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+PopupMenu/colors/font_disabled_color = Color(0.9450980, 0.9294118, 0.8823529, 0.4200)
+ItemList/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+ItemList/colors/font_selected_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+ItemList/colors/font_hovered_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+ItemList/colors/guide_color = Color(0.9450980, 0.9294118, 0.8823529, 0.1600)
+Tree/colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+Tree/colors/font_selected_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+Tree/colors/font_hovered_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+Tree/colors/guide_color = Color(0.9450980, 0.9294118, 0.8823529, 0.1600)
+TabContainer/colors/font_selected_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+TabContainer/colors/font_unselected_color = Color(0.9450980, 0.9294118, 0.8823529, 0.7800)
+TabContainer/colors/font_hovered_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+Window/colors/title_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+LinkButton/colors/font_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+LinkButton/colors/font_hover_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+LinkButton/colors/font_pressed_color = Color(0.9450980, 0.9294118, 0.8823529, 0.6400)
+FileDialog/colors/file_icon_color = Color(0.9450980, 0.9294118, 0.8823529, 1.0000)
+FileDialog/colors/folder_icon_color = Color(0.8784314, 0.9529412, 0.3411765, 1.0000)
+FileDialog/colors/files_disabled_color = Color(0.9450980, 0.9294118, 0.8823529, 0.3900)

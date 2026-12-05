@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="Gradient" id="Falloff"]
+offsets = PackedFloat32Array(0, 0.26, 0.66, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0.65, 1, 1, 1, 0.14, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Spot"]
+width = 48
+height = 48
+gradient = SubResource("Falloff")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[resource]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Spot")
+billboard_mode = 1

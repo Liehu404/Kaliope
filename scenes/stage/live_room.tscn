@@ -1,0 +1,273 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/stage/backline_amp.tscn" id="backline_amp"]
+
+[ext_resource type="PackedScene" path="res://scenes/stage/microphone.tscn" id="microphone"]
+
+[ext_resource type="PackedScene" path="res://scenes/stage/floor_cables.tscn" id="cables"]
+
+[sub_resource type="StandardMaterial3D" id="Felt"]
+albedo_color = Color(0.1569, 0.1804, 0.1882, 1)
+roughness = 0.94
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Tolex"]
+albedo_color = Color(0.2000, 0.2118, 0.2039, 1)
+roughness = 0.78
+metallic = 0.08
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.0941, 0.1137, 0.1255, 1)
+roughness = 0.85
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.2235, 0.2392, 0.2392, 1)
+roughness = 0.92
+metallic = 0.05
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(0.7020, 0.6000, 0.4275, 1)
+roughness = 0.41
+metallic = 0.48
+
+[sub_resource type="BoxMesh" id="BoxMesh16"]
+material = SubResource("Tolex")
+size = Vector3(2.66, 0.19, 2.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh17"]
+material = SubResource("Gold")
+size = Vector3(2.66, 0.017, 0.016)
+
+[sub_resource type="BoxMesh" id="BoxMesh18"]
+material = SubResource("Tolex")
+size = Vector3(0.71, 0.27, 0.47)
+
+[sub_resource type="BoxMesh" id="BoxMesh19"]
+material = SubResource("Felt")
+size = Vector3(0.66, 0.018, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh20"]
+material = SubResource("Paper")
+size = Vector3(0.009, 0.012, 0.405)
+
+[node name="LiveRoom" type="Node3D"]
+
+[node name="DrumDeck" type="MeshInstance3D" parent="."]
+position = Vector3(0.15, 0.095, -2.0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("BoxMesh16")
+
+[node name="DeckLip" type="MeshInstance3D" parent="."]
+position = Vector3(0.15, 0.164, -0.947)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("BoxMesh17")
+
+[node name="BassAmplifier" parent="." instance=ExtResource("backline_amp")]
+position = Vector3(-4.18, 0, -1.55)
+rotation_degrees = Vector3(0, 15, 0)
+
+[node name="GuitarAmplifier" parent="." instance=ExtResource("backline_amp")]
+position = Vector3(3.17, 0, -2.1)
+rotation_degrees = Vector3(0, -16, 0)
+
+[node name="VocalMic" parent="." instance=ExtResource("microphone")]
+position = Vector3(-2.12, 0, 0.79)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="SpareMic" parent="." instance=ExtResource("microphone")]
+position = Vector3(2.57, 0, -0.35)
+rotation_degrees = Vector3(0, -38, 0)
+
+[node name="LeftMonitor" type="MeshInstance3D" parent="."]
+position = Vector3(-3.0, 0.19, 1.65)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh18")
+
+[node name="LeftGrille" type="MeshInstance3D" parent="."]
+position = Vector3(-3.0, 0.328, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh19")
+
+[node name="LeftGrilleRib0" type="MeshInstance3D" parent="."]
+position = Vector3(-3.28, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="LeftGrilleRib1" type="MeshInstance3D" parent="."]
+position = Vector3(-3.2, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="LeftGrilleRib2" type="MeshInstance3D" parent="."]
+position = Vector3(-3.12, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="LeftGrilleRib3" type="MeshInstance3D" parent="."]
+position = Vector3(-3.04, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="LeftGrilleRib4" type="MeshInstance3D" parent="."]
+position = Vector3(-2.96, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="LeftGrilleRib5" type="MeshInstance3D" parent="."]
+position = Vector3(-2.88, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="LeftGrilleRib6" type="MeshInstance3D" parent="."]
+position = Vector3(-2.8, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="LeftGrilleRib7" type="MeshInstance3D" parent="."]
+position = Vector3(-2.72, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="RightMonitor" type="MeshInstance3D" parent="."]
+position = Vector3(2.0, 0.19, 1.65)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh18")
+
+[node name="RightGrille" type="MeshInstance3D" parent="."]
+position = Vector3(2.0, 0.328, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh19")
+
+[node name="RightGrilleRib0" type="MeshInstance3D" parent="."]
+position = Vector3(1.72, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="RightGrilleRib1" type="MeshInstance3D" parent="."]
+position = Vector3(1.8, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="RightGrilleRib2" type="MeshInstance3D" parent="."]
+position = Vector3(1.88, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="RightGrilleRib3" type="MeshInstance3D" parent="."]
+position = Vector3(1.96, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="RightGrilleRib4" type="MeshInstance3D" parent="."]
+position = Vector3(2.04, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="RightGrilleRib5" type="MeshInstance3D" parent="."]
+position = Vector3(2.12, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="RightGrilleRib6" type="MeshInstance3D" parent="."]
+position = Vector3(2.2, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="RightGrilleRib7" type="MeshInstance3D" parent="."]
+position = Vector3(2.28, 0.341, 1.61)
+rotation_degrees = Vector3(-17, 0, 0)
+mesh = SubResource("BoxMesh20")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+position = Vector3(-3, 5.5, 6)
+rotation_degrees = Vector3(-41, -37, 0)
+light_color = Color(1, 0.935, 0.87, 1)
+light_energy = 0.85
+light_specular = 0.66
+shadow_enabled = true
+light_angular_distance = 0.0
+shadow_blur = 3.3
+shadow_opacity = 0.78
+shadow_normal_bias = 0.82
+directional_shadow_max_distance = 16.0
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+position = Vector3(3, 3, 5)
+rotation_degrees = Vector3(-19, 29, 0)
+light_color = Color(0.78, 0.87, 1, 1)
+light_energy = 0.13
+light_specular = 0.32
+shadow_enabled = false
+directional_shadow_max_distance = 16.0
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+position = Vector3(1, 5, -3)
+rotation_degrees = Vector3(-36, 153, 0)
+light_color = Color(1, 0.88, 0.71, 1)
+light_energy = 0.62
+light_specular = 0.60
+shadow_enabled = false
+directional_shadow_max_distance = 16.0
+
+[node name="Cables" parent="." instance=ExtResource("cables")]
+
+[node name="GuitarKey" type="SpotLight3D" parent="."]
+position = Vector3(-2.9, 3.7, 2.9)
+rotation_degrees = Vector3(-51, -23, 0)
+light_color = Color(1.0, 0.92, 0.80, 1)
+light_energy = 5.0
+light_specular = 0.45
+spot_range = 8.0
+spot_angle = 33.0
+spot_angle_attenuation = 1.25
+
+[node name="BassKey" type="SpotLight3D" parent="."]
+position = Vector3(-4.3, 3.7, 1.5)
+rotation_degrees = Vector3(-51, -15, 0)
+light_color = Color(0.78, 0.88, 1.0, 1)
+light_energy = 4.8
+light_specular = 0.45
+spot_range = 8.0
+spot_angle = 33.0
+spot_angle_attenuation = 1.25
+
+[node name="KeysKey" type="SpotLight3D" parent="."]
+position = Vector3(2.7, 4.0, 2.5)
+rotation_degrees = Vector3(-51, 20, 0)
+light_color = Color(1, 0.93, 0.87, 1)
+light_energy = 5.0
+light_specular = 0.45
+spot_range = 8.0
+spot_angle = 33.0
+spot_angle_attenuation = 1.25
+
+[node name="DrumKey" type="SpotLight3D" parent="."]
+position = Vector3(0.4, 4.0, 0.25)
+rotation_degrees = Vector3(-51, 3, 0)
+light_color = Color(1, 0.88, 0.73, 1)
+light_energy = 4.8
+light_specular = 0.45
+spot_range = 8.0
+spot_angle = 33.0
+spot_angle_attenuation = 1.25
+
+[node name="LeftWallWash" type="SpotLight3D" parent="."]
+position = Vector3(-5.65, 3.55, -3.24)
+rotation_degrees = Vector3(-43, -3, 0)
+light_color = Color(1, 0.79, 0.57, 1)
+light_energy = 9.1
+light_specular = 0.18
+spot_range = 5.2
+spot_angle = 37.0
+spot_angle_attenuation = 1.1
+
+[node name="RightWallWash" type="SpotLight3D" parent="."]
+position = Vector3(5.65, 3.55, -3.24)
+rotation_degrees = Vector3(-43, 3, 0)
+light_color = Color(0.53, 0.74, 1, 1)
+light_energy = 7.4
+light_specular = 0.18
+spot_range = 5.2
+spot_angle = 37.0
+spot_angle_attenuation = 1.1

@@ -1,0 +1,238 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Felt"]
+albedo_color = Color(0.1569, 0.1804, 0.1882, 1)
+roughness = 0.94
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Tolex"]
+albedo_color = Color(0.2000, 0.2118, 0.2039, 1)
+roughness = 0.78
+metallic = 0.08
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.0941, 0.1137, 0.1255, 1)
+roughness = 0.85
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Paper"]
+albedo_color = Color(0.2235, 0.2392, 0.2392, 1)
+roughness = 0.92
+metallic = 0.05
+
+[sub_resource type="StandardMaterial3D" id="Nickel"]
+albedo_color = Color(0.5333, 0.5451, 0.5333, 1)
+roughness = 0.36
+metallic = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(0.7020, 0.6000, 0.4275, 1)
+roughness = 0.41
+metallic = 0.48
+
+[sub_resource type="StandardMaterial3D" id="Walnut"]
+albedo_color = Color(0.4118, 0.3176, 0.2627, 1)
+roughness = 0.83
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="Fabric"]
+albedo_color = Color(0.2863, 0.2863, 0.2549, 1)
+roughness = 0.91
+metallic = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh8"]
+material = SubResource("Tolex")
+size = Vector3(1.02, 0.92, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh9"]
+material = SubResource("Rubber")
+size = Vector3(0.94, 0.82, 0.035)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh10"]
+material = SubResource("Felt")
+top_radius = 0.196
+bottom_radius = 0.196
+height = 0.028
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh11"]
+material = SubResource("Paper")
+top_radius = 0.134
+bottom_radius = 0.178
+height = 0.031
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh12"]
+material = SubResource("Rubber")
+top_radius = 0.067
+bottom_radius = 0.085
+height = 0.025
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh13"]
+material = SubResource("Nickel")
+top_radius = 0.015
+bottom_radius = 0.015
+height = 0.01
+radial_segments = 48
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh14"]
+material = SubResource("Walnut")
+size = Vector3(0.86, 0.25, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh15"]
+material = SubResource("Fabric")
+size = Vector3(0.79, 0.155, 0.018)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh16"]
+material = SubResource("Gold")
+top_radius = 0.027
+bottom_radius = 0.027
+height = 0.027
+radial_segments = 48
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh17"]
+material = SubResource("Rubber")
+size = Vector3(0.27, 0.036, 0.052)
+
+[node name="Amplifier" type="Node3D"]
+
+[node name="Cabinet" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.49, 0)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("BoxMesh8")
+
+[node name="Baffle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.49, 0.28)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("BoxMesh9")
+
+[node name="Surround00" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.28, 0.307)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh10")
+
+[node name="Cone00" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.28, 0.322)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh11")
+
+[node name="DustCap00" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.28, 0.342)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh12")
+
+[node name="Surround01" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.7, 0.307)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh10")
+
+[node name="Cone01" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.7, 0.322)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh11")
+
+[node name="DustCap01" type="MeshInstance3D" parent="."]
+position = Vector3(-0.23, 0.7, 0.342)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh12")
+
+[node name="Surround10" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 0.28, 0.307)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh10")
+
+[node name="Cone10" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 0.28, 0.322)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh11")
+
+[node name="DustCap10" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 0.28, 0.342)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh12")
+
+[node name="Surround11" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 0.7, 0.307)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh10")
+
+[node name="Cone11" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 0.7, 0.322)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh11")
+
+[node name="DustCap11" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 0.7, 0.342)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh12")
+
+[node name="Bolt00" type="MeshInstance3D" parent="."]
+position = Vector3(-0.46, 0.08, 0.304)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh13")
+
+[node name="Bolt01" type="MeshInstance3D" parent="."]
+position = Vector3(-0.46, 0.9, 0.304)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh13")
+
+[node name="Bolt10" type="MeshInstance3D" parent="."]
+position = Vector3(0.46, 0.08, 0.304)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh13")
+
+[node name="Bolt11" type="MeshInstance3D" parent="."]
+position = Vector3(0.46, 0.9, 0.304)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh13")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.09, -0.02)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("BoxMesh14")
+
+[node name="Faceplate" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.1, 0.197)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("BoxMesh15")
+
+[node name="Dial0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.28, 1.1, 0.217)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh16")
+
+[node name="Dial1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.17500000000000004, 1.1, 0.217)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh16")
+
+[node name="Dial2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.07000000000000003, 1.1, 0.217)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh16")
+
+[node name="Dial3" type="MeshInstance3D" parent="."]
+position = Vector3(0.034999999999999976, 1.1, 0.217)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh16")
+
+[node name="Dial4" type="MeshInstance3D" parent="."]
+position = Vector3(0.13999999999999996, 1.1, 0.217)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh16")
+
+[node name="Dial5" type="MeshInstance3D" parent="."]
+position = Vector3(0.245, 1.1, 0.217)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("CylinderMesh16")
+
+[node name="CarryHandle" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.24, -0.03)
+rotation_degrees = Vector3(0, 0, 0)
+mesh = SubResource("BoxMesh17")

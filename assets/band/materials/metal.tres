@@ -1,42 +1,14 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/stage_mirror.gdshader" id="1_tlkgd"]
-[ext_resource type="Shader" path="res://shaders/stage_surface.gdshader" id="2_ys74g"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2ki7o"]
-render_priority = 0
-shader = ExtResource("1_tlkgd")
-shader_parameter/tint = Color(0.89411765, 0.8745098, 0.9490196, 1)
-shader_parameter/use_role = null
-shader_parameter/pal_slot = null
-shader_parameter/pal_amount = null
-shader_parameter/gloss = 0.95
-shader_parameter/spec_gain = 1.3
-shader_parameter/metal = 1.0
-shader_parameter/rim_gain = null
-shader_parameter/sss = null
-shader_parameter/emit = null
-shader_parameter/sheen = null
-shader_parameter/wrap = null
-shader_parameter/strength = null
-shader_parameter/fade_rate = null
-shader_parameter/center = null
-shader_parameter/radius = null
+[ext_resource type="Shader" path="res://shaders/instrument_pbr.gdshader" id="1_pbr"]
 
 [resource]
 resource_name = "metal"
-render_priority = 0
-next_pass = SubResource("ShaderMaterial_2ki7o")
-shader = ExtResource("2_ys74g")
-shader_parameter/tint = Color(0.89411765, 0.8745098, 0.9490196, 1)
-shader_parameter/use_role = null
-shader_parameter/pal_slot = null
-shader_parameter/pal_amount = null
-shader_parameter/gloss = 0.95
-shader_parameter/spec_gain = 1.3
-shader_parameter/metal = 1.0
-shader_parameter/rim_gain = null
-shader_parameter/sss = null
-shader_parameter/emit = null
-shader_parameter/sheen = null
-shader_parameter/wrap = null
+shader = ExtResource("1_pbr")
+shader_parameter/tint = Color(0.71, 0.74, 0.76, 1)
+shader_parameter/roughness = 0.29
+shader_parameter/metallic = 0.9
+shader_parameter/coat = 0
+shader_parameter/finish = 2
+shader_parameter/use_role = 0
+shader_parameter/emit = 0

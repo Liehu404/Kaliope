@@ -33,6 +33,10 @@ window/size/resizable=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom="res://assets/ui/studio_theme.tres"
+
 [input]
 
 strike={
@@ -44,7 +48,12 @@ strike={
 
 [rendering]
 
-anti_aliasing/quality/msaa_3d=2
+textures/default_filters/anisotropic_filtering_level=3
+anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/screen_space_aa=2
+scaling_3d/scale=1.33
+environment/subsurface_scattering/subsurface_scattering_scale=0.037
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
 environment/defaults/default_clear_color=Color(0.039, 0.028, 0.114, 1)
 
 [shader_globals]

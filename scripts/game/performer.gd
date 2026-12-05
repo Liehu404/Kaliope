@@ -1,8 +1,8 @@
 class_name Performer
 extends Node3D
-## 舞台上的一位火柴人乐手。骨架、控制器、乐器、追光和火花都在 scenes/band/*.tscn 里。
+## 舞台上的一位乐手。骨架、控制器、乐器、追光和火花都在 scenes/band/*.tscn 里。
 ## 待机动画按歌曲拍数定位，所以舞步永远踩在拍上；命中时在 Play 播放器上叠一段打击动画，
-## 两者通过控制器节点层级相加，任何时刻触发都不会跳变。
+## 两者通过控制器节点层级叠加。
 
 const Palette := preload("res://scripts/core/g.gd")
 const ROLE_TRACK := {"guitar": 0, "keys": 1, "bass": 2, "drummer": 3}
@@ -31,6 +31,7 @@ var _last_lane := -1
 var _last_spark := -10.0
 var _tom := 0
 var _surfaces: Array[GeometryInstance3D] = []
+@onready var _gesture_rig := get_node_or_null("Skeleton/IK")
 var _beam_material: ShaderMaterial
 var _beam_base := 0.0
 
@@ -48,7 +49,7 @@ func _ready() -> void:
 	_idle.pause()
 	var role_color: Color = Palette.TRACK_COLORS[ROLE_TRACK[role]]
 	for mesh: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
-		if mesh == _beam or mesh == _sparks:
+		if mesh == _beam or mesh == _sparks or mesh == $Skeleton/Body:
 			continue
 		mesh.set_instance_shader_parameter("role_tint", role_color)
 		_surfaces.append(mesh)
@@ -64,9 +65,19 @@ func place(at: Vector3, yaw_degrees: float) -> void:
 	rotation.y = home_yaw
 
 
-## 乐器上的演奏点和头顶，世界坐标。光点、波前和飞向乐手的光球都落在这里。
-func marker() -> Vector3:
-	return to_global(Vector3(0.0, 1.05, 0.45))
+## 舞台特效的起点跟随实际乐器和鼓件。
+func marker(drum_piece := "") -> Vector3:
+	match role:
+		"guitar", "bass":
+			return $Skeleton/InstrumentMount.to_global(Vector3(-0.09, 0.015, 0.45))
+		"keys":
+			return $Gear/Keys.to_global(Vector3(0.0, 1.00, 0.49))
+		_:
+			var next_tom := ["Head_tom1", "Head_tom2", "Head_floor"][(_tom + 1) % 3] as String
+			var drum_names := {"crash": "Crash", "tom": next_tom, "hat": "HatTop", "kick": "KickHead"}
+			var head_mesh: Node3D = $Gear.get_node(drum_names.get(drum_piece, "Head_snare"))
+			var offset := Vector3(0.0, 0.035, 0.1 if drum_piece == "kick" else 0.04)
+			return head_mesh.to_global(offset)
 
 
 func head() -> Vector3:
@@ -85,7 +96,13 @@ func play(lane: float, velocity: float, direction := 1.0) -> void:
 	_last_lane = int(lane)
 	if clip != "" and _play.has_animation(clip):
 		_play.speed_scale = bpm / BASE_BPM
-		_play.play_with_capture(clip, 0.035)
+		var repeating := _play.current_animation == clip
+		if _gesture_rig and _gesture_rig.has_method("begin_gesture"):
+			_gesture_rig.begin_gesture()
+		if repeating:
+			_play.seek(0.0, true)
+		else:
+			_play.play(clip, 0.043)
 	if now - _last_spark >= SPARK_GAP:
 		_last_spark = now
 		_sparks.amount_ratio = clampf(0.35 + 0.65 * v, 0.2, 1.0)
@@ -125,7 +142,7 @@ func _process(dt: float) -> void:
 	energy = maxf(0.34 if held else 0.0, energy * exp(-dt * 3.2))
 	flash = maxf(0.0, flash - dt * 3.2)
 	_step = lerpf(_step, 1.0 if featured else 0.0, 1.0 - exp(-dt * 3.0))
-	position = home + Vector3(0.0, 0.0, STEP_FORWARD * _step)
+	position = home + Vector3(0.0, 0.0, (0.0 if role == "drummer" else STEP_FORWARD) * _step)
 	# 待机动画按拍数定位：八拍一圈，导入的歌速度不同也踩得上。
 	var length := _idle.current_animation_length
 	if length > 0.0:

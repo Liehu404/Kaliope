@@ -1,26 +1,13 @@
 class_name Stage
 extends Node
-## 舞台：背景是三种全屏着色器画风（按歌曲进程由 LookDirector 切换），前景是 3D 的火柴人乐队和地面。
-## 3D 世界用 Environment 的画布背景模式，画风着色器就是天空，镜头环绕时背景按方位角平移形成视差。
-## 读取 Bed 总线的 16 段频谱，把频谱、命中波前、乐手光点和十条轨的起音交给着色器。
-## 全部颜色取全局色板，换段落时三种画风一起换色。
+## 环幕、灯阵和地板共享频谱、起音和逐段切换的画风。
 
 const CUES := preload("res://data/look_cues.json")
-## 乐手站位，台前到台后，人物朝 +Z 面向镜头。键盘手在后排中央偏右，鼓手在最后。
-const SPOTS := {
-	"guitar": [Vector3(-1.5, 0.0, 0.7), 12.0],
-	"bass": [Vector3(-3.4, 0.0, 0.0), 20.0],
-	"keys": [Vector3(1.6, 0.0, 0.2), -10.0],
-	"drummer": [Vector3(0.1, 0.0, -2.1), 0.0],
-}
-## 背景每度方位角平移的画面比例。越大视差越明显。
-const PARALLAX_AZ := 0.0042
-const PARALLAX_EL := 0.0050
 const ROLE_ORDER: Array[String] = ["guitar", "bass", "keys", "drummer"]
-## 乐手对应的演奏轨序号，决定乐手光点的颜色。
-const ROLE_TRACK := {"guitar": 0, "keys": 1, "bass": 2, "drummer": 3}
+const ROLE_COLORS := [0, 2, 1, 3]
 const SPECTRUM_BANDS := 16
-const TRACKS := 10
+const ART_ASPECT := Vector2(3.0, 1.0)
+const INK_REACH := 24.0
 
 var rig: CamRig:
 	set(value):
@@ -34,42 +21,47 @@ var title_look: String = CUES.data.title
 var results_look: String = CUES.data.results
 
 @onready var director: LookDirector = $Director
-@onready var poster: Label = $Wordmark/TitlePoster
-@onready var poster_sub: Label = $Wordmark/SubtitlePoster
-@onready var title_text := poster.text
-@onready var subtitle_text := poster_sub.text
+@onready var vfx: StageVfx = $World/Vfx
+@onready var _concert: Node3D = $World/ConcertSet
+@onready var _backdrop: SubViewport = $BackdropMap
+@onready var poster: Control = $Wordmark/Poster
 @onready var _looks := {
-	"fluid": $Looks/Fluid, "ribbon": $Looks/Ribbon, "ink": $Looks/Ink,
+	"fluid": $BackdropMap/Looks/Fluid, "ribbon": $BackdropMap/Looks/Ribbon, "ink": $BackdropMap/Looks/Ink,
 }
-@onready var _wordmark := poster.get_theme_font("font")
-@onready var _poster_top := poster.offset_top
-@onready var _poster_bottom := poster.offset_bottom
-
 var _analyzer_effect := AudioEffectSpectrumAnalyzer.new()
 var _analyzer: AudioEffectSpectrumAnalyzerInstance
 var _frequencies := PackedFloat32Array()
 var _levels := PackedFloat32Array()
-var _strikes := PackedVector4Array()
-var _next_strike := 0
-var _track_state := PackedVector4Array()
-var _perf := PackedVector4Array()
-var _perf_colors := PackedVector4Array()
-var _track_colors := PackedVector4Array()
 var _impact := 0.0
 var _t := 0.0
+@onready var _seat_lights := {
+	"guitar": $World/Studio/GuitarKey, "bass": $World/Studio/BassKey,
+	"keys": $World/Studio/KeysKey, "drummer": $World/Studio/DrumKey,
+}
+var _light_energy := {}
+var _light_colors := {}
 var _floor: ShaderMaterial
 var _spots := PackedVector4Array()
-var _spot_colors := PackedVector4Array()
+var _art_performers := PackedVector4Array()
+var _art_colors := PackedVector4Array()
+var _art_strikes := PackedVector4Array()
+var _art_tracks := PackedVector4Array()
+var _track_colors := PackedVector4Array()
 var _ripples := PackedVector4Array()
 var _ripple_colors := PackedVector4Array()
+var _ripple_voices := PackedVector4Array()
+var _note_lights := PackedVector4Array()
+var _note_colors := PackedVector4Array()
+var _note_rates := PackedFloat32Array()
+var _combo_flash := 0.0
 var _next_ripple := 0
-var _focus := Vector2(0.9, 0.5)
-var _parallax := Vector2.ZERO
-var _zoom := 1.0
 var _performing := false
 var _reveal := 1.0
+var _ink_weight := 0.0
+var _ink_origin := Vector3.ZERO
+var _ink_time := INF
+var _ink_wave := Vector4.ZERO
 var _outgoing: ColorRect
-var _poster_tw: Tween
 var _reveal_tw: Tween
 
 
@@ -78,11 +70,6 @@ func _ready() -> void:
 	_levels.resize(SPECTRUM_BANDS)
 	for i in SPECTRUM_BANDS + 1:
 		_frequencies.append(40.0 * pow(250.0, float(i) / SPECTRUM_BANDS))
-	_strikes.resize(4)
-	_perf.resize(4)
-	_perf_colors.resize(4)
-	_track_state.resize(TRACKS)
-	_track_colors.resize(TRACKS)
 	if bus >= 0:
 		_analyzer_effect.fft_size = AudioEffectSpectrumAnalyzer.FFT_SIZE_1024
 		var index := AudioServer.get_bus_effect_count(bus)
@@ -91,22 +78,29 @@ func _ready() -> void:
 	for member in $Band.get_children():
 		if member is Performer:
 			members[member.role] = member
-			var spot: Array = SPOTS[member.role]
-			member.place(spot[0], spot[1])
+			_light_energy[member.role] = _seat_lights[member.role].light_energy
+			_light_colors[member.role] = _seat_lights[member.role].light_color
+			member.place(member.position, member.rotation_degrees.y)
 	if rig != null:
 		rig.members = members
 	_floor = $World/Floor.get_surface_override_material(0)
+	_floor.set_shader_parameter("backdrop_map", _backdrop.get_texture())
+	_concert.wall_material.set_shader_parameter("backdrop_map", _backdrop.get_texture())
 	_spots.resize(4)
-	_spot_colors.resize(4)
+	_art_performers.resize(4)
+	_art_strikes.resize(4)
+	for lane: int in ROLE_COLORS:
+		_art_colors.append(_linear(G.TRACK_COLORS[lane]))
+	for tint: Color in G.TRACK_COLORS:
+		_track_colors.append(_linear(tint))
+	_art_tracks.resize(_track_colors.size())
 	_ripples.resize(6)
 	_ripple_colors.resize(6)
-	for i in ROLE_ORDER.size():
-		var c := G.TRACK_COLORS[ROLE_TRACK[ROLE_ORDER[i]]].srgb_to_linear()
-		_perf_colors[i] = Vector4(c.r, c.g, c.b, 1.0)
-	for i in TRACKS:
-		var c := G.TRACK_COLORS[i].srgb_to_linear()
-		_track_colors[i] = Vector4(c.r, c.g, c.b, 1.0)
-	director.cue.connect(set_look)
+	_ripple_voices.resize(6)
+	_note_lights.resize(4)
+	_note_colors.resize(4)
+	_note_rates.resize(4)
+	director.cue.connect(func(next: String, seconds: float): set_look(next, false, seconds))
 	set_look(title_look, true)
 
 
@@ -120,10 +114,11 @@ func _exit_tree() -> void:
 
 
 ## 切换画风。新画风盖在旧画风上方，用噪声边界液化推开，转场结束后旧画风隐藏。
-func set_look(name: String, instant := false) -> void:
-	if name == look or not _looks.has(name):
+func set_look(name: String, instant := false, seconds := -1.0) -> void:
+	if not _looks.has(name) or (name == look and not instant):
 		return
 	look = name
+	var ink := 1.0 if name == "ink" else 0.0
 	var incoming: ColorRect = _looks[name]
 	if _reveal_tw:
 		_reveal_tw.kill()
@@ -139,14 +134,22 @@ func set_look(name: String, instant := false) -> void:
 	incoming.show()
 	if instant or _outgoing == null:
 		_reveal = 1.0
+		_ink_weight = ink
 		for key: String in _looks:
 			if _looks[key] != incoming:
 				_looks[key].hide()
 		_outgoing = null
 		return
 	_reveal = 0.0
+	var length := Clock.beat_len * 3.0 if seconds < 0.0 else seconds
+	var downbeat := name == "ink" and _performing
+	if downbeat:
+		length = minf(length, Clock.beat_len * 1.65)
+		_chorus_hit(length)
 	_reveal_tw = create_tween()
-	_reveal_tw.tween_property(self, "_reveal", 1.0, Clock.beat_len * 3.0) \
+	var curve := Tween.TRANS_LINEAR if downbeat else Tween.TRANS_SINE
+	_reveal_tw.tween_property(self, "_reveal", 1.0, length).set_trans(curve).set_ease(Tween.EASE_IN_OUT)
+	_reveal_tw.parallel().tween_property(self, "_ink_weight", ink, length) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_reveal_tw.tween_callback(func():
 		if _outgoing != null:
@@ -154,19 +157,52 @@ func set_look(name: String, instant := false) -> void:
 		_outgoing = null)
 
 
-## 乐手起音：在其光点处落下一圈波前，并点亮对应的轨道。lane 为演奏轨序号，缺省时按乐手推断。
-func strike(member: Performer, strength: float, lane := -1) -> void:
-	var pos := _to_shader_p(_to_p(member.marker()))
-	_strikes[_next_strike] = Vector4(pos.x, pos.y, 0.0, strength)
-	_next_strike = (_next_strike + 1) % _strikes.size()
-	_impact = maxf(_impact, strength)
-	var c: Color = G.TRACK_COLORS[ROLE_TRACK.get(member.role, 0)].srgb_to_linear()
-	_ripples[_next_ripple] = Vector4(member.position.x, member.position.z + 0.3, 0.0, strength)
-	_ripple_colors[_next_ripple] = Vector4(c.r, c.g, c.b, 1.0)
+func _chorus_hit(length: float) -> void:
+	var drummer: Performer = members.drummer
+	# Both authored chorus downbeats use the crash. The floor starts beneath that cymbal.
+	_ink_origin = drummer.marker("crash")
+	_ink_time = 0.0
+	_impact = 1.0
+	drummer.play(0.0, 1.0)
+	vfx.ink_burst(_ink_origin)
+	if rig != null:
+		rig.chorus_hit(length)
+
+
+## 把起音的轨道色和力度映射到乐手脚下，同时驱动后墙声波。
+func strike(member: Performer, strength: float, tint: Color, hit: int, drum_piece := "", lane := -1,
+		timbre := ConcertTimbre.UNKNOWN, combo := 0) -> void:
+	if hit == StageVfx.Hit.MISS:
+		return
+	var color := _linear(tint)
+	var profile := ConcertTimbre.fallback(member.role, drum_piece) if timbre == ConcertTimbre.UNKNOWN else timbre
+	var role: int = StageVfx.TRACK_SHAPE[member.role]
+	var force := strength * (0.41 if hit == StageVfx.Hit.FREE else 1.0)
+	var chain := clampf(float(combo) / 24.0, 0.0, 1.0) if hit != StageVfx.Hit.FREE else 0.0
+	_impact = maxf(_impact, force * 0.45)
+	var contact := member.marker(drum_piece)
+	_ripples[_next_ripple] = Vector4(contact.x, contact.z, 0.0, force)
+	_ripple_colors[_next_ripple] = color
+	_ripple_voices[_next_ripple] = Vector4(role, profile.x, profile.y, member.global_rotation.y)
 	_next_ripple = (_next_ripple + 1) % _ripples.size()
-	var track := lane if lane >= 0 else int(ROLE_TRACK.get(member.role, 0))
-	if track >= 0 and track < TRACKS:
-		_track_state[track] = Vector4(strength, 0.0, pos.x, 0.0)
+	_note_lights[role] = Vector4(0.0, force, profile.y, chain)
+	_note_rates[role] = lerpf(1.25, 0.76, profile.z)
+	_note_colors[role] = color
+	if lane >= 0 and lane < _art_tracks.size():
+		_art_tracks[lane] = Vector4(force, 0.0, _art_x(contact.x), 0.0)
+		_track_colors[lane] = color
+	if _performing:
+		vfx.strike(member.role, contact, member.global_rotation.y, tint, strength, hit, profile, combo)
+
+
+func accent_section() -> void:
+	if _performing and Clock.beat >= 4.0 and _ink_time > 0.15:
+		vfx.accent(G.pal_to[3].lerp(Color("ffd694"), 0.43))
+
+
+func accent_combo(combo: int) -> void:
+	if _performing and combo > 0 and combo % 12 == 0 and _ink_time > 0.15:
+		_combo_flash = 1.0
 
 
 func focus_instrument(slot: String) -> Performer:
@@ -179,38 +215,22 @@ func focus_instrument(slot: String) -> Performer:
 	return soloist
 
 
-## 字标上浮并淡入。演奏中字标隐藏，留出总谱。
-func show_poster(text: String, sub: String = "", kind: String = "cn") -> void:
-	poster.add_theme_font_override("font", _wordmark if text == title_text else G.font(kind))
-	poster.text = text
-	poster_sub.text = sub
-	poster_sub.visible = sub != ""
-	poster.visible = not _performing
-	poster_sub.visible = poster_sub.visible and not _performing
-	if _poster_tw:
-		_poster_tw.kill()
-	poster.modulate.a = 0.0
-	poster_sub.modulate.a = 0.0
-	poster.offset_top = _poster_top + 18.0
-	poster.offset_bottom = _poster_bottom + 18.0
-	_poster_tw = create_tween().set_parallel(true)
-	_poster_tw.tween_property(poster, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
-	_poster_tw.tween_property(poster_sub, "modulate:a", 1.0, 1.2).set_trans(Tween.TRANS_SINE)
-	_poster_tw.tween_property(poster, "offset_top", _poster_top, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_poster_tw.tween_property(poster, "offset_bottom", _poster_bottom, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+func show_poster(text: String, sub: String, completion := -1.0) -> void:
+	poster.present(text, sub, completion)
 
 
 func set_editor_covered(covered: bool) -> void:
 	$Band.visible = not covered
 	$World.visible = not covered
-	$Looks.visible = not covered
-	$Wordmark.visible = not covered
+	_backdrop.render_target_update_mode = SubViewport.UPDATE_DISABLED if covered else SubViewport.UPDATE_ALWAYS
+	$Wordmark.visible = not covered and not _performing
+	if covered:
+		vfx.clear()
 
 
 func set_performing(on: bool) -> void:
 	_performing = on
-	poster.visible = not on
-	poster_sub.visible = false
+	$Wordmark.visible = not on
 	if on:
 		director.begin()
 	else:
@@ -220,32 +240,15 @@ func set_performing(on: bool) -> void:
 			member.held = false
 		soloist = null
 	_impact = 0.0
-	_strikes.fill(Vector4.ZERO)
-	_track_state.fill(Vector4.ZERO)
-
-
-func _aspect() -> Vector2:
-	var size := get_viewport().get_visible_rect().size
-	return Vector2(size.x / maxf(size.y, 1.0), 1.0)
-
-
-## 世界坐标投到 P 空间：原点在屏幕左下，y 向上，高度为 1，宽度为 aspect.x。
-func _to_p(world: Vector3) -> Vector2:
-	var cam: Camera3D = rig.camera if rig != null else null
-	var aspect := _aspect()
-	if cam == null or cam.is_position_behind(world):
-		return aspect * 0.5
-	var size := get_viewport().get_visible_rect().size
-	var px := cam.unproject_position(world)
-	return Vector2(px.x / size.y, 1.0 - px.y / size.y)
-
-
-## 屏幕 P 空间换到画风着色器的 P 空间：着色器里有缩放和视差平移（look_common 的 view_p），
-## 要对同一个变换取反，背景里的光点才会落在 3D 乐手身上。
-func _to_shader_p(screen_p: Vector2) -> Vector2:
-	var aspect := _aspect()
-	var uv := Vector2(screen_p.x / aspect.x, screen_p.y)
-	return ((uv - Vector2(0.5, 0.5)) / _zoom + Vector2(0.5, 0.5) + _parallax) * aspect
+	_combo_flash = 0.0
+	_note_lights.fill(Vector4.ZERO)
+	_ripples.fill(Vector4.ZERO)
+	_art_tracks.fill(Vector4.ZERO)
+	_ink_time = INF
+	_ink_wave = Vector4.ZERO
+	for lane in _track_colors.size():
+		_track_colors[lane] = _linear(G.TRACK_COLORS[lane])
+	vfx.clear()
 
 
 func _update_spectrum(dt: float) -> void:
@@ -262,41 +265,25 @@ func _update_spectrum(dt: float) -> void:
 		_levels[i] = lerpf(_levels[i], target, 1.0 - exp(-dt * rate))
 
 
-func _push(layer: ColorRect, reveal: float, aspect: Vector2) -> void:
-	var m := layer.material as ShaderMaterial
-	m.set_shader_parameter("T", _t)
-	m.set_shader_parameter("reveal", reveal)
-	m.set_shader_parameter("aspect", aspect)
-	m.set_shader_parameter("focus", _focus)
-	m.set_shader_parameter("cam", _parallax)
-	m.set_shader_parameter("zoom", _zoom)
-	m.set_shader_parameter("impact", _impact)
-	m.set_shader_parameter("bands", _levels)
-	m.set_shader_parameter("strikes", _strikes)
-	m.set_shader_parameter("perf", _perf)
-	m.set_shader_parameter("perf_col", _perf_colors)
-	m.set_shader_parameter("trk", _track_state)
-	m.set_shader_parameter("trk_col", _track_colors)
-
-
 func _process(dt: float) -> void:
 	# 3D 舞台不便宜（着色器墙面、乐队模型、辉光）；标谱器盖住它时直接停掉整段更新
 	if G.editor_covering:
 		return
 	_t += dt
+	_ink_time += dt
+	if _ink_time < INF:
+		if look == "ink":
+			_ink_wave = Vector4(_ink_origin.x, _ink_origin.z, _reveal * INK_REACH, 1.0)
+		else:
+			_ink_wave = Vector4(_ink_origin.x, _ink_origin.z, INK_REACH, _ink_weight)
 	_update_spectrum(dt)
 	_impact *= exp(-dt * 5.0)
-	for i in _strikes.size():
-		var s := _strikes[i]
-		if s.w > 0.0:
-			s.z += dt
-			if s.z > 3.2:
-				s.w = 0.0
-			_strikes[i] = s
-	for i in TRACKS:
-		var s := _track_state[i]
-		s.y += dt
-		_track_state[i] = s
+	_combo_flash *= exp(-dt * 5.6)
+	for i in _note_lights.size():
+		if _note_lights[i].y > 0.0:
+			_note_lights[i].x += dt * _note_rates[i]
+			if _note_lights[i].x > 1.25:
+				_note_lights[i].y = 0.0
 	for i in _ripples.size():
 		var rp := _ripples[i]
 		if rp.w > 0.0:
@@ -304,31 +291,64 @@ func _process(dt: float) -> void:
 			if rp.z > 3.0:
 				rp.w = 0.0
 			_ripples[i] = rp
-	var aspect := _aspect()
-	if rig != null and rig.camera != null:
-		# 背景随镜头方位平移，乐手的光点投在他们头顶，所以背景里的光和 3D 乐手重合。
-		_parallax = Vector2(-rig.az * PARALLAX_AZ, rig.el * PARALLAX_EL)
-		_zoom = 1.0 + 0.0022 * (10.0 - rig.distance) + _impact * 0.02
-		var centre := _to_p(rig._band_at + Vector3(0.0, 1.0, 0.0))
-		_focus = _to_shader_p(centre)
+	for i in _art_tracks.size():
+		if _art_tracks[i].x > 0.0:
+			_art_tracks[i].y += dt
 	for i in ROLE_ORDER.size():
 		var member: Performer = members[ROLE_ORDER[i]]
 		member.beat = Clock.beat
 		member.bpm = Clock.bpm
+		var lamp: SpotLight3D = _seat_lights[member.role]
+		var lamp_base: Color = _light_colors[member.role]
+		var separation := Vector2(member.global_position.x, member.global_position.z).distance_to(Vector2(_ink_wave.x, _ink_wave.y))
+		var changed := smoothstep(separation, separation + 1.25, _ink_wave.z) * _ink_wave.w
+		var peak := exp(-absf(separation - _ink_wave.z + 0.33) * 1.55) * _ink_wave.w
+		lamp.light_color = lamp_base.lerp(Color("d2e0ff") if i % 2 == 0 else Color("fbe0be"), changed * 0.74)
+		lamp.light_energy = float(_light_energy[member.role]) * (1.0 + member.energy * 0.12 + peak * 0.43)
 		member.pulse = G.beat_pulse
-		var pos := _to_shader_p(_to_p(member.head() + Vector3(0.0, 0.05, 0.0)))
-		_perf[i] = Vector4(pos.x, pos.y, member.energy, 1.0 if member.featured else 0.0)
 		_spots[i] = Vector4(member.position.x, member.position.z, member.energy, 1.0 if member.featured else 0.0)
-		_spot_colors[i] = _perf_colors[i]
+		_art_performers[i] = Vector4(_art_x(member.global_position.x), 0.30 + i * 0.073,
+			member.energy, _spots[i].w)
 	if _floor != null:
 		_floor.set_shader_parameter("spots", _spots)
-		_floor.set_shader_parameter("spot_col", _spot_colors)
 		_floor.set_shader_parameter("ripples", _ripples)
 		_floor.set_shader_parameter("ripple_col", _ripple_colors)
+		_floor.set_shader_parameter("ripple_voice", _ripple_voices)
+		_floor.set_shader_parameter("T", _t)
+		_floor.set_shader_parameter("ink_weight", _ink_weight)
+		_floor.set_shader_parameter("ink_wave", _ink_wave)
+	_concert.drive(_t, _levels, _impact, _ink_weight, _ink_wave)
+	_concert.note_lights(_note_lights, _spots, _note_colors, _combo_flash)
+	for i in _art_strikes.size():
+		var index := posmod(_next_ripple - 1 - i, _ripples.size())
+		var strike_data := _ripples[index]
+		_art_strikes[i] = Vector4(_art_x(strike_data.x), 0.37 - strike_data.y * 0.032,
+			strike_data.z, strike_data.w)
 	var layer: ColorRect = _looks[look]
-	_push(layer, _reveal, aspect)
+	(_looks.ink.material as ShaderMaterial).set_shader_parameter("ink_wave", _ink_wave if look == "ink" else Vector4.ZERO)
+	_drive_art(layer.material, _reveal)
 	if _outgoing != null and _outgoing.visible:
-		_push(_outgoing, 1.0, aspect)
-	var pal := G.pal
-	poster.add_theme_color_override("font_color", pal[4])
-	poster_sub.add_theme_color_override("font_color", pal[3].lerp(pal[4], 0.5))
+		_drive_art(_outgoing.material, 1.0)
+
+
+func _art_x(world_x: float) -> float:
+	return (0.5 + world_x / 22.0) * ART_ASPECT.x
+
+
+func _linear(tint: Color) -> Vector4:
+	var color := tint.srgb_to_linear()
+	return Vector4(color.r, color.g, color.b, 1.0)
+
+
+func _drive_art(material: ShaderMaterial, reveal: float) -> void:
+	material.set_shader_parameter("reveal", reveal)
+	material.set_shader_parameter("T", _t)
+	material.set_shader_parameter("aspect", ART_ASPECT)
+	material.set_shader_parameter("focus", Vector2(1.5, 0.42))
+	material.set_shader_parameter("impact", _impact)
+	material.set_shader_parameter("bands", _levels)
+	material.set_shader_parameter("strikes", _art_strikes)
+	material.set_shader_parameter("perf", _art_performers)
+	material.set_shader_parameter("perf_col", _art_colors)
+	material.set_shader_parameter("trk", _art_tracks)
+	material.set_shader_parameter("trk_col", _track_colors)

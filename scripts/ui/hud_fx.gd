@@ -21,13 +21,13 @@ func clear() -> void:
 
 ## 命中光环和火花。strong 表示命中了谱面上的音符，自由弹奏只给一圈轻的。
 func burst(at: Vector2, col: Color, radius: float, strong: bool) -> void:
-	_rings.append({"at": at, "col": col, "r": radius, "age": 0.0, "life": 0.52 if strong else 0.34, "strong": strong})
-	for k in 12 if strong else 3:
+	_rings.append({"at": at, "col": col, "r": radius, "age": 0.0, "life": 0.36 if strong else 0.23})
+	for k in 7 if strong else 2:
 		var a := _rng.randf() * TAU
 		var dir := Vector2(cos(a), sin(a))
-		var speed := _rng.randf_range(120.0, 320.0 if strong else 170.0)
+		var speed := _rng.randf_range(62.0, 184.0 if strong else 93.0)
 		_sparks.append({"at": at + dir * radius, "v": dir * speed + Vector2(0.0, -50.0), "col": col,
-			"r": _rng.randf_range(1.8, 3.8), "age": 0.0, "life": _rng.randf_range(0.42, 0.82)})
+			"r": _rng.randf_range(1.8, 2.8), "age": 0.0, "life": _rng.randf_range(0.24, 0.53)})
 	if _sparks.size() > MAX_SPARKS:
 		_sparks = _sparks.slice(_sparks.size() - MAX_SPARKS)
 
@@ -61,14 +61,17 @@ func draw(ci: CanvasItem, num_font: Font) -> void:
 	for e: Dictionary in _rings:
 		var u: float = e.age / e.life
 		var fall := 1.0 - u
-		var radius: float = e.r * (1.0 + 1.5 * (1.0 - fall * fall))
+		var radius: float = e.r * (1.0 + 0.60 * (1.0 - fall * fall))
 		var c: Color = e.col
-		UI.ring(ci, e.at, radius, UI.fade(c, fall * (0.9 if e.strong else 0.5)), 3.0 * fall + 1.0)
-		if e.strong:
-			UI.disc(ci, e.at, e.r * (1.0 + 0.8 * u), UI.fade(c, 0.22 * fall * fall))
+		var offset := Vector2(radius, radius * 0.67)
+		var center: Vector2 = e.at
+		UI.tag(ci, Rect2(center - offset, offset * 2.0), Color.TRANSPARENT, radius * 0.38,
+			UI.fade(c, fall * 0.72), 1.4 + fall * 0.8)
 	for e: Dictionary in _sparks:
 		var u: float = e.age / e.life
-		UI.disc(ci, e.at, e.r * (1.0 - 0.6 * u), UI.fade(e.col, 1.0 - u))
+		var length: float = e.r * (1.0 - 0.6 * u)
+		var at: Vector2 = e.at
+		ci.draw_line(at, at + Vector2(length * 2.6, -length), UI.fade(e.col, 1.0 - u), 1.6, true)
 	for e: Dictionary in _pops:
 		var u: float = e.age / e.life
 		var rise := 1.0 - pow(1.0 - minf(u * 1.6, 1.0), 3.0)
@@ -77,5 +80,5 @@ func draw(ci: CanvasItem, num_font: Font) -> void:
 		var at: Vector2 = e.at + Vector2(0.0, -18.0 * rise)
 		var s := int(e.size * bounce)
 		# 先画一层深色外晕，浮字在亮背景上也读得清。
-		UI.text(ci, num_font, e.text, at + Vector2(0, 2), s, UI.fade(Color("0A071D"), 0.55 * a), e.align)
+		UI.text(ci, num_font, e.text, at + Vector2(0, 2), s, UI.fade(UI.INK, 0.78 * a), e.align)
 		UI.text(ci, num_font, e.text, at, s, UI.fade(e.col, a), e.align)

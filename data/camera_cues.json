@@ -6,17 +6,17 @@
   "crane_over": {"target": "band", "h": 0.9, "az": [18, -10], "el": [14, 42], "dist": [9.5, 10.5], "fov": 38},
   "orbit_l": {"target": "band", "h": 1.0, "az": [-36, -8], "el": [9, 7], "dist": [9.4, 8.6], "fov": 36},
   "orbit_r": {"target": "band", "h": 1.0, "az": [36, 8], "el": [8, 10], "dist": [9.4, 8.4], "fov": 36},
-  "close_subject": {"target": "subject", "h": 1.25, "az": [-30, -16], "el": [4, 6], "dist": [6.2, 5.0], "fov": 34},
+  "close_subject": {"target": "subject", "h": 0.96, "az": [-16, 1], "el": [4, 6], "dist": [6.75, 6.2], "fov": 34},
   "low_hero": {"target": "subject", "h": 1.15, "az": [16, -4], "el": [-6, -1], "dist": [7.6, 6.2], "fov": 38, "roll": [-2.0, 1.2]},
-  "hand_close": {"target": "subject", "h": 1.0, "az": [-50, -36], "el": [18, 12], "dist": [4.4, 3.4], "fov": 30},
-  "slow_close": {"target": "subject", "h": 1.2, "az": [8, -6], "el": [5, 7], "dist": [6.6, 5.4], "fov": 34},
+  "hand_close": {"target": "subject", "h": 0.73, "az": [-18, -8], "el": [18, 12], "dist": [5.2, 4.3], "fov": 30},
+  "slow_close": {"target": "subject", "h": 1.03, "az": [8, -6], "el": [5, 7], "dist": [6.7, 6.05], "fov": 34},
   "drum_close": {"target": "drummer", "h": 1.0, "az": [22, -8], "el": [8, 5], "dist": [5.6, 4.6], "fov": 34},
   "hero_all": {"target": "band", "h": 1.0, "az": [0, 0], "el": [3, 4], "dist": [8.2, 7.4], "fov": 42, "cut": true},
   "truck": {"target": "band", "h": 1.1, "dx": [-3.4, 3.2], "az": [-12, -12], "el": [6, 6], "dist": [7.2, 7.2], "fov": 34},
   "truck_back": {"target": "band", "h": 1.1, "dx": [3.2, -3.4], "az": [14, 14], "el": [7, 7], "dist": [7.2, 7.2], "fov": 34},
   "pull_back": {"target": "band", "h": 1.0, "az": [0, 12], "el": [10, 24], "dist": [8.0, 15.0], "fov": 36},
-  "title_drift": {"target": "band", "h": 1.0, "az": [-22, 22], "el": [6, 10], "dist": [8.4, 9.8], "fov": 34, "period": 38},
-  "results_pull": {"target": "band", "h": 1.0, "az": [-12, 12], "el": [9, 14], "dist": [9.2, 11.0], "fov": 34, "period": 44}
+  "title_drift": {"target": "band", "h": 1.06, "az": [3, 8], "el": [6, 8], "dist": [10.6, 10.8], "fov": 34, "period": 38, "dx": [-1.66, -1.53]},
+  "results_pull": {"target": "band", "h": 1.0, "az": [3, 8], "el": [7, 10], "dist": [10.6, 11.0], "fov": 34, "period": 44, "dx": [-1.65, -1.51]}
  },
  "views": {"title": "title_drift", "results": "results_pull"},
  "bars": [
