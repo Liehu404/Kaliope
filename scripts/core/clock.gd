@@ -37,7 +37,6 @@ var _last_bar := -999
 var _loop := Vector2i(1, 1)
 var _done := false
 var _movie_mode := false
-var song_paused := false
 
 
 func _ready() -> void:
@@ -121,7 +120,7 @@ func set_bars(n: int) -> void:
 
 func now() -> float:
 	## 输入事件到来时的歌曲秒：帧时间加上帧内已过去的微秒，比整帧时间更准。
-	if _movie_mode or song_paused:
+	if _movie_mode:
 		return t
 	return t + (Time.get_ticks_usec() - _stamp_us) / 1e6
 
@@ -136,8 +135,6 @@ func time_to_beat(sec: float) -> float:
 
 func start_idle() -> void:
 	_bed.stop()
-	song_paused = false
-	_bed.stream_paused = false
 	mode = "idle"
 	_clock = 0.0
 	_reset_edges()
@@ -157,37 +154,12 @@ func start_loop(from_bar: int, to_bar: int) -> void:
 	_reset_edges()
 
 
-func pause_song(at := -1.0) -> void:
-	if mode != "song" or song_paused:
-		return
-	if at >= 0.0:
-		_seek(at)
-	else:
-		t = now()
-		_clock = t
-		beat = time_to_beat(t)
-	song_paused = true
-	_bed.stream_paused = true
-
-
-func resume_song() -> void:
-	if not song_paused:
-		return
-	_stamp_us = Time.get_ticks_usec()
-	_last_pos = -1.0
-	_stall = 0.0
-	song_paused = false
-	_bed.stream_paused = false
-
-
 func stop() -> void:
 	_bed.stop()
 	start_idle()
 
 
 func _seek(sec: float) -> void:
-	song_paused = false
-	_bed.stream_paused = false
 	_clock = maxf(sec, 0.0)
 	t = _clock
 	beat = time_to_beat(t)
@@ -210,8 +182,6 @@ func _reset_edges() -> void:
 
 
 func _process(dt: float) -> void:
-	if song_paused:
-		return
 	_clock += dt
 	# Movie Maker mixes the game's actual audio on the same fixed clock as its frames.
 	if mode != "idle" and _bed.playing and not _movie_mode:
