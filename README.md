@@ -19,6 +19,17 @@ godot --path .
 首次打开时 Godot 会重建 `.godot/` 导入缓存（不入库）。如果启动后不是全屏，检查编辑器
 「编辑器设置 → 运行 → 窗口位置 → 嵌入游戏窗口」是否关闭（本机默认关闭）。所有运行时资源（音频、模型、谱面数据）都已包含在仓库中，无需额外生成步骤。
 
+## 在 Godot 编辑画面
+
+在左下角的文件系统双击 `res://scenes/main.tscn`，或直接打开对应子场景：
+
+- `scenes/stage.tscn` 的 `Band` 下可调整四位乐手站位。背景墙、地板、布景、光束和大字也在同一场景。
+- `scenes/band/` 下可编辑乐手、乐器模型实例和材质。乐手的演奏动作由脚本驱动。
+- `scenes/camera_rig.tscn` 用于调整相机节点。`data/camera_cues.json` 编排标题、结算和演奏镜头，`data/look_cues.json` 编排舞台画风。
+- `scenes/ui/` 下可编辑标题菜单、现场总谱和标谱器的布局。两种演奏模式共享总谱面板，轨道和信息卡的运行时布局由 `scripts/ui/hud.gd` 控制。
+
+用 **F5** 查看演奏时的滚动音符、运镜和动画。
+
 ## 操作（主玩法：多轨即时演奏）
 
 | 输入 | 作用 |
@@ -34,10 +45,10 @@ godot --path .
 
 标题页 →「导入歌曲」选音频（wav / ogg / mp3）→ 填标题 → 导入；首页下拉框里选中后点「游玩导入的歌」或「标谱」。
 
-- **游玩**：和「开始演奏」同一套现场总谱界面 —— 滚动的轨道时间轴、主拍、能量轨迹、段落换色，
+- **游玩**：和「开始演奏」同一套现场总谱界面 —— 滚动的轨道时间轴、主拍提示、判定反馈和舞台换色，
   舞台乐手跟着命中动作演奏。数字键 1–3（或 D / F / J 别名）、空格打最近一拍、点轨道或手柄 A 都能打；
   内置「开始演奏」沿用数字键 1–0，两套模式键位由 `scripts/core/play_keys.gd` 统一管理。
-  人声轨全程播放，只有被打中的那一小段打击乐声音才会补回来（每次只补约 0.3 秒，不会重放整首）。
+  人声轨全程播放，命中后只补回对应乐器的片段（普通点按约 0.3 秒）。
   每个标记可以属于不同的「子轨 = 硬件动作」（1/2/3），不同动作的命中有不同的画面与音色反馈。
   **缺口规则**：有音符（tap / hold）的那一段原声会被挖空，打出 perfect / good 才补回来，
   打偏或漏掉就留缺口——整首歌是玩家和自动演奏一起完成的。
@@ -64,7 +75,7 @@ godot --path .
 ## 目录结构
 
 ```
-scenes/        主场景 main.tscn、编辑器 editor.tscn
+scenes/        主场景、舞台、镜头、乐手、游戏 UI 和标谱器
 scripts/       core（全局单例/材质/几何）、game（判定/轨道/乐手/相机）、
                inst（乐器）、ui、song（导入与解析）、editor
 shaders/       噪声液化背景、三渲二 toon、轮廓线、后期等
@@ -75,13 +86,16 @@ docs/          玩法设计、美术方向、现场演奏需求
 tools/         谱面与音频生成脚本（Python）、separate_song.py（demucs 分轨）
 background/    后台分离任务的 headless 入口（不入游戏运行时）
 tests/         Godot headless 回归测试
-third_party/godot_ai/  Godot MCP 编辑器插件（MIT，仅参考未启用）
+third_party/godot_ai/  Godot MCP 插件参考副本（MIT，仅参考未启用）
 ```
 
 ## 文档
 
+- [开发规范](docs/development-standards.md) — 场景与代码职责、开发流程和验收
+- [包体管理规范](docs/package-management.md) — 资源分发边界、体积基线和发布验收
 - [`docs/live-performance.md`](docs/live-performance.md) — 当前主玩法需求
 - [`docs/gameplay-design.md`](docs/gameplay-design.md) — 完整玩法设计
+- [乐句演奏设计](docs/instrument-performance-design.md)与[乐队手势场景](docs/ensemble-gesture-scenes.md)
 - [`docs/art-style.md`](docs/art-style.md) — 美术方向、色板、运动规则
 - [`SESSION_HANDOFF.md`](SESSION_HANDOFF.md) — 开发会话交接记录（架构、已知问题、下一步）
 
@@ -112,4 +126,4 @@ python render_phrases.py       # -> data/phrase_score.json, audio/phrases/
 
 ## 许可
 
-第三方库保留各自许可（`addons/godot_ai/LICENSE` 为 MIT）。项目的自有代码与素材未声明开放许可，默认保留所有权利。
+第三方库保留各自许可（`third_party/godot_ai/LICENSE` 为 MIT）。项目的自有代码与素材未声明开放许可，默认保留所有权利。

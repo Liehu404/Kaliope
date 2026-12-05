@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/stage.gd" id="1_stage"]
+[ext_resource type="PackedScene" path="res://scenes/band/guitar.tscn" id="2_guitar"]
+[ext_resource type="PackedScene" path="res://scenes/band/bass.tscn" id="2_bass"]
+[ext_resource type="PackedScene" path="res://scenes/band/keys.tscn" id="2_keys"]
+[ext_resource type="PackedScene" path="res://scenes/band/drummer.tscn" id="2_drummer"]
+[ext_resource type="Shader" path="res://shaders/floor_glass.gdshader" id="8_floor"]
+[ext_resource type="Script" path="res://scripts/game/look_director.gd" id="3_director"]
+[ext_resource type="Shader" path="res://shaders/look_fluid.gdshader" id="4_fluid"]
+[ext_resource type="Shader" path="res://shaders/look_ribbon.gdshader" id="5_ribbon"]
+[ext_resource type="Shader" path="res://shaders/look_ink.gdshader" id="6_ink"]
+[ext_resource type="FontVariation" path="res://assets/fonts/chinese.tres" id="7_cn"]
+
+[sub_resource type="ShaderMaterial" id="Material_fluid"]
+shader = ExtResource("4_fluid")
+
+[sub_resource type="ShaderMaterial" id="Material_ribbon"]
+shader = ExtResource("5_ribbon")
+
+[sub_resource type="ShaderMaterial" id="Material_ink"]
+shader = ExtResource("6_ink")
+
+[sub_resource type="ShaderMaterial" id="Material_floor"]
+render_priority = 1
+shader = ExtResource("8_floor")
+
+[sub_resource type="PlaneMesh" id="Floor_mesh"]
+size = Vector2(30, 30)
+
+[sub_resource type="Environment" id="Environment_stage"]
+background_mode = 3
+background_canvas_max_layer = -5
+ambient_light_source = 1
+glow_enabled = true
+glow_intensity = 0.55
+glow_strength = 0.9
+glow_bloom = 0.12
+glow_blend_mode = 1
+glow_hdr_threshold = 0.9
+
+[sub_resource type="SystemFont" id="WordmarkFace"]
+font_names = PackedStringArray("Helvetica Neue", "Arial", "Liberation Sans")
+font_weight = 300
+
+[sub_resource type="FontVariation" id="Wordmark"]
+base_font = SubResource("WordmarkFace")
+spacing_glyph = 28
+
+[node name="Stage" type="Node"]
+script = ExtResource("1_stage")
+
+[node name="Director" type="Node" parent="."]
+script = ExtResource("3_director")
+
+[node name="Looks" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Fluid" type="ColorRect" parent="Looks"]
+material = SubResource("Material_fluid")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Ribbon" type="ColorRect" parent="Looks"]
+visible = false
+material = SubResource("Material_ribbon")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Ink" type="ColorRect" parent="Looks"]
+visible = false
+material = SubResource("Material_ink")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Wordmark" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TitlePoster" type="Label" parent="Wordmark"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -250.0
+offset_bottom = -250.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0.04, 0.03, 0.11, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/shadow_outline_size = 14
+theme_override_fonts/font = SubResource("Wordmark")
+theme_override_font_sizes/font_size = 168
+text = "KALIOPE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SubtitlePoster" type="Label" parent="Wordmark"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -130.0
+offset_bottom = -130.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_shadow_color = Color(0.04, 0.03, 0.11, 0.65)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/shadow_outline_size = 10
+theme_override_fonts/font = ExtResource("7_cn")
+theme_override_font_sizes/font_size = 40
+text = "一首只有铺底的歌"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Environment" type="WorldEnvironment" parent="World"]
+environment = SubResource("Environment_stage")
+
+[node name="Floor" type="MeshInstance3D" parent="World"]
+mesh = SubResource("Floor_mesh")
+surface_material_override/0 = SubResource("Material_floor")
+cast_shadow = 0
+
+[node name="Band" type="Node3D" parent="."]
+
+[node name="Bass" parent="Band" instance=ExtResource("2_bass")]
+
+[node name="Guitar" parent="Band" instance=ExtResource("2_guitar")]
+
+[node name="Keys" parent="Band" instance=ExtResource("2_keys")]
+
+[node name="Drummer" parent="Band" instance=ExtResource("2_drummer")]

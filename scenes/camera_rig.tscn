@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/cam_rig.gd" id="1_txy7i"]
+
+[node name="CameraRig" type="Node"]
+script = ExtResource("1_txy7i")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99, 0.14, 0, -0.14, 0.99, 0, 2.2, 10)
+current = true
+fov = 36.0
+near = 0.2
+far = 80.0

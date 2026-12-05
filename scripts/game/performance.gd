@@ -1,6 +1,7 @@
 extends Node3D
 signal finished(completeness: float, hits: int)
 
+const LiveScore := preload("res://scenes/ui/live_score.tscn")
 const Band := preload("res://scripts/game/phrase_band.gd")
 const SCORE := preload("res://data/live_score.json")
 const EARLY := .24
@@ -10,7 +11,7 @@ const LANE_KEYS := PlayKeys.LANE_KEYS
 var tracks: Array = SCORE.data.tracks
 var guide: Array = SCORE.data.guide
 var band := Band.new()
-var hud := Hud.new()
+var hud: Hud
 var rig: CamRig
 var stage: Stage
 var hits := 0
@@ -23,7 +24,6 @@ var _guide_beats := {}
 var _held := {}
 var _pad_lane := {}
 var _active := false
-var _impact := 0.0
 var _camera_until := -1.0
 var _pick_side := 1.0
 var _mouse_origin := 0.0
@@ -39,16 +39,15 @@ func start(camera: CamRig, venue: Stage) -> void:
 		_guide_beats[float(point[0])] = true
 	add_child(band)
 	band.note_played.connect(_note)
-	var overlay := CanvasLayer.new()
-	overlay.layer = 65
+	var overlay := LiveScore.instantiate()
+	hud = overlay.get_node("Hud")
+	hud.setup(tracks, played, SCORE.data.bed)
 	add_child(overlay)
-	overlay.add_child(hud)
-	hud.setup(tracks,played,SCORE.data.bed)
 	Clock.section_changed.connect(_section)
 	Clock.song_finished.connect(_finish)
 	Input.joy_connection_changed.connect(_joy_connection)
 	stage.set_performing(true)
-	stage.show_poster("KALIOPE","","num")
+	stage.show_poster(stage.title_text,"","num")
 	rig.live = true
 	rig.set_view("stage")
 	rig.subject = stage.focus_instrument("guitar")
@@ -72,6 +71,8 @@ func _expire(beat: float) -> void:
 		while cursors[i]<events.size() and float(events[cursors[i]].beat)<cutoff:
 			cursors[i] += 1
 	while guide_cursor<guide.size() and float(guide[guide_cursor][0])<cutoff:
+		if not guide_hits.has(float(guide[guide_cursor][0])):
+			hud.miss(int(_indices[guide[guide_cursor][1]]))
 		guide_cursor += 1
 
 func guide_index(beat: float) -> int:
@@ -118,8 +119,10 @@ func _press(source: String, lane: int) -> void:
 	var duration := clampf((4-fposmod(Clock.time_to_beat(now),4))*Clock.beat_len,.20,2.28)
 	var strength := .81
 	var new_hit := ix>=0 and not played[lane].has(ix)
+	var offset := 0.0
 	if ix>=0:
 		var event: Dictionary = track.events[ix]
+		offset = (beat-float(event.beat))*Clock.beat_len
 		part = event.part
 		duration = maxf(.15,float(event.length)*Clock.beat_len)
 		strength = lerpf(1.0,.84,clampf(absf(float(event.beat)-beat)*Clock.beat_len/LATE,0,1))
@@ -130,8 +133,9 @@ func _press(source: String, lane: int) -> void:
 				guide_hits[float(event.beat)] = true
 	var voice := band.sound(part,duration,strength,source)
 	_held[source] = {"lane":lane,"voice":voice}
-	hud.strike(lane,new_hit)
+	hud.strike(lane,new_hit,offset)
 	var member = stage.focus_instrument(track.id)
+	stage.strike(member, strength, lane)
 	if now>=_camera_until:
 		rig.subject = member
 		_camera_until = now+Clock.beat_len*3
@@ -195,7 +199,6 @@ func play_input(event: InputEvent) -> void:
 func _note(role: String, lane: float, force: float) -> void:
 	_pick_side *= -1
 	stage.members[role].play(lane,force,_pick_side)
-	_impact = maxf(_impact,force*.58)
 
 func _joy_connection(device: int, connected: bool) -> void:
 	if not connected:
@@ -232,8 +235,6 @@ func _process(dt: float) -> void:
 	band.advance(dt)
 	_refresh()
 	G.energy = minf(1,float(guide_hits.size())/maxi(1,guide_cursor+1))
-	_impact = move_toward(_impact,0,dt*1.9)
-	stage.wall_mat.set_shader_parameter("impact",_impact)
 
 func _finish() -> void:
 	if _active:

@@ -19,7 +19,7 @@ extends Node3D
 signal finished(completeness: float, hits: int)
 
 const Band := preload("res://scripts/game/phrase_band.gd")
-const LIVE := preload("res://data/live_score.json")
+const ChartUI := preload("res://scenes/ui/chart_play.tscn")
 const Lib := preload("res://scripts/song/song_library.gd")
 const PlayKeys := preload("res://scripts/core/play_keys.gd")
 
@@ -52,7 +52,7 @@ var hits := 0                          # perfect 数
 var total := 0
 var playing := false
 var t := 0.0
-var hud := Hud.new()
+var hud: Hud
 
 var _active := false
 var _held_by_source := {}              # source -> true（只表示"正按着"）
@@ -61,7 +61,6 @@ var _hold := {}                        # lane -> event（长按中）
 var _bpm := 120.0
 var _bars := 1
 var _finish_t := 0.0
-var _impact := 0.0
 var _camera_until := -1.0
 var _pick_side := 1.0
 var _mouse_origin := 0.0
@@ -74,7 +73,7 @@ var _voice: AudioStreamPlayer          # 人声轨（不挖空、不判定）
 var _no_vocals := false                # 分轨里没有人声时的降级标记
 var _started := false
 var _bed_tracked := false
-var _played: Array = []                # HUD 打点：每条轨一份 {index: true}
+var _played: Array[Dictionary] = []                # HUD 打点：每条轨一份 {index: true}
 
 
 # ---------------------------------------------------------------- start
@@ -102,6 +101,8 @@ func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> boo
 	_build_data()
 	_build_audio(audio)
 	await _make_beds()
+	if is_queued_for_deletion():
+		return false
 	_apply_beds()
 	_build_ui()
 
@@ -117,7 +118,7 @@ func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> boo
 	rig.set_view("stage")
 	if stage != null:
 		stage.set_performing(true)
-		stage.show_poster("KALIOPE", "", "num")
+		stage.show_poster(stage.title_text, str(chart.get("title", "")), "num")
 		rig.subject = stage.focus_instrument("guitar")
 	_g().set_palette(_palette_at(0.0))
 	_active = true
@@ -325,13 +326,11 @@ func _scale_frame(seg: PackedByteArray, frame: int, g: float) -> void:
 # ---------------------------------------------------------------- UI
 
 func _build_ui() -> void:
-	var overlay := CanvasLayer.new()
-	overlay.layer = 65
-	add_child(overlay)
-	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(hud)
+	var overlay := ChartUI.instantiate()
+	hud = overlay.get_node("Hud")
 	_played = [{}, {}, {}]
-	hud.setup(tracks, _played, LIVE.data.get("bed", []))
+	hud.setup(tracks, _played, [])
+	add_child(overlay)
 
 
 func _next_unplayed(lane: int, beat: float) -> int:
@@ -384,7 +383,7 @@ func play_input(ev: InputEvent) -> void:
 		return
 	if ev is InputEventMouseMotion and _held_by_source.has("mouse"):
 		var vy := get_viewport().get_visible_rect().size.y
-		_impact = maxf(_impact, minf(0.25, absf(_mouse_origin - ev.position.y) / (vy * 0.15) * 0.2))
+		rig.kick(minf(0.25, absf(_mouse_origin - ev.position.y) / maxf(1.0, vy * 0.15) * 0.2))
 		return
 	var source := ""
 	var lane := -1
@@ -418,6 +417,7 @@ func play_input(ev: InputEvent) -> void:
 		# 选轨状态单独存，不塞进 _held_by_source，否则松开事件永远清不掉
 		var cur: int = int(_pad_lane.get(ev.device, 0))
 		_pad_lane[ev.device] = posmod(cur + (1 if ev.button_index == JOY_BUTTON_DPAD_DOWN else -1), 3)
+		hud.select_pad(ev.device, _pad_lane[ev.device])
 		return
 	else:
 		return
@@ -460,15 +460,14 @@ func _press(source: String, lane: int) -> void:
 		_action_fx(best_lane, int(best.get("sub", 0)), str(best["quality"]))
 		if str(best["type"]) == "hold":
 			_hold[best_lane] = best
-		hud.strike(best_lane, best_dt <= PERFECT)
-		_impact = maxf(_impact, 0.36 if best["quality"] == "perfect" else 0.22)
-		_react(best_lane)
+		hud.strike(best_lane, true, t - float(best["t"]))
 		rig.kick(0.08)
 		_judge("PERFECT" if best_dt <= PERFECT else "GOOD", best_dt <= PERFECT)
 	else:
 		# 打偏 / 来晚了：这一拍留缺口，给一声轻反馈和明确的 MISS，别让人以为没按上
 		_play_sample(best_lane, int(best.get("sub", 0)) if not best.is_empty() else 0)
-		_react(best_lane)
+		_react(best_lane, 0.35)
+		hud.miss(best_lane)
 		rig.kick(0.03)
 		var late := not best.is_empty() and best_dt > LATE
 		_judge("LATE" if late else "MISS", false)
@@ -493,22 +492,21 @@ func _judge(text: String, perfect: bool) -> void:
 ##   动作 3（轻点） 小幅、只闪一下
 func _action_fx(lane: int, action: int, quality: String) -> void:
 	var g := _g()
+	var strength: float
 	match clampi(action, 0, 2):
 		0:
-			_impact = maxf(_impact, 0.55 if quality == "perfect" else 0.4)
+			strength = 1.0 if quality == "perfect" else 0.85
 			g.call("flash_screen", 0.18)
 			g.call("add_shake", 0.35)
 			g.call("punch", 1.3)
 		1:
-			_impact = maxf(_impact, 0.35)
+			strength = 0.8
 			g.call("add_shake", 0.15)
 			g.call("punch", 0.9)
 		2:
-			_impact = maxf(_impact, 0.18)
+			strength = 0.55
 			g.call("punch", 0.55)
-	if stage != null and stage.members.has(LANE_ROLE[lane]):
-		var m = stage.members[LANE_ROLE[lane]]
-		m.play(lane, 1.0 if action == 0 else (0.8 if action == 1 else 0.55), -1.0 if action == 2 else 1.0)
+	_react(lane, strength)
 
 
 func _release(source: String) -> void:
@@ -522,16 +520,17 @@ func _notification(what: int) -> void:
 		_held_by_source.clear()
 
 
-func _react(lane: int) -> void:
+func _react(lane: int, strength: float) -> void:
 	if stage == null:
 		return
 	var m = stage.members.get(LANE_ROLE[clampi(lane, 0, 2)])
 	if m == null:
 		return
 	_pick_side *= -1.0
-	m.play(lane, 0.9, _pick_side)
+	m.play(lane, strength, _pick_side)
+	stage.strike(m, strength)
 	if _camera_until < t:
-		rig.subject = stage.focus_instrument(LANE_ROLE[clampi(lane, 0, 2)])
+		rig.subject = stage.focus_instrument(LANE_STEM[lane] if lane < 2 else "keys")
 		_camera_until = t + 60.0 / _bpm * 3.0
 
 
@@ -583,7 +582,7 @@ func _play_sample(lane: int, action: int = 0) -> void:
 
 # ---------------------------------------------------------------- per-frame
 
-func _process(dt: float) -> void:
+func _process(_dt: float) -> void:
 	if not _active:
 		return
 	# 用帧内插值的时钟：Clock.t 是每帧采样的整帧值，HUD 每帧只拿到 16ms 的台阶会看得出发抖
@@ -598,9 +597,6 @@ func _process(dt: float) -> void:
 		_started = true
 	_refresh()
 	hud.beat = _beat(t)
-	_impact = move_toward(_impact, 0.0, dt * 1.9)
-	if stage != null and stage.wall_mat != null:
-		stage.wall_mat.set_shader_parameter("impact", _impact)
 	_g().set("energy", minf(1.0, float(_judged()) / maxf(1.0, float(total))))
 	if _judge_text != "" and Time.get_ticks_msec() > _judge_until:
 		_judge_text = ""
@@ -649,18 +645,13 @@ func close() -> void:
 
 
 func _finish() -> void:
-	playing = false
-	_active = false
-	_stop_audio()
-	_bus("Clock").stop()
-	_bus("Clock").set_bed_volume(0.0)
 	var done := 0
 	for lane in 3:
 		for e in lanes_sec[lane]:
 			if e["hit"]:
 				done += 1
+	close()
 	finished.emit(float(done) / maxf(1.0, float(total)), done)
-	queue_free()
 
 
 func _stop_audio() -> void:

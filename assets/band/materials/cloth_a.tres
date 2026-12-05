@@ -1,0 +1,42 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_mirror.gdshader" id="1_vj684"]
+[ext_resource type="Shader" path="res://shaders/stage_surface.gdshader" id="2_dc4gn"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nyeec"]
+render_priority = 0
+shader = ExtResource("1_vj684")
+shader_parameter/tint = Color(0.94509804, 0.9137255, 0.9607843, 1)
+shader_parameter/use_role = 0.4
+shader_parameter/pal_slot = null
+shader_parameter/pal_amount = null
+shader_parameter/gloss = 0.18
+shader_parameter/spec_gain = null
+shader_parameter/metal = null
+shader_parameter/rim_gain = null
+shader_parameter/sss = null
+shader_parameter/emit = null
+shader_parameter/sheen = 0.8
+shader_parameter/wrap = 0.55
+shader_parameter/strength = null
+shader_parameter/fade_rate = null
+shader_parameter/center = null
+shader_parameter/radius = null
+
+[resource]
+resource_name = "cloth_a"
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_nyeec")
+shader = ExtResource("2_dc4gn")
+shader_parameter/tint = Color(0.94509804, 0.9137255, 0.9607843, 1)
+shader_parameter/use_role = 0.4
+shader_parameter/pal_slot = null
+shader_parameter/pal_amount = null
+shader_parameter/gloss = 0.18
+shader_parameter/spec_gain = null
+shader_parameter/metal = null
+shader_parameter/rim_gain = null
+shader_parameter/sss = null
+shader_parameter/emit = null
+shader_parameter/sheen = 0.8
+shader_parameter/wrap = 0.55

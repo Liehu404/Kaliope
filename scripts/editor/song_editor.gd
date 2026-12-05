@@ -19,6 +19,7 @@ extends Control
 
 const SongSeparate := preload("res://scripts/song/song_separate.gd")
 const SongDetect := preload("res://scripts/song/song_detect.gd")
+const EditorLayout := preload("res://scenes/ui/song_editor.tscn")
 const TimelineView := preload("res://scripts/editor/timeline_view.gd")
 
 const LANE_NAMES := ["鼓", "贝斯 / 吉他", "其他 / 钢琴"]
@@ -231,43 +232,24 @@ func _apply_stem_tempo(announce: bool) -> void:
 func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var bg := ColorRect.new()
-	bg.color = Color("131020")
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(bg)
+	var view_layout := EditorLayout.instantiate()
+	add_child(view_layout)
+	var col := view_layout.get_node("Layout")
+	col.get_node("Toolbar").add_child(_top_bar())
+	col.get_node("Status").add_child(_status_bar())
 
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	col.offset_left = 18
-	col.offset_right = -18
-	col.offset_top = 14
-	col.offset_bottom = -14
-	col.add_theme_constant_override("separation", 10)
-	add_child(col)
-
-	col.add_child(_top_bar())
-	col.add_child(_status_bar())
-
-	_thumb = Control.new()
-	_thumb.custom_minimum_size = Vector2(0, 56)
-	_thumb.mouse_filter = Control.MOUSE_FILTER_STOP
+	_thumb = col.get_node("Overview")
 	_thumb.draw.connect(_draw_thumb)
 	_thumb.gui_input.connect(_on_thumb_input)
-	col.add_child(_thumb)
 
-	_board = Control.new()
-	_board.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_board.mouse_filter = Control.MOUSE_FILTER_STOP
-	_board.focus_mode = Control.FOCUS_ALL
+	_board = col.get_node("Timeline")
 	_board.draw.connect(_draw_board)
 	_board.gui_input.connect(_on_board_input)
 	_board.mouse_exited.connect(func():
 		_hover = {"lane": -1, "t": 0.0}
 		_schedule())
-	col.add_child(_board)
 
-	col.add_child(_bottom_bar())
+	col.get_node("Transport").add_child(_bottom_bar())
 	_board.grab_focus()
 	_schedule()
 
@@ -289,7 +271,7 @@ func _button(text: String, cb: Callable, big: bool = false) -> Button:
 	b.add_theme_font_override("font", G.font("cn"))
 	b.add_theme_font_size_override("font_size", 22 if big else 19)
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color("F2E9D8")
+	s.bg_color = G.PAPER
 	s.border_color = Color("0E0C16")
 	s.set_border_width_all(2)
 	for c in ["top_left", "top_right", "bottom_left", "bottom_right"]:
@@ -300,7 +282,7 @@ func _button(text: String, cb: Callable, big: bool = false) -> Button:
 	s.content_margin_bottom = 9
 	b.add_theme_stylebox_override("normal", s)
 	var h := s.duplicate() as StyleBoxFlat
-	h.bg_color = Color("FFD84A")
+	h.bg_color = G.GOLD
 	b.add_theme_stylebox_override("hover", h)
 	b.add_theme_color_override("font_color", Color("0E0C16"))
 	return b

@@ -45,37 +45,37 @@ strike={
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
-environment/defaults/default_clear_color=Color(0.08, 0.06, 0.17, 1)
+environment/defaults/default_clear_color=Color(0.039, 0.028, 0.114, 1)
 
 [shader_globals]
 
 pal0={
 "type": "vec3",
-"value": Vector3(0.078, 0.063, 0.169)
+"value": Vector3(0.004025, 0.006512, 0.008568)
 }
 pal1={
 "type": "vec3",
-"value": Vector3(1, 0.231, 0.42)
+"value": Vector3(0.021219, 0.039546, 0.046665)
 }
 pal2={
 "type": "vec3",
-"value": Vector3(1, 0.69, 0)
+"value": Vector3(0.086500, 0.165132, 0.174647)
 }
 pal3={
 "type": "vec3",
-"value": Vector3(0.098, 0.827, 1)
+"value": Vector3(0.327778, 0.679542, 0.617207)
 }
 pal4={
 "type": "vec3",
-"value": Vector3(1, 0.965, 0.898)
+"value": Vector3(0.814847, 0.879622, 0.846873)
 }
 accent={
 "type": "vec3",
-"value": Vector3(1, 0.882, 0.302)
+"value": Vector3(0.846873, 0.603827, 0.262251)
 }
 ink={
 "type": "vec3",
-"value": Vector3(0.078, 0.063, 0.169)
+"value": Vector3(0.004025, 0.006512, 0.008568)
 }
 g_light={
 "type": "vec3",

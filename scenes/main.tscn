@@ -1,6 +1,34 @@
 [gd_scene format=3 uid="uid://nu2vqv38re7j"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_o5qli"]
+[ext_resource type="PackedScene" path="res://scenes/stage.tscn" id="2_stage"]
+[ext_resource type="PackedScene" path="res://scenes/camera_rig.tscn" id="3_camera"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title.tscn" id="4_title"]
+[ext_resource type="Script" path="res://scripts/game/post.gd" id="5_post"]
+[ext_resource type="Shader" path="res://shaders/post.gdshader" id="6_shader"]
 
-[node name="Main" type="Node3D" unique_id=1747852416]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post"]
+resource_local_to_scene = true
+shader = ExtResource("6_shader")
+
+[node name="Main" type="Node" unique_id=1747852416]
 script = ExtResource("1_o5qli")
+
+[node name="Stage" parent="." instance=ExtResource("2_stage")]
+
+[node name="CameraRig" parent="." instance=ExtResource("3_camera")]
+
+[node name="Post" type="CanvasLayer" parent="."]
+layer = 50
+script = ExtResource("5_post")
+
+[node name="ScreenEffects" type="ColorRect" parent="Post"]
+material = SubResource("ShaderMaterial_post")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TitleUI" parent="." instance=ExtResource("4_title")]

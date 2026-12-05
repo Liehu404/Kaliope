@@ -1,125 +1,223 @@
 class_name CamRig
-extends Node3D
-## 相机：按视图切位姿，拍点推 FOV，命中震屏，段落里缓慢摇摆。位姿用指数平滑，所以视图切换自带 1 小节左右的运镜。
+extends Node
+## 舞台镜头。机位由 data/camera_cues.json 按小节编排：每个镜头是一段环绕、推拉或升降，
+## 到了下一个镜头时不硬切，而是在两个姿态之间用缓动连续过渡，所以画面始终在运动。
+## 在镜头之上叠加三层小动作：拍点推近、起音时的冲击、手持式的缓慢呼吸。
 
-const POSES := {
-	"panel": {"pos": Vector3(0, 1.95, 9.8), "look": Vector3(0, 1.8, 0), "fov": 38.0, "up": Vector3.UP},
-	"solo": {"pos": Vector3(0, 1.9, 8.4), "look": Vector3(0, 1.8, 0), "fov": 38.0, "up": Vector3.UP},
-	"stage": {"pos": Vector3(0, 2.7, 10.6), "look": Vector3(0, 1.7, 0), "fov": 45.0, "up": Vector3.UP},
-	"map": {"pos": Vector3(0, 13.5, 3.2), "look": Vector3(0, 0, 0.3), "fov": 42.0, "up": Vector3(0, 0, -1)},
-	"title": {"pos": Vector3(-0.9, 2.32, 10.1), "look": Vector3(0, 1.92, -0.6), "fov": 35.5, "up": Vector3.UP},
-	"results": {"pos": Vector3(0, 2.3, 10.5), "look": Vector3(0, 2.0, 0), "fov": 42.0, "up": Vector3.UP},
-	# 标谱器用：仰头看天，整个 3D 舞台被视锥裁掉，底色由 ambient 给
-	"blank": {"pos": Vector3(0, 1.0, 0), "look": Vector3(0, 60, 0), "fov": 40.0, "up": Vector3.UP},
-}
+const CUES := preload("res://data/camera_cues.json")
+## 镜头之间的过渡时长（拍）。
+const BLEND_BEATS := 2.0
+const BLEND_BEATS_MAX := 4.0
+## 演奏时把主体抬到画面上半部，给底部的轨道让位；标题和结算页反过来压低，给字标让位。占画面高度的比例。
+const LIVE_LIFT := 0.15
+const TITLE_LIFT := -0.02
+## 全景镜头里领奏的乐手把画面轻轻拉向自己的程度。
+const FOLLOW := 0.2
 
-var subject: Node3D
+@export var title_center := Vector3(0.0, 0.0, -0.4)
+
+var camera: Camera3D
+var members := {}:                # 由 Stage 写入，角色名 → Performer
+	set(value):
+		members = value
+		_band_at = _band_center()
+var subject: Performer
 var live := false
-var cam: Camera3D
 var view := "title"
-var sway := 1.0                 # 0 关闭摇摆（校准页用）
-var _pos := Vector3.ZERO
-var _look := Vector3.ZERO
-var _fov := 40.0
-var _up := Vector3.UP
+var live_amount := 0.0            # 0 标题或结算，1 演奏
+var az := 0.0                     # 当前方位角（度），供背景视差使用
+var el := 8.0
+var distance := 10.0
+var shot := ""                    # 当前镜头名，测试和调试用
+var shots_played := 0
+
 var _t := 0.0
-var _kick := 0.0                # 额外 FOV 冲击，命中时用
-var _roll := 0.0
+var _kick := 0.0
+var _shot: Dictionary = {}
+var _shot_start := 0.0            # 镜头开始的歌曲拍
+var _shot_beats := 8.0
+var _blend := 1.0
+var _blend_beats := BLEND_BEATS
+var _from := {}
+var _pose := {}
+var _subject_at := Vector3.ZERO
+var _band_at := Vector3.ZERO
 
 
 func _ready() -> void:
-	cam = Camera3D.new()
-	cam.current = true
-	cam.near = 0.2
-	cam.far = 120.0
-	add_child(cam)
-	var p: Dictionary = POSES["title"]
-	_pos = p["pos"]; _look = p["look"]; _fov = p["fov"]; _up = p["up"]
-	_apply(0.0)
+	camera = $Camera
+	Clock.bar_started.connect(_on_bar)
+	set_view("title", true)
 
 
 func set_view(v: String, snap: bool = false) -> void:
-	if not POSES.has(v):
-		return
 	view = v
+	if v == "stage":
+		_pick_for_bar(maxi(1, Clock.bar), true)
+	else:
+		_start_shot(CUES.data.shots[CUES.data.views.get(v, "title_drift")], v, true, snap)
 	if snap:
-		var p: Dictionary = POSES[v]
-		_pos = p["pos"]; _look = p["look"]; _fov = p["fov"]; _up = p["up"]
+		live_amount = 1.0 if v == "stage" else 0.0
+	_update(0.0, snap)
 
 
 func kick(v: float) -> void:
 	_kick = maxf(_kick, v)
 
 
+func _on_bar(bar: int) -> void:
+	if live and view == "stage":
+		_pick_for_bar(bar, false)
+
+
+## 找到这一小节该用的镜头表和它的第几次切换，只在切换点上换镜头。
+func _pick_for_bar(bar: int, force: bool) -> void:
+	var entry: Dictionary
+	var local := bar
+	if Clock.song.has("sections"):
+		for e: Dictionary in CUES.data.bars:
+			if int(e.bar) > bar:
+				break
+			entry = e
+		local = bar - int(entry.bar)
+	else:
+		entry = CUES.data.fallback
+		local = bar - 1
+	var every := maxi(1, int(entry.every))
+	var names: Array = entry.shots
+	var step := local / every
+	if not force and local % every != 0:
+		return
+	var name: String = names[step % names.size()]
+	var first := bar - local % every
+	_shot_start = float(first - 1) * 4.0
+	_shot_beats = every * 4.0
+	if first <= 1:
+		# 第一个镜头从倒数的第一拍开始，落到第一小节时刚好走完前半。
+		_shot_start -= Clock.lead
+		_shot_beats += Clock.lead
+	_start_shot(CUES.data.shots[name], name, force, bool(CUES.data.shots[name].get("cut", false)))
+
+
+func _start_shot(data: Dictionary, name: String, force: bool, cut: bool) -> void:
+	if name == shot and not force:
+		return
+	_from = _pose.duplicate()
+	_shot = data
+	shot = name
+	shots_played += 1
+	_blend = 1.0 if cut or _from.is_empty() else 0.0
+	_blend_beats = BLEND_BEATS
+	if _blend < 1.0:
+		# 机位挪得远或转得多就拉长过渡，让最快的一刻也不超过约 6 米每秒。
+		var to := _evaluate(data, 0.0)
+		var travel := _eye(_from).distance_to(_eye(to))
+		var turn := maxf(absf(to.az - _from.az), absf(to.el - _from.el))
+		_blend_beats = clampf(maxf(travel / 2.5, turn / 16.0), BLEND_BEATS, BLEND_BEATS_MAX)
+
+
+func _eye(pose: Dictionary) -> Vector3:
+	var a := deg_to_rad(pose.az)
+	var e := deg_to_rad(pose.el)
+	return pose.target + Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)) * pose.dist
+
+
+func _band_center() -> Vector3:
+	if members.is_empty():
+		return title_center
+	var sum := Vector3.ZERO
+	for m: Performer in members.values():
+		sum += m.home
+	return sum / members.size()
+
+
+func _target_for(spec: String) -> Vector3:
+	match spec:
+		"subject":
+			return _subject_at
+		"guitar", "bass", "keys", "drummer":
+			if members.has(spec):
+				return members[spec].position
+	var follow := _subject_at - _band_at if live else Vector3.ZERO
+	return _band_at + follow * FOLLOW
+
+
+func _range(data: Dictionary, key: String, u: float, fallback: float) -> float:
+	var v: Variant = data.get(key, fallback)
+	if v is Array:
+		return lerpf(float(v[0]), float(v[1]), u)
+	return float(v)
+
+
+## 镜头在进度 u 处的姿态。
+func _evaluate(data: Dictionary, u: float) -> Dictionary:
+	var e := lerpf(u, u * u * (3.0 - 2.0 * u), 0.55)
+	var target := _target_for(str(data.get("target", "band")))
+	target.y = float(data.get("h", 1.0))
+	target.x += _range(data, "dx", e, 0.0)
+	return {
+		"target": target, "az": _range(data, "az", e, 0.0), "el": _range(data, "el", e, 8.0),
+		"dist": _range(data, "dist", e, 9.0), "fov": _range(data, "fov", e, 36.0),
+		"roll": _range(data, "roll", e, 0.0),
+	}
+
+
+func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
+	var out := {}
+	for key: String in b:
+		out[key] = a[key].lerp(b[key], k) if b[key] is Vector3 else lerpf(a[key], b[key], k)
+	return out
+
+
 func _process(dt: float) -> void:
-	if _bus("G").editor_covering:
+	if G.editor_covering:
 		return
 	_t += dt
-	var p: Dictionary = POSES[view]
-	if live and is_instance_valid(subject):
-		var center := subject.global_position
-		var bars: float = _bus("Clock").beat / 4.0
-		var travel := 0.5 + 0.5 * sin(bars * PI / 4.0)
-		var orbit := sin(bars * PI / 8.0 + 0.9)
-		var wide: float = 1.0 if _bus("Clock").cur_view in ["stage","map"] else 0.0
-		var distance := 5.4 + travel * 1.65 + wide * 2.8
-		var look := center.lerp(Vector3(0,0,0), wide * 0.58)
-		p = {"pos":center + Vector3(orbit*1.62 + wide*.55, 1.32 + travel*.65 + wide*1.1, distance),
-			"look":look + Vector3(0.05,1.68 + wide*.16,0.10), "fov":38.0 + wide*1.5, "up":Vector3.UP}
-		if subject.name == "drummer":
-			# Photograph the raised kit from its open flank, above the front line.
-			p["pos"] = center + Vector3(3.5+0.65*orbit, 2.78+travel*.44, 3.85+travel*.63+wide)
-			p["look"] = center + Vector3(0,1.68,0.37)
-		elif subject.name in ["keys","bass"]:
-			var flank := 1.0 if subject.name == "keys" else -1.0
-			p["pos"] = center + Vector3(flank*(1.3+0.7*orbit),1.85+travel*.51,4.65+travel*1.42+wide)
-	var k := 1.0 - exp(-dt * (1.5 if live else 2.1))
-	_pos = _pos.lerp(p["pos"], k)
-	_look = _look.lerp(p["look"], k)
-	_fov = lerpf(_fov, p["fov"], k)
-	_up = _up.lerp(p["up"], k).normalized()
-	_kick = maxf(0.0, _kick - dt * 6.0)
-	_apply(dt)
+	_update(dt)
 
 
-func _bus(n: String) -> Node:
-	return get_node_or_null("/root/" + n)
+func _update(dt: float, snap := false) -> void:
+	if camera == null:
+		return
+	var smooth := 1.0 - exp(-dt * 3.0)
+	_band_at = _band_at.lerp(_band_center(), 1.0 if dt == 0.0 else smooth)
+	var watched := subject.position if is_instance_valid(subject) else _band_at
+	_subject_at = _subject_at.lerp(watched, 1.0 if dt == 0.0 or _subject_at == Vector3.ZERO else 1.0 - exp(-dt * 4.0))
+	# 换视图时 dt 为 0：构图偏移（live_amount）必须继续平滑追过去，否则镜头会在切换那一帧弹一下。
+	live_amount = lerpf(live_amount, 1.0 if view == "stage" else 0.0, 1.0 if snap else 1.0 - exp(-dt * 2.0))
+	_kick = maxf(0.0, _kick - dt * 5.0)
+	var u: float
+	if _shot.has("period"):
+		u = 0.5 - 0.5 * cos(TAU * _t / float(_shot.period))
+	else:
+		u = clampf((Clock.beat - _shot_start) / _shot_beats, 0.0, 1.0)
+	var pose := _evaluate(_shot, u)
+	if _blend < 1.0:
+		_blend = minf(1.0, _blend + dt / (_blend_beats * Clock.beat_len))
+		var k := _blend * _blend * (3.0 - 2.0 * _blend)
+		pose = _mix(_from, pose, k)
+	_pose = pose
+	_apply(pose)
 
 
-func _apply(_dt: float) -> void:
-	var sh: float = _bus("G").shake
-	var off: Vector3 = Vector3(sin(_t * 41.0), cos(_t * 37.0), 0.0) * sh * 0.07
-	var swing := Vector3(sin(_t * 0.31) * 0.35, sin(_t * 0.23) * 0.12, 0.0) * sway
-	if view == "map":
-		swing *= 0.2
-	cam.global_position = _pos + swing + off
-	cam.look_at(_look + off * 0.5, _up)
-	var tgt_roll := sin(_t * 0.2) * 0.012 * sway + (0.015 if view == "stage" else 0.0)
-	_roll = lerpf(_roll, tgt_roll, 0.05)
-	cam.rotate_object_local(Vector3.BACK, _roll + sin(_t * 53.0) * sh * 0.01)
-	cam.fov = _fov - _bus("G").beat_pulse * 0.44 - _kick * 1.4
-	# The score occupies the right half of the screen. Compose the musician
-	# into the left of the same camera instead of covering the close-up.
-	var viewport_size := get_viewport().get_visible_rect().size
-	var half_width := _pos.distance_to(_look)*tan(deg_to_rad(cam.fov*.5))*viewport_size.aspect()
-	var offset := half_width*.56 if live else 0.0
-	cam.h_offset = lerpf(cam.h_offset,offset,1.0-exp(-_dt*4.2))
-
-
-## 屏幕点 → 面板平面（z=0）上的世界坐标。射线与平面平行时返回 null。
-func screen_to_plane(sp: Vector2, plane_z: float = 0.0) -> Variant:
-	var o := cam.project_ray_origin(sp)
-	var d := cam.project_ray_normal(sp)
-	if absf(d.z) < 0.0001:
-		return null
-	var s := (plane_z - o.z) / d.z
-	return o + d * s
-
-
-## 屏幕点 → 地面（y=0）上的世界坐标，地图视图用。
-func screen_to_floor(sp: Vector2) -> Variant:
-	var o := cam.project_ray_origin(sp)
-	var d := cam.project_ray_normal(sp)
-	if absf(d.y) < 0.0001:
-		return null
-	return o + d * (-o.y / d.y)
+func _apply(pose: Dictionary) -> void:
+	var pulse := G.beat_pulse
+	var handheld_az := 0.35 * sin(_t * 0.37) + 0.18 * sin(_t * 0.91 + 1.3)
+	var handheld_el := 0.22 * sin(_t * 0.53 + 0.4) + 0.10 * sin(_t * 1.17)
+	az = pose.az + handheld_az
+	el = pose.el + handheld_el
+	distance = pose.dist * (1.0 - 0.010 * pulse - 0.045 * _kick)
+	var fov: float = pose.fov - 1.2 * _kick - 0.4 * pulse
+	var a := deg_to_rad(az)
+	var e := deg_to_rad(el)
+	var target: Vector3 = pose.target
+	var offset := Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)) * distance
+	var shake := G.shake * 0.03
+	var jitter := Vector3(sin(_t * 47.0), cos(_t * 41.0), sin(_t * 37.0)) * shake
+	camera.fov = fov
+	camera.position = target + offset + jitter
+	camera.look_at(target, Vector3.UP)
+	# 瞄准点往下移，主体就在画面里往上走。
+	var lift := 2.0 * distance * tan(deg_to_rad(fov) * 0.5) * lerpf(TITLE_LIFT, LIVE_LIFT, live_amount)
+	camera.look_at(target - camera.basis.y * lift, Vector3.UP)
+	camera.rotate_object_local(Vector3.FORWARD, deg_to_rad(pose.roll + 0.25 * sin(_t * 0.43)))

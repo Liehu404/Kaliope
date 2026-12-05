@@ -77,7 +77,9 @@ func _init() -> void:
 	perf.set("t", note_t + 0.02)
 	perf.call("_press", "test", 0)
 	var hud: Control = perf.get("hud")
+	check(bool(hud.get("imported_chart")), "imported songs should use the shared score HUD in chart mode")
 	var row1: Rect2 = hud.call("row_rect", 1)
+	check(row1.has_area(), "the score HUD should lay out imported tracks on startup")
 	perf.set("t", note_t + 0.02)
 	var mb := InputEventMouseButton.new()
 	mb.button_index = MOUSE_BUTTON_LEFT
@@ -139,11 +141,23 @@ func _init() -> void:
 	check(main.get("performance") == null, "leaving imported play should clear performance")
 	check(main.get("imported_id") == "", "leaving imported play should clear imported_id")
 
+	main.call("_play_imported", id)
+	await process_frame
+	var completed: Node = main.get("performance")
+	check(completed != null, "the same imported song should reopen after leaving")
+	if completed != null:
+		completed.call("_finish")
+		check(main.get("performance") == null, "imported completion should clear performance")
+		check(main.get("stage").look == main.get("stage").results_look, "imported results should restore the results look")
+		check((main.get("actions_layer") as CanvasLayer).visible, "imported results should restore the title actions")
+		check(not main.get("rig").live, "imported results should stop live camera tracking")
+
 	print("failures: ", failures)
 	_cleanup_test_songs()
 	SongLibrary.delete(id)
 	DirAccess.remove_absolute(src)
 	main.queue_free()
+	await process_frame
 	quit(0 if failures.is_empty() else 1)
 
 

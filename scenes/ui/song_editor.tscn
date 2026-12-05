@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[node name="SongEditorLayout" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.039, 0.028, 0.114, 1)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="Toolbar" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+
+[node name="Status" type="VBoxContainer" parent="Layout"]
+layout_mode = 2
+
+[node name="Overview" type="Control" parent="Layout"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+
+[node name="Timeline" type="Control" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+mouse_default_cursor_shape = 3
+
+[node name="Transport" type="VBoxContainer" parent="Layout"]
+layout_mode = 2

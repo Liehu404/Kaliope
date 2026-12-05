@@ -15,8 +15,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var songs := SongLibrary.list()
 	if songs.is_empty():
-		_show_empty()
 		return
+	$EmptyLibrary.hide()
 	_open(str(songs[0]["id"]))
 
 
@@ -26,19 +26,3 @@ func _open(id: String) -> void:
 	editor = SongEditor.new()
 	add_child(editor)
 	editor.setup(id)
-
-
-func _show_empty() -> void:
-	var bg := ColorRect.new()
-	bg.color = G.INK
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var msg := Label.new()
-	msg.text = "还没有导入的歌曲\n回到主场景点「导入歌曲」"
-	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	msg.add_theme_font_override("font", G.font("cn"))
-	msg.add_theme_font_size_override("font_size", 34)
-	msg.add_theme_color_override("font_color", G.PAPER)
-	bg.add_child(msg)
-	msg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -39,26 +39,39 @@ func _initialize():
 			await process_frame
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
-	await create_timer(1.0).timeout
-	scene.call("_open_editor", "后来_-_刘若英")
-	await create_timer(2.0).timeout
+	await process_frame
+	var library := load("res://scripts/song/song_library.gd")
+	var id: String = library.make_id("标谱落点测试")
+	library.save_chart(id, {"length": 12.0, "bpm": 120.0, "lanes": [[], [], []]})
+	var audio := AudioStreamWAV.new()
+	audio.mix_rate = 22050
+	var samples := PackedByteArray()
+	samples.resize(audio.mix_rate * 12 * 2)
+	audio.data = samples
+	audio.save_to_wav(library.path_of(id) + "/audio.wav")
+	scene.call("_open_editor", id)
+	await process_frame
+	await process_frame
 	ed = scene.call("_find_editor")
 	if ed == null:
 		print("failures: editor did not open")
+		library.delete(id)
 		quit(1)
 		return
 	board = ed.get("_board")
 	ed.call("_set_bpm", "120")
-	var y = 262.0        # 第 2 条乐器轨（子轨 0）
+	var y: float = ed.call("_sub_mid", 1, 0)
 	print("snap=", ed.get("snap_label"), " span=", snappedf(ed.get("span"),0.01))
 	ed.call("seek", 1.5)
 	# 暂停：右键新建，落点 == 点击处蓝线的时间
-	for x in [400.0, 800.0, 1300.0, 1900.0]:
+	for fraction in [0.15, 0.35, 0.65, 0.9]:
+		var x := lerpf(float(ed.HEAD_W), board.size.x, fraction)
 		var exp = ed.call("_time_at", x, board.size.x)
 		_click(x, y)
 		var n = _last()
 		_chk(absf(float(n["t"]) - exp) < 0.002, "paused x=%d exp=%.3f got=%.3f" % [x, exp, n["t"]])
-	# 播放：在播放头右侧那段视窗里点
+	# 播放时换到空乐器轨，避免右键删掉暂停阶段加的音符。
+	y = ed.call("_sub_mid", 0, 0)
 	ed.call("play")
 	for i in 5:
 		await create_timer(0.4).timeout
@@ -71,11 +84,17 @@ func _initialize():
 		_chk(absf(float(n["t"]) - exp) < 0.02, "playing x=%d exp=%.3f got=%.3f" % [x, exp, n["t"]])
 	ed.call("pause")
 	# 吸附 1/8：落点在被点位置半格以内
+	y = ed.call("_sub_mid", 2, 0)
 	ed.set("snap_label", "1/8")
 	var exp2 = ed.call("_time_at", 1000.0, board.size.x)
 	_click(1000.0, y)
 	var n2 = _last()
 	print("1/8: click t=%.3f placed=%.3f" % [exp2, n2["t"]])
 	_chk(absf(float(n2["t"]) - exp2) <= 0.125 + 0.002, "1/8 snap within half grid")
+	_chk(is_equal_approx(float(n2["t"]), snappedf(float(n2["t"]), 0.25)), "1/8 snap should land on the grid")
+	ed.call("_back")
+	scene.queue_free()
+	await process_frame
+	library.delete(id)
 	print("failures: ", fails)
 	quit(0 if fails.is_empty() else 1)

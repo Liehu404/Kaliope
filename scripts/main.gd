@@ -1,41 +1,41 @@
-extends Node3D
-## 主场景：搭起 3D 舞台、相机、后处理，并驱动屏幕流程。
+extends Node
+## 主场景：连接舞台、镜头和界面，驱动演奏流程。
 
 const SongSeparate := preload("res://scripts/song/song_separate.gd")
 const PlayKeys := preload("res://scripts/core/play_keys.gd")
 const SongImport := preload("res://scripts/song/song_import.gd")
 const SongLibrary := preload("res://scripts/song/song_library.gd")
-# 显式引用 autoload 保证在测试（无 autoload）里也能静态解析
-const ClockScript := preload("res://scripts/core/clock.gd")
 
 const PerformanceScene := preload("res://scripts/game/performance.gd")
 const ChartPerformance := preload("res://scripts/game/chart_performance.gd")
 const SongEditor := preload("res://scripts/editor/song_editor.gd")
+const SongImportDialog := preload("res://scenes/ui/song_import.tscn")
 
 var performance: Node3D
-var imported_id := ""   # 非空时用 chart_performance 玩导入歌曲
-var overlay: CanvasLayer
-var menu := Control.new()
-var start_button := Button.new()
-var stage: Stage
-var rig: CamRig
-var post: Post
-var env: WorldEnvironment
+var imported_id := ""
+var _songs: Array
+
+@onready var stage: Stage = $Stage
+@onready var rig: CamRig = $CameraRig
+@onready var menu: Control = $TitleUI/TitleLayer/Menu
+@onready var actions_layer: CanvasLayer = $TitleUI/ActionsLayer
+@onready var song_box: OptionButton = $TitleUI/ActionsLayer/Actions/Songs
+@onready var start_button: Button = $TitleUI/TitleLayer/Menu/Start
+@onready var hint: Label = $TitleUI/TitleLayer/Menu/Hint
+@onready var _start_label := start_button.text
 
 
 func _ready() -> void:
 	get_window().title = "Kaliope"
 	_go_fullscreen()
-	_make_env()
-	stage = Stage.new()
-	add_child(stage)
-	rig = CamRig.new()
-	add_child(rig)
-	post = Post.new()
-	add_child(post)
-	_make_menu()
+	stage.rig = rig
+	start_button.pressed.connect(_start)
+	var actions := actions_layer.get_node("Actions")
+	actions.get_node("Import").pressed.connect(_pick_import)
+	actions.get_node("PlayImported").pressed.connect(_play_selected)
+	actions.get_node("ChartEditor").pressed.connect(_edit_selected)
 	_title()
-	_setup_title_buttons()
+	refresh_song_list()
 	var session := _bus("GameSession")
 	if session != null and str(session.get("start_imported")) != "":
 		var want: String = str(session.get("start_imported"))
@@ -86,60 +86,13 @@ func _title() -> void:
 	_bus("Clock").start_idle()
 	rig.set_view("title")
 	stage.set_performing(false)
+	stage.set_look(stage.title_look)
 	menu.show()
-	start_button.text = "开始演奏    ↵"
-	G.set_palette("title", true)
-	stage.show_poster("KALIOPE", "一首只有铺底的歌", "num")
-
-
-func _make_menu() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 65
-	add_child(layer)
-	layer.add_child(menu)
-	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	menu.add_child(start_button)
-	start_button.focus_mode = Control.FOCUS_NONE
-	start_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	start_button.anchor_top = 0.87
-	start_button.anchor_bottom = 0.87
-	start_button.offset_left = -175
-	start_button.offset_right = 175
-	start_button.offset_top = -42
-	start_button.offset_bottom = 42
-	start_button.add_theme_font_override("font", G.font("cn"))
-	start_button.add_theme_font_size_override("font_size", 38)
-	for state in ["normal", "hover", "pressed"]:
-		var style := StyleBoxFlat.new()
-		style.bg_color = G.GOLD if state == "hover" else G.PAPER
-		style.border_color = G.INK
-		style.set_border_width_all(4)
-		style.skew = Vector2(-0.15, 0)
-		style.shadow_color = G.INK
-		style.shadow_size = 1
-		style.shadow_offset = Vector2(7, 7) if state != "pressed" else Vector2(1, 1)
-		start_button.add_theme_stylebox_override(state, style)
-		var key := "font_color" if state == "normal" else "font_%s_color" % state
-		start_button.add_theme_color_override(key, G.INK)
-	start_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	start_button.pressed.connect(_start)
-	var hint := Label.new()
+	actions_layer.show()
+	start_button.text = _start_label
 	hint.text = PlayKeys.hint_builtin()
-	hint.name = "Hint"
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.add_theme_font_override("font", G.font("cn"))
-	hint.add_theme_font_size_override("font_size", 28)
-	hint.add_theme_color_override("font_color", G.PAPER)
-	hint.add_theme_color_override("font_outline_color", G.INK)
-	hint.add_theme_constant_override("outline_size", 7)
-	menu.add_child(hint)
-	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.offset_left = -540
-	hint.offset_right = 540
-	hint.offset_top = -89
-	hint.offset_bottom = -35
+	G.set_palette("title", true)
+	stage.show_poster(stage.title_text, stage.subtitle_text, "num")
 
 
 func _start() -> void:
@@ -149,6 +102,7 @@ func _start() -> void:
 		start_button.text = "谱面或伴奏缺失"
 		return
 	menu.hide()
+	actions_layer.hide()
 	performance = PerformanceScene.new()
 	add_child(performance)
 	performance.finished.connect(_finished)
@@ -167,25 +121,12 @@ func _finished(completeness: float, hits: int) -> void:
 	_end_play()
 	rig.set_view("results")
 	G.set_palette("results")
+	stage.set_look(stage.results_look)
 	stage.show_poster("%d%%" % roundi(completeness * 100), "主拍完成度  ·  合拍 %d 次" % hits, "num")
 	stage.poster_sub.show()
 	menu.show()
+	actions_layer.show()
 	start_button.text = "再演一次    ↵"
-
-
-func _make_env() -> void:
-	env = WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color("14102B")
-	e.glow_enabled = true
-	e.glow_intensity = 0.55
-	e.glow_strength = 1.0
-	e.glow_bloom = 0.08
-	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.environment = e
-	add_child(env)
 
 
 func _input(ev: InputEvent) -> void:
@@ -232,18 +173,13 @@ func _input(ev: InputEvent) -> void:
 ## ---------------------------- 导入歌曲 / 标谱 ----------------------------
 
 func _pick_import() -> void:
-	var dlg := FileDialog.new()
-	dlg.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	dlg.access = FileDialog.ACCESS_FILESYSTEM
-	dlg.title = "选择要导入的歌曲（wav / ogg / mp3）"
-	dlg.add_filter("*.wav,*.ogg,*.mp3", "音频文件")
-	dlg.use_native_dialog = false
-	dlg.size = Vector2i(1000, 680)
-	add_child(dlg)
-	dlg.popup_centered_ratio(0.8)
+	var dlg := SongImportDialog.instantiate() as FileDialog
+	dlg.canceled.connect(dlg.queue_free)
 	dlg.file_selected.connect(func(path: String):
 		dlg.queue_free()
 		_confirm_import(path))
+	add_child(dlg)
+	dlg.popup_centered_ratio(0.8)
 
 
 ## 第二步：填标题 / 艺术家再导入。FileDialog 里塞输入框会被文件列表盖住，分成两步更稳。
@@ -291,7 +227,7 @@ func _confirm_import(path: String) -> void:
 			return
 		var id: String = r.get("id", "")
 		SongSeparate.start_async(id)
-		_setup_title_buttons()
+		refresh_song_list(id)
 		_notice("已导入「%s」。分离在后台进行，可以先点「标谱」开始标。" % id)
 	)
 	dlg.canceled.connect(dlg.queue_free)
@@ -304,30 +240,26 @@ func _play_imported(id: String) -> void:
 		_notice("这首歌没有音频文件，请重新导入")
 		return
 	_end_play()
-	if overlay != null:
-		overlay.visible = false
+	actions_layer.hide()
 	menu.hide()
 	imported_id = id
 	var perf := ChartPerformance.new()
 	add_child(perf)
 	performance = perf
 	perf.finished.connect(_imported_finished)
-	if not await perf.start(rig, stage, chart, audio):
+	var started := await perf.start(rig, stage, chart, audio)
+	if performance != perf:
+		return
+	if not started:
+		_end_play()
 		_notice("这首歌的音频无法解码，请换一个文件重新导入")
 		_leave_imported()
 
 
-## 导入演奏退出（Esc / 失败 / 结束）后，把标题界面恢复成可用状态
+## 导入演奏退出或启动失败后恢复标题界面。
 func _leave_imported() -> void:
-	performance = null
 	imported_id = ""
-	_bus("Clock").load_builtin()
-	rig.set_view("title")
-	G.set_palette("title")
-	stage.show_poster("KALIOPE", "一首只有铺底的歌", "num")
-	menu.show()
-	start_button.text = "开始演奏    ↵"
-	_setup_title_buttons()
+	_title()
 
 
 func _bus(n: String) -> Node:
@@ -356,20 +288,19 @@ func _find_editor() -> Node:
 
 
 func _imported_finished(completeness: float, hits: int) -> void:
-	performance = null
 	var id := imported_id
+	performance = null
 	imported_id = ""
-	_bus("Clock").load_builtin()
 	rig.set_view("results")
 	G.set_palette("results")
+	stage.set_look(stage.results_look)
 	stage.show_poster("%d%%" % roundi(completeness * 100), "命中 %d 个音符" % hits, "num")
 	stage.poster_sub.show()
 	menu.show()
+	actions_layer.show()
 	start_button.text = "再演一次    ↵"
-	var h := menu.get_node_or_null("Hint")
-	if h != null:
-		(h as Label).text = PlayKeys.hint_imported()
-	_setup_title_buttons(id)
+	hint.text = PlayKeys.hint_imported()
+	refresh_song_list(id)
 
 
 func _open_editor(id: String) -> void:
@@ -381,88 +312,44 @@ func _open_editor(id: String) -> void:
 			_notice("还没有导入的歌曲，先点「导入歌曲」")
 			return
 		id = songs[0]["id"]
-	# 标谱器要盖在舞台和标题按钮上面，并且能拿到鼠标：隐藏标题菜单与 overlay
 	menu.hide()
-	if overlay != null:
-		overlay.visible = false
-	if _bus("G") != null:
-		_bus("G").set("editor_covering", true)
-	# 舞台被标谱器完全盖住：先关掉 3D 渲染，标谱器只留平面绘制，帧率顶到刷新率。
-	# 镜头对着空处，整个 3D 场景被视锥裁掉，不产生绘制调用。
-	if stage != null:
-		stage.visible = false
-	if rig != null:
-		rig.set("sway", 0.0)
-		rig.set_view("blank", true)
+	actions_layer.hide()
+	G.editor_covering = true
+	stage.set_editor_covered(true)
+	$Post.hide()
 	var ed := SongEditor.new()
 	add_child(ed)
 	ed.setup(id)
 	ed.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## 标谱器关闭后由 SongEditor 调用
+## 标谱器关闭后由 SongEditor 调用。
 func _editor_closed() -> void:
-	if _bus("G") != null:
-		_bus("G").set("editor_covering", false)
-	if stage != null:
-		stage.visible = true
-	if rig != null:
-		rig.set("sway", 1.0)
-		rig.set_view("title", true)
-	_setup_title_buttons()
-	if overlay != null:
-		overlay.visible = true
+	G.editor_covering = false
+	stage.set_editor_covered(false)
+	$Post.show()
+	actions_layer.show()
 	menu.show()
 
 
-func _setup_title_buttons(replay_id: String = "") -> void:
-	if overlay != null:
-		overlay.queue_free()
-	overlay = CanvasLayer.new()
-	overlay.layer = 64
-	add_child(overlay)
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	col.alignment = BoxContainer.ALIGNMENT_END
-	col.add_theme_constant_override("separation", 10)
-	overlay.add_child(col)
-
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 14)
-	col.add_child(row)
-
-	var songs := SongLibrary.list()
-	var idx := 0
-	var song_box := OptionButton.new()
-	for s in songs:
-		song_box.add_item("%s" % s.get("title", s["id"]), idx)
-		idx += 1
-	if idx > 0:
-		row.add_child(song_box)
-
-	for spec in [
-		["导入歌曲", func(): _pick_import()],
-		["游玩导入的歌", func():
-			_play_index(songs, song_box.selected)],
-		["标谱", func():
-			var sel := song_box.selected if song_box.get_item_count() > 0 else -1
-			if sel >= 0:
-				_open_editor(str(songs[sel]["id"]))],
-	]:
-		var b := Button.new()
-		b.text = spec[0]
-		b.add_theme_font_override("font", G.font("cn"))
-		b.add_theme_font_size_override("font_size", 22)
-		b.pressed.connect(spec[1])
-		row.add_child(b)
+func refresh_song_list(selected_id := "") -> void:
+	if selected_id.is_empty() and song_box.selected >= 0:
+		selected_id = str(_songs[song_box.selected]["id"])
+	_songs = SongLibrary.list()
+	song_box.clear()
+	for song: Dictionary in _songs:
+		song_box.add_item(str(song.get("title", song["id"])))
+		if str(song["id"]) == selected_id:
+			song_box.select(song_box.item_count - 1)
+	song_box.visible = not _songs.is_empty()
 
 
-func _play_index(songs: Array, i: int) -> void:
-	if songs.is_empty():
+func _play_selected() -> void:
+	if song_box.selected < 0:
 		_notice("还没有导入的歌曲，先点「导入歌曲」")
 		return
-	if i < 0 or i >= songs.size():
-		_notice("先在左边的下拉框里选一首歌")
-		return
-	_play_imported(str(songs[i]["id"]))
+	_play_imported(str(_songs[song_box.selected]["id"]))
+
+
+func _edit_selected() -> void:
+	_open_editor(str(_songs[song_box.selected]["id"]) if song_box.selected >= 0 else "")

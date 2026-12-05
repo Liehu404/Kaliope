@@ -49,7 +49,7 @@ func _init() -> void:
 	await process_frame
 	var ed: Node = main.call("_find_editor")
 	check(ed != null, "editor did not open")
-	check(main.get("overlay") == null or not (main.get("overlay") as CanvasLayer).visible,
+	check(not (main.get("actions_layer") as CanvasLayer).visible,
 		"title overlay should be hidden while editing")
 	check(not (main.get("menu") as Control).visible, "title menu should be hidden while editing")
 	if ed == null:
@@ -172,7 +172,7 @@ func _init() -> void:
 	ed.call("_unhandled_key_input", esc)
 	await process_frame
 	check(main.call("_find_editor") == null, "Esc should close the editor")
-	check(main.get("overlay") == null or (main.get("overlay") as CanvasLayer).visible,
+	check((main.get("actions_layer") as CanvasLayer).visible,
 		"title overlay should be visible again after closing")
 	check((main.get("menu") as Control).visible, "title menu should be visible again after closing")
 
@@ -181,6 +181,7 @@ func _init() -> void:
 	SongLibrary.delete(id)
 	DirAccess.remove_absolute(src)
 	main.queue_free()
+	await process_frame
 	quit(0 if failures.is_empty() else 1)
 
 
