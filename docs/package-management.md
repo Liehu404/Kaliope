@@ -24,7 +24,9 @@
 | 同预设，排除旧版乐句和过门音频 | 11,901,312 | 11.35 |
 | 体积差 | 3,387,716 | 3.23 |
 
-两次测量都排除了本地与第三方编辑器插件、测试和离线工具。11.35 MiB 的包从空目录加载，内置伴奏和 104 个现场声部资源均能加载。发行包的字体验收仍有待处理，见下文。
+两次测量都排除了本地与第三方编辑器插件、测试和离线工具。11.35 MiB 的包从空目录加载，内置伴奏和 104 个现场声部资源均能加载。当时的发行包尚未通过字体验收。
+
+2026-12-06 使用 Godot 4.7.2 重新导出融合版本。原过滤口径为 41,832,264 字节（39.89 MiB），新增运行资源包括奶蛙蒙皮、舞台材质和节拍贴图。进一步排除旧乐队模型及其建模预览后为 20,622,848 字节（19.67 MiB）。
 
 以 **15 MiB** 作为首个桌面基础 PCK 的容量目标。同口径比上一个已验收 PCK **增加超过 1 MiB 或 10%** 时，在变更记录写明新增资源、玩法用途和体积差。新增内置曲目、语言或平台版本时，先更新预算和基线。
 
@@ -38,6 +40,7 @@
 | `audio/bed.ogg`、`audio/samples/` | 保留铺底和采样。采样缓存按名称动态查找 OGG 和 WAV，缩包前核对现有模式的样本名 |
 | `audio/phrases/`、`audio/live/vamp_*.wav` | 保留在仓库供旧版复现。当前发行候选可排除这两组资源，启用旧玩法时重新核对依赖 |
 | `docs/`、`tests/`、`tools/`、`third_party/`、本地 `addons/` | 开发和编辑器材料。正式预设按路径排除，插件许可留在仓库 |
+| `assets/band/figures/`、`assets/band/gear/`、`assets/band/*.glb` | 旧乐队模型、建模源和预览。保存在仓库，当前候选包排除这三类文件 |
 | 导入歌曲和本地设置 | 运行时写入 `user://songs/`、`user://settings.cfg`，与发行资源分开存放 |
 
 以“导出项目内所有资源”加路径排除作为初始预设，便于覆盖按 ID 拼接路径的音频。使用“导出选定场景及其依赖”时，另行加入动态资源并验证包内清单。JSON 包含过滤器用于原始文件读取，不能替代对已导入资源的路径验证。 [Godot 4.7 导出资源与过滤器](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html)
@@ -48,12 +51,12 @@
 
 ```text
 Include: data/*.json
-Exclude: docs/*,tests/*,tools/*,third_party/*,addons/*,audio/phrases/*,audio/live/vamp_*.wav
+Exclude: docs/*,tests/*,tools/*,third_party/*,addons/*,audio/phrases/*,audio/live/vamp_*.wav,assets/band/figures/*,assets/band/gear/*,assets/band/*.glb
 ```
 
-**已复现的字体问题。** 当前 [G.font()](../scripts/core/g.gd) 用 `FontFile.load_dynamic_font()` 直接读取两份 `.ttf`。PCK 中的字体经导入后能由 `ResourceLoader` 访问，原始文件路径用 `FileAccess` 读取会报错。审计时把 `assets/fonts/*.ttf` 加进 Include，问题仍能复现。首个正式发行包采用 Godot 导入后的字体资源，并复验舞台大字、动态总谱中文和数字、导入界面及导入歌名的字形回退。 [Godot 4.7 FontFile](https://docs.godotengine.org/en/4.7/classes/class_fontfile.html)
+**字体。** 标题、谱面和标谱器直接预载 Godot 导入的字体与 `chinese.tres`，发行包按资源路径加载。验收覆盖舞台大字、动态总谱、导入界面及导入歌名。见 [G.font()](../scripts/core/g.gd)。
 
-**导入曲目的音效检查。** 当前三轨判定请求 `kick`、`snare`、`hat`，现有文件名为 `drum_kick.ogg`、`drum_snare.ogg`、`drum_hat.ogg`。发行验收中单独检查命中提示音，按代码和资源实际使用的名称核对。见 [三轨演奏](../scripts/game/chart_performance.gd) 与 [采样加载](../scripts/core/sfx.gd)。
+**导入曲目的音效检查。** 鼓使用 `audio/samples/` 的底鼓、军鼓和踩镲，贝斯及键盘动作使用 `audio/live/` 的对应音高。只补音符片段的路径和采样补声的路径均要验证。见 [三轨演奏](../scripts/game/chart_performance.gd)。
 
 ## 新增和优化资源
 

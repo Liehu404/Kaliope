@@ -2,12 +2,36 @@
 
 [ext_resource type="Script" path="res://scripts/game/cam_rig.gd" id="1_txy7i"]
 
+[ext_resource type="Shader" path="res://shaders/stage_print.gdshader" id="print_shader"]
+[ext_resource type="Script" path="res://scripts/render/stage_print_finish.gd" id="print_finish"]
+
+[sub_resource type="ShaderMaterial" id="PrintedScene"]
+render_priority = -128
+shader = ExtResource("print_shader")
+
+[sub_resource type="QuadMesh" id="PrintQuad"]
+size = Vector2(2, 2)
+
+[sub_resource type="CompositorEffect" id="HDRFinish"]
+script = ExtResource("print_finish")
+
+[sub_resource type="Compositor" id="PrintPipeline"]
+compositor_effects = Array[CompositorEffect]([SubResource("HDRFinish")])
+
 [node name="CameraRig" type="Node"]
 script = ExtResource("1_txy7i")
 
 [node name="Camera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.99, 0.14, 0, -0.14, 0.99, 0, 2.2, 10)
 current = true
+compositor = SubResource("PrintPipeline")
 fov = 36.0
 near = 0.2
 far = 80.0
+
+[node name="StagePrint" type="MeshInstance3D" parent="Camera"]
+cast_shadow = 0
+extra_cull_margin = 128.0
+ignore_occlusion_culling = true
+mesh = SubResource("PrintQuad")
+material_override = SubResource("PrintedScene")

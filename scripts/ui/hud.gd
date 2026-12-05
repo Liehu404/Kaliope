@@ -1,23 +1,16 @@
 @tool
 class_name Hud
 extends Control
-## 现场演奏界面。画面下方悬浮一块毛玻璃总谱坞，十条轨道里同一时刻只展开五条，
-## 正在操作的那条放大。其余五条缩成坞左上的小圆点，仍然可以点、可以按数字键。
-## 音符从右向左滚进每行判定线上的圆形键：圆点是点按，带头的胶囊是按住，金色菱形是主拍。
-## 坞上方是空格提示牌、操作图例和连击，左上角是段落卡。
+## 一张切角谱纸承载提示、五条活动声部和节拍标线。折叠声部保留数字入口。
 
 const Palette := preload("res://scripts/core/g.gd")
 const UI := preload("res://scripts/ui/ui_kit.gd")
 const Slots := preload("res://scripts/ui/hud_slots.gd")
 const Fx := preload("res://scripts/ui/hud_fx.gd")
-const INK := Palette.INK
-const PAPER := Palette.PAPER
-const GOLD := Palette.GOLD
-const GRAY := Palette.GRAY
-const MUTED := Color("B3A9D3")
-const INDIGO := Color("22194F")
-const ROW_A := Color("0A071D")
-const ROW_B := Color("22194F")
+const INK := UI.INK
+const PAPER := UI.PAPER
+const ACID := UI.ACID
+const MUTED := Color(PAPER, 0.66)
 
 const PREVIEW_SCORE := preload("res://data/live_score.json")
 const BUILTIN_SONG := preload("res://data/song.json")
@@ -39,14 +32,13 @@ const LABEL_W := 232.0
 const LANE_INSET := 18.0
 const DOT_D := 26.0
 const DOT_GAP := 8.0
-const CHIP_H := 56.0
-const CARD_GAP := 16.0
+const CHIP_H := 57.0
 const PAST := 1.0
 const AHEAD := 6.0
-const LATE := 0.30
 const HOLD_MIN := 0.7
 const APPROACH := 1.5
 const LEGEND_BARS := 4
+const PERFECT_WINDOW := 0.07
 
 @export var imported_chart := false
 
@@ -62,6 +54,8 @@ var hits := 0
 var guide_lane := -1
 var guide_beat := INF
 var held_lanes := {}
+var early_window := 0.24
+var late_window := 0.30
 var combo := 0:
 	set(value):
 		if value > combo:
@@ -71,7 +65,7 @@ var slots := Slots.new()
 var fx := Fx.new()
 
 var _judge_text := ""
-var _judge_color := Color.WHITE
+var _judge_color := PAPER
 var _time := 0.0
 var _pop := 0.0
 var _energy := PackedFloat32Array()
@@ -92,13 +86,7 @@ var _section_rect := Rect2()
 var _prompt_rect := Rect2()
 var _stats_rect := Rect2()
 var _legend_rect := Rect2()
-
-@onready var _dock_panel: Control = $Dock
-@onready var _section_panel: Control = $SectionCard
-@onready var _prompt_panel: Control = $PromptCard
-@onready var _stats_panel: Control = $StatsCard
-@onready var _legend_panel: Control = $LegendCard
-
+var _paper_edge := PackedVector2Array()
 
 func setup(rows: Array, marks: Array[Dictionary], peaks: Array) -> void:
 	tracks = rows
@@ -137,7 +125,7 @@ func _ready() -> void:
 
 func set_judge(text: String, color: Color) -> void:
 	_judge_text = text
-	_judge_color = color
+	_judge_color = ACID if text == "PERFECT" else UI.fade(PAPER, color.a)
 
 
 ## 一次起音。landed 表示命中了谱面上的一个新音符，offset 是命中时刻减去音符时刻（秒）。
@@ -148,23 +136,23 @@ func strike(lane: int, landed: bool, offset := 0.0) -> void:
 	slots.note_strike(lane, _time)
 	var c := judge_center(lane)
 	var rad := _judge_radius(lane)
-	fx.burst(c, colors[lane], rad, landed)
+	fx.burst(c, ACID if landed else PAPER, rad, landed)
 	if landed:
 		combo += 1
 		if imported_chart:
 			return
-		var perfect := absf(offset) < 0.07
+		var perfect := absf(offset) < PERFECT_WINDOW
 		fx.pop(c + Vector2(rad + 14.0, 0.0), "PERFECT" if perfect else "GOOD",
-			GOLD if perfect else PAPER, 24 if perfect else 20)
+			ACID if perfect else PAPER, 24 if perfect else 20)
 
 
 ## 主拍漏掉了。连击清零，在对应的判定键上浮出灰色的 MISS。
-func miss(lane: int) -> void:
+func miss(lane: int, label := "MISS") -> void:
 	# 只有玩家正在演奏、或者刚断掉一串连击时才提示。纯听歌时每个主拍都弹字会很吵。
 	var engaged := combo > 0 or _time - slots.last_strike_t < 6.0
 	combo = 0
 	if engaged and lane >= 0 and lane < slots.n and slots.vis[lane] > 0.5:
-		fx.pop(judge_center(lane) + Vector2(_judge_radius(lane) + 14.0, 0.0), "MISS", UI.fade(GRAY, 0.95), 18)
+		fx.pop(judge_center(lane) + Vector2(_judge_radius(lane) + 14.0, 0.0), label, UI.fade(PAPER, 0.75), 18)
 
 
 func select_pad(device: int, lane: int) -> void:
@@ -198,8 +186,6 @@ func _process(dt: float) -> void:
 	var want := 1.0 if (bar <= LEGEND_BARS or hover) else 0.0
 	_legend_a = lerpf(_legend_a, want, 1.0 - exp(-dt * (6.0 if want > _legend_a else 1.6)))
 	_layout()
-	_legend_panel.modulate.a = _legend_a
-	_legend_panel.visible = _legend_a > 0.02
 	queue_redraw()
 
 
@@ -207,28 +193,27 @@ func _process(dt: float) -> void:
 # 版面
 # ---------------------------------------------------------------------------
 
-func _place(panel: Control, rect: Rect2) -> void:
-	var p := float(panel.get("pad"))
-	panel.position = rect.position - Vector2(p, p)
-	panel.size = rect.size + Vector2(p, p) * 2.0
-
-
 func _layout() -> void:
 	var w := size.x
 	var h := size.y
 	var dw := minf(DOCK_MAX_W, w - 2.0 * DOCK_SIDE)
-	_dock = Rect2((w - dw) * 0.5, h - DOCK_BOTTOM - DOCK_H, dw, DOCK_H)
-	_place(_dock_panel, _dock)
-	_section_rect = Rect2(48.0, 40.0, 296.0, 88.0)
-	_place(_section_panel, _section_rect)
-	_stats_rect = Rect2(w - 48.0 - 296.0, 40.0, 296.0, 88.0)
-	_place(_stats_panel, _stats_rect)
-	var above := _dock.position.y - CARD_GAP
-	_prompt_rect = Rect2(_dock.position.x, above - CHIP_H, 360.0, CHIP_H)
-	_place(_prompt_panel, _prompt_rect)
-	var lw := minf(700.0, _dock.size.x - 360.0 - 2.0 * CARD_GAP - 40.0)
-	_legend_rect = Rect2(_dock.end.x - lw, above - 48.0, lw, 48.0)
-	_place(_legend_panel, _legend_rect)
+	var rise := 16.0 * pow(1.0 - minf(_time / 0.28, 1.0), 2.0)
+	_dock = Rect2((w - dw) * 0.5, h - DOCK_BOTTOM - DOCK_H + rise, dw, DOCK_H)
+	_section_rect = Rect2(52.0, 42.0, 238.0, 86.0)
+	_stats_rect = Rect2(w - 52.0 - 272.0, 42.0, 272.0, 86.0)
+	_prompt_rect = Rect2(_dock.position.x + 24.0, _dock.position.y - CHIP_H + 8.0, 393.0, CHIP_H)
+	var lw := minf(750.0, _dock.size.x - 450.0)
+	_legend_rect = Rect2(_dock.end.x - lw - 21.0, _dock.position.y - 43.0, lw, 39.0)
+	var a := _dock.position
+	var b := _dock.end
+	var tab := _prompt_rect.position
+	_paper_edge = PackedVector2Array([
+		a + Vector2(0.0, 30.0), tab + Vector2(24.0, 0.0),
+		Vector2(_prompt_rect.end.x - 50.0, tab.y), Vector2(_prompt_rect.end.x + 8.0, a.y),
+		Vector2(b.x - 28.0, a.y), Vector2(b.x, a.y + 24.0),
+		b - Vector2(0.0, 38.0), b - Vector2(42.0, 0.0), Vector2(a.x + 22.0, b.y),
+		Vector2(a.x, b.y - 22.0),
+	])
 
 	_lane_left = _dock.position.x + PAD_X + LABEL_W
 	_lane_right = _dock.end.x - PAD_X - LANE_INSET
@@ -283,11 +268,13 @@ func row_rect(index: int) -> Rect2:
 
 
 func on_score(pos: Vector2) -> bool:
-	return _dock.has_point(pos)
+	return Geometry2D.is_point_in_polygon(pos, _paper_edge)
 
 
 ## 鼠标位置对应的轨道：展开的行，或者折叠的小圆点。
 func lane_at(pos: Vector2) -> int:
+	if guide_lane >= 0 and guide_lane < slots.n and _prompt_rect.has_point(pos) and on_score(pos):
+		return guide_lane
 	for i in slots.n:
 		if slots.vis[i] > 0.5 and _rows[i].has_point(pos):
 			return i
@@ -308,6 +295,7 @@ func _key_name(i: int) -> String:
 func _draw() -> void:
 	if tracks.is_empty():
 		return
+	_draw_shell()
 	_draw_header()
 	for i in slots.n:
 		_draw_row_bed(i)
@@ -322,6 +310,14 @@ func _draw() -> void:
 	fx.draw(self, _f_num)
 
 
+func _draw_shell() -> void:
+	UI.polygon(self, _paper_edge, UI.fade(INK, 0.955), UI.fade(PAPER, 0.32), 1.5)
+	var foot := _dock.end
+	draw_line(foot + Vector2(-45.0, -3.0), foot + Vector2(-5.0, -39.0), UI.fade(ACID, 0.63), 2.2, true)
+	draw_line(_paper_edge[1] + Vector2(0.0, 2.0), _paper_edge[2] + Vector2(0.0, 2.0),
+		UI.fade(ACID, 0.23 + _pulse() * 0.52), 2.0, true)
+
+
 func _draw_header() -> void:
 	var hy := _header_y
 	var left := _dock.position.x + PAD_X
@@ -334,16 +330,15 @@ func _draw_header() -> void:
 		var a := 1.0 - slots.vis[i]
 		if a < 0.03:
 			continue
-		var col := colors[i]
+		var col := ACID if i == guide_lane else PAPER
 		var c := _dot_center(i)
 		var ahead := Slots.next_distance(tracks[i].events, starts[i], beat)
 		var soon := clampf(1.0 - ahead / 2.0, 0.0, 1.0) if ahead < 2.0 else 0.0
 		var en := _energy[i]
 		var hover := c.distance_to(mouse) <= DOT_D * 0.75
 		var r := DOT_D * 0.5 * (1.0 + 0.14 * float(hover) + 0.16 * en)
-		UI.disc(self, c, r + 4.0, UI.fade(col, (0.16 * soon + 0.30 * en) * a))
-		UI.disc(self, c, r, UI.fade(ROW_B.lerp(col, 0.20 + 0.5 * en + 0.2 * float(hover)), 0.92 * a))
-		UI.ring(self, c, r, UI.fade(col, (0.42 + 0.5 * soon) * a), 2.0)
+		UI.tag(self, Rect2(c - Vector2.ONE * r, Vector2.ONE * r * 2.0), UI.fade(col, (0.08 + 0.32 * en) * a), 7.0,
+			UI.fade(col, (0.38 + 0.50 * soon) * a), 1.3)
 		UI.text(self, _f_num, _key_name(i), c, 14, UI.fade(PAPER, a), 1)
 	# 标尺：小节号和拍点。
 	for tick in range(ceili(beat - PAST), floori(beat + AHEAD) + 1):
@@ -358,7 +353,7 @@ func _draw_header() -> void:
 		else:
 			UI.disc(self, Vector2(x, hy), 1.7, UI.fade(PAPER, 0.30 * edge))
 	var pulse := _pulse()
-	UI.diamond(self, Vector2(_mark, hy), 7.5 + 2.5 * pulse, GOLD)
+	UI.diamond(self, Vector2(_mark, hy), 7.5 + 2.5 * pulse, ACID)
 
 
 func _draw_row_bed(i: int) -> void:
@@ -366,19 +361,19 @@ func _draw_row_bed(i: int) -> void:
 	var vis := slots.vis[i]
 	if vis < 0.02 or row.size.y < 3.0:
 		return
-	var col := colors[i]
+	var col := ACID if i == guide_lane else PAPER
 	var g := slots.grow[i]
 	var en := _energy[i]
 	var held := held_lanes.has(i)
 	var hover := vis > 0.5 and row.has_point(get_local_mouse_position())
-	var fill := (ROW_A if i % 2 == 0 else ROW_B).lerp(col, 0.07 + 0.09 * g + 0.14 * en + (0.10 if held else 0.0))
-	if hover:
-		fill = fill.lerp(PAPER, 0.08)
-	fill.a = (0.50 + 0.12 * g) * vis
-	var rad := minf(UI.RADIUS_S, row.size.y * 0.5)
-	UI.box(self, row, fill, rad)
-	if g > 0.02:
-		UI.box(self, row, Color(0, 0, 0, 0), rad, UI.fade(col, 0.34 * g * vis), 2)
+	var line := UI.fade(PAPER, (0.15 + 0.14 * g) * vis)
+	draw_line(Vector2(row.position.x + 10.0, row.end.y), Vector2(row.end.x - 12.0, row.end.y), line, 1.0, true)
+	if g > 0.01 or en > 0.01 or hover:
+		var glow := (0.076 * g + 0.13 * en + (0.07 if held or hover else 0.0)) * vis
+		UI.tag(self, row, UI.fade(col, glow), minf(15.0, row.size.y * 0.37))
+		var y := row.get_center().y
+		draw_line(Vector2(row.position.x + 6, y + 7), Vector2(row.position.x + 12, y - 7),
+			UI.fade(col, (0.4 + 0.52 * en) * g), 2.7, true)
 	# 拍线。
 	var top := row.position.y + minf(6.0, row.size.y * 0.2)
 	var hh := row.size.y - 2.0 * minf(6.0, row.size.y * 0.2)
@@ -391,15 +386,17 @@ func _draw_row_bed(i: int) -> void:
 
 
 func _draw_judge_line() -> void:
-	var r := Rect2(_mark - 6.0, _rows_top - 2.0, 12.0, _rows_bottom - _rows_top + 4.0)
-	UI.box(self, r, UI.fade(GOLD, 0.07))
-	UI.box(self, Rect2(_mark - 1.5, r.position.y, 3.0, r.size.y), UI.fade(GOLD, 0.34))
+	var pulse := _pulse()
+	draw_line(Vector2(_mark, _rows_top), Vector2(_mark, _rows_bottom), UI.fade(ACID, 0.36 + pulse * 0.42), 2.2, true)
+	for y: float in [_rows_top + 5.0, _rows_bottom - 5.0]:
+		var arm := 6.2 + pulse * 2.5
+		draw_line(Vector2(_mark - arm, y + 4), Vector2(_mark + arm, y - 4), UI.fade(ACID, 0.86), 1.5, true)
 
 
 ## 第一个还没被弹的音符。返回 {} 表示近期没有。
 func _next_event(lane: int) -> Dictionary:
 	var events: Array = tracks[lane].events
-	var cutoff := beat - LATE / _beat_len()
+	var cutoff := beat - late_window / _beat_len()
 	var i := starts[lane]
 	while i < events.size():
 		var e: Dictionary = events[i]
@@ -409,25 +406,14 @@ func _next_event(lane: int) -> Dictionary:
 	return {}
 
 
-## 动作 1/2/3 给不同的色调偏移，让同轨不同动作一眼可分
-func _act_tint(base: Color, sub: int) -> Color:
-	match sub:
-		1:
-			return base.lerp(Color(1.0, 0.92, 0.55), 0.45)   # 偏金
-		2:
-			return base.lerp(Color(1.0, 0.60, 0.85), 0.45)   # 偏粉
-		_:
-			return base
-
-
 func _hint(lane: int, next: Dictionary) -> Array:
 	if held_lanes.has(lane):
 		return ["松开收音", MUTED]
 	if next.is_empty() or float(next.event.beat) - beat > AHEAD:
 		return ["自由补奏", MUTED]
 	if next.event.get("guide", false):
-		return ["跟主拍", GOLD]
-	if float(next.event.length) >= HOLD_MIN:
+		return ["跟主拍", ACID]
+	if _is_hold(next.event):
 		return ["按住", PAPER]
 	return ["点按", PAPER]
 
@@ -437,7 +423,7 @@ func _draw_row(i: int) -> void:
 	var vis := slots.vis[i]
 	if vis < 0.02 or row.size.y < 6.0:
 		return
-	var col := colors[i]
+	var col := ACID if i == guide_lane else PAPER
 	var g := slots.grow[i]
 	var held := held_lanes.has(i)
 	var cy := row.get_center().y
@@ -445,26 +431,51 @@ func _draw_row(i: int) -> void:
 	var next := _next_event(i)
 	# 左侧：色条、乐器名和一句动作提示。
 	var lsize := int(clampf(row.size.y * 0.55, 11.0, 30.0))
-	var lx := row.position.x + 26.0
-	UI.box(self, Rect2(row.position.x + 10.0, cy - row.size.y * 0.21, 4.0, row.size.y * 0.42), UI.fade(col, vis))
-	UI.text(self, _f_cn, str(tracks[i].label), Vector2(lx, cy - 11.0 * g), lsize, UI.fade(col, vis))
-	# 动作键位提示（如 鼓 → "1 2 3"），让玩家知道这条轨按哪些键
-	if tracks[i].has("key_hint") and str(tracks[i].key_hint) != "":
-		UI.text(self, _f_num, "键 " + str(tracks[i].key_hint), Vector2(lx, cy + 34.0 * g), 13, UI.fade(col, 0.7 * vis))
-	if g > 0.05:
+	var lx := row.position.x + 38.0
+	_voice_mark(str(tracks[i].id), Vector2(row.position.x + 18.0, cy), UI.fade(col, 0.86 * vis))
+	var key_hint := str(tracks[i].get("key_hint", ""))
+	var has_action_keys := imported_chart and key_hint != ""
+	UI.text(self, _f_cn, str(tracks[i].label), Vector2(lx, cy - (10.0 if has_action_keys else 11.0 * g)),
+		mini(lsize, 23) if has_action_keys else lsize, UI.fade(col, vis))
+	if has_action_keys:
+		UI.text(self, _f_cn, "键 " + key_hint, Vector2(lx, cy + 12.0), 15, UI.fade(col, 0.75 * vis))
+	elif g > 0.05:
 		var hint := _hint(i, next)
 		UI.text(self, _f_cn, hint[0], Vector2(lx, cy + 19.0 * g), 16, UI.fade(hint[1], g * vis))
 	for device in _pads:
 		if _pads[device] == i:
-			UI.text(self, _f_num, "P%d" % (int(device) + 1), Vector2(_lane_left - 34.0, cy), 15, UI.fade(GOLD, vis))
+			UI.text(self, _f_num, "P%d" % (int(device) + 1), Vector2(_lane_left - 34.0, cy), 15, UI.fade(ACID, vis))
 			break
 	_draw_notes(i, row, rad, vis, g, next)
 	_draw_judge_key(i, rad, cy, vis, g, held, next)
 
 
+func _voice_mark(id: String, p: Vector2, col: Color) -> void:
+	match id:
+		"guitar", "harp", "bow":
+			UI.slashes(self, p - Vector2(8.0, -6.0), 3, 5.0, 12.0, col)
+		"bass":
+			for y in [-3.2, 3.2]:
+				draw_line(p + Vector2(-8.0, y), p + Vector2(8.0, y), col, 1.7, true)
+		"keys", "marimba", "chords":
+			for i in 4:
+				var d := 5.0 + float((i + 1) % 3) * 2.5
+				draw_line(p + Vector2(i * 4.0 - 6.0, d * 0.5), p + Vector2(i * 4.0 - 6.0, -d * 0.5), col, 1.8, true)
+		"drums", "drummer", "shaker":
+			UI.polygon(self, PackedVector2Array([p + Vector2(0, -7), p + Vector2(8, 6), p + Vector2(-8, 6)]),
+				Color.TRANSPARENT, col, 1.6)
+		_:
+			UI.diamond(self, p, 5.3, col)
+
+
+func _is_hold(event: Dictionary) -> bool:
+	var length := float(event["length"])
+	return length > 0.0 if imported_chart else length >= HOLD_MIN
+
+
 func _draw_notes(lane: int, row: Rect2, rad: float, vis: float, g: float, next: Dictionary) -> void:
 	var cy := row.get_center().y
-	var col := colors[lane]
+	var col := ACID if lane == guide_lane else PAPER
 	var events: Array = tracks[lane].events
 	var bl := _beat_len()
 	var tap_r := rad * 0.58
@@ -472,7 +483,7 @@ func _draw_notes(lane: int, row: Rect2, rad: float, vis: float, g: float, next: 
 	while index > 0 and float(events[index - 1].beat) + float(events[index - 1].length) >= beat - PAST:
 		index -= 1
 	var upcoming_hold := false
-	if next.has("index") and float(next.event.length) >= HOLD_MIN and not next.event.get("guide", false):
+	if next.has("index") and _is_hold(next.event) and not next.event.get("guide", false):
 		upcoming_hold = float(next.event.beat) - beat < 3.0
 	while index < events.size():
 		var e: Dictionary = events[index]
@@ -487,14 +498,14 @@ func _draw_notes(lane: int, row: Rect2, rad: float, vis: float, g: float, next: 
 			continue
 		var struck := played[lane].has(index)
 		var is_guide: bool = e.get("guide", false)
-		var is_hold := length >= HOLD_MIN
-		var missed := not struck and (beat - at) > LATE / bl
+		var is_hold := _is_hold(e)
+		var missed := not struck and (beat - at) > late_window / bl
 		var tint := col
 		if is_guide:
-			tint = col.lerp(GOLD, 0.30)
+			tint = col.lerp(ACID, 0.30)
 		var a := vis
 		if missed:
-			tint = GRAY
+			tint = MUTED
 			a *= 0.40
 		var edge := clampf(minf(head - _lane_left, _lane_right - head) / 40.0, 0.0, 1.0)
 		var sounding := struck and held_lanes.has(lane) and at <= beat and beat <= at + length
@@ -508,31 +519,31 @@ func _draw_notes(lane: int, row: Rect2, rad: float, vis: float, g: float, next: 
 				var body := Rect2(x0, cy - bh * 0.5, x1 - x0, bh)
 				# 胶囊伸出右边缘时整体淡出，而不是被切一刀。
 				var cut := 1.0 if tail <= _lane_right else 0.55
-				UI.box(self, body, UI.fade(tint, (0.55 if sounding else 0.22) * a * cut))
-				UI.box(self, body, Color(0, 0, 0, 0), -1.0, UI.fade(tint, 0.85 * a * cut), 2 if g > 0.3 else 1)
+				UI.tag(self, body, UI.fade(tint, (0.43 if sounding else 0.17) * a * cut), 6.0,
+					UI.fade(tint, 0.67 * a * cut), 1.4)
 			if tail <= _lane_right and tail >= _mark and not missed:
 				var s := tap_r * 1.15
-				UI.box(self, Rect2(tail - s * 0.5, cy - s * 0.5, s, s), UI.fade(tint.lerp(PAPER, 0.45), 0.95 * a), s * 0.28)
+				UI.tag(self, Rect2(tail - s * 0.5, cy - s * 0.5, s, s), UI.fade(tint, 0.95 * a), 3.8)
 		var consumed := struck and head < _mark - 2.0
 		if head >= _lane_left - tap_r and head <= _lane_right + tap_r and not (struck and not is_hold and at < beat - 0.03) and not consumed:
 			var pos := Vector2(head, cy)
 			if is_guide:
 				var d := tap_r * 1.55
-				UI.diamond(self, pos, d, UI.fade(GOLD, a * edge), UI.fade(INK, 0.45 * a * edge), 1)
+				UI.diamond(self, pos, d, UI.fade(ACID, a * edge), UI.fade(INK, 0.45 * a * edge), 1)
 				if d >= 17.0:
 					UI.text(self, _f_cn, "空格", pos, int(d * 0.64), UI.fade(INK, a * edge), 1)
 			else:
 				var r := tap_r * (1.18 if is_hold else 1.0)
-				# 动作不同 → 色调轻微不同，便于一眼区分
-				var sub := int(e.get("sub", 0))
-				var act_col := _act_tint(tint, sub)
-				UI.disc(self, pos, r, UI.fade(act_col, a * edge))
-				if not missed:
-					UI.disc(self, pos + Vector2(-r * 0.22, -r * 0.24), r * 0.42, UI.fade(PAPER, 0.50 * a * edge))
-				# 鼓面上写动作编号 1/2/3（够大才写，太小时只靠颜色）
-				if r >= 9.0 and not missed:
-					var num_col := Color.WHITE if int(e.get("sub", 0)) == 0 else INK
-					UI.text(self, _f_num, str(sub + 1), pos, int(r * 1.15), UI.fade(num_col, a * edge), 1)
+				if imported_chart and e.has("sub"):
+					r = maxf(r, 10.0)
+					UI.tag(self, Rect2(pos - Vector2.ONE * r, Vector2.ONE * r * 2.0),
+						UI.fade(tint, a * edge), r * 0.55)
+					UI.text(self, _f_num, str(PlayKeys.action_digit(lane, int(e["sub"]))),
+						pos, maxi(12, int(r * 1.22)), UI.fade(INK, a * edge), 1)
+				else:
+					UI.disc(self, pos, r, UI.fade(tint, a * edge))
+					if not missed:
+						UI.disc(self, pos, r * 0.28, UI.fade(INK, 0.78 * a * edge))
 				if is_hold and upcoming_hold and next.index == index and g > 0.4:
 					# 即将到来的按住音符：头部上方挂一枚小标签。
 					var tag_w := UI.width(_f_cn, "按住", 12) + 14.0
@@ -542,7 +553,7 @@ func _draw_notes(lane: int, row: Rect2, rad: float, vis: float, g: float, next: 
 
 
 func _draw_judge_key(lane: int, rad: float, cy: float, vis: float, g: float, held: bool, next: Dictionary) -> void:
-	var col := colors[lane]
+	var col := ACID if lane == guide_lane else PAPER
 	var en := _energy[lane]
 	var c := Vector2(_mark, cy)
 	# 接近圈：下一个音符临近时从外向判定键收缩，重合就是该按的时刻。
@@ -551,7 +562,7 @@ func _draw_judge_key(lane: int, rad: float, cy: float, vis: float, g: float, hel
 		if dist < APPROACH:
 			var k := clampf(dist / APPROACH, 0.0, 1.0)
 			var guide: bool = next.event.get("guide", false)
-			var rc := GOLD if guide else col
+			var rc := ACID if guide else col
 			UI.ring(self, c, rad + 3.0 + k * rad * (0.5 + 0.65 * g), UI.fade(rc, (1.0 - k) * 0.95 * vis), 2.2 + 1.0 * g)
 			if dist <= 0.0:
 				UI.disc(self, c, rad * 1.18, UI.fade(rc, 0.14 * vis))
@@ -559,9 +570,12 @@ func _draw_judge_key(lane: int, rad: float, cy: float, vis: float, g: float, hel
 	var fill := INK.lerp(col, 0.16 + 0.55 * en)
 	if held:
 		fill = col
-	UI.disc(self, c, rad, UI.fade(fill, 0.94 * vis))
-	UI.ring(self, c, rad - 1.0, UI.fade(col, 0.96 * vis), 2.5 if g > 0.3 else 2.0)
-	UI.text(self, _f_num, _key_name(lane), c + Vector2(0.0, 0.5), int(rad * 1.08), UI.fade(INK if held else PAPER, vis), 1)
+	UI.tag(self, Rect2(c - Vector2.ONE * rad, Vector2.ONE * rad * 2.0), UI.fade(fill, 0.96 * vis),
+		rad * 0.53, UI.fade(col, 0.91 * vis), 2.1 if g > 0.3 else 1.5)
+	var key_text := _key_name(lane)
+	if imported_chart and tracks[lane].has("key_hint"):
+		key_text = "–" if next.is_empty() else str(PlayKeys.action_digit(lane, int(next.event.get("sub", 0))))
+	UI.text(self, _f_num, key_text, c + Vector2(0.0, 0.5), int(rad * 1.08), UI.fade(INK if held else PAPER, vis), 1)
 
 
 func _draw_footer() -> void:
@@ -570,7 +584,7 @@ func _draw_footer() -> void:
 	if bed.is_empty():
 		return
 	var lead := float(BUILTIN_SONG.data.lead_beats) if Engine.is_editor_hint() else Clock.lead
-	var amber := Palette.TRACK_COLORS[3]
+	var wave_color := PAPER
 	var x := _lane_left
 	while x < _lane_right:
 		var t := beat + (x - _mark) / _ppb
@@ -582,55 +596,66 @@ func _draw_footer() -> void:
 			var edge := clampf(minf(x - _lane_left, _lane_right - x) / 40.0, 0.0, 1.0)
 			var past := x < _mark
 			var near := exp(-pow((x - _mark) / 60.0, 2.0))
-			UI.box(self, Rect2(x - 1.5, cy - amp, 3.0, amp * 2.0), UI.fade(amber, (0.26 if past else 0.60) * edge + 0.3 * near))
+			UI.box(self, Rect2(x - 1.5, cy - amp, 3.0, amp * 2.0), UI.fade(wave_color, (0.26 if past else 0.60) * edge + 0.3 * near))
 		x += 6.0
 
 
 func _draw_section() -> void:
 	var r := _section_rect
-	UI.text(self, _f_cn, section_name, Vector2(r.position.x + 28.0, r.position.y + 29.0), 30, PAPER)
+	UI.tag(self, r, PAPER, 28.0)
+	var left := r.position.x + 26.0
+	UI.text(self, _f_cn, section_name, Vector2(left, r.position.y + 24.0), 22, INK)
 	var bars := int(BUILTIN_SONG.data.bars) if Engine.is_editor_hint() else Clock.bars
-	UI.text(self, _f_num, "%02d / %d" % [bar, bars], Vector2(r.position.x + 28.0, r.position.y + 55.0), 20, GOLD)
-	var track := Rect2(r.position.x + 28.0, r.end.y - 18.0, r.size.x - 56.0, 4.0)
-	UI.box(self, track, UI.fade(PAPER, 0.14))
-	var done := clampf(float(bar - 1) / maxf(bars, 1.0) + fposmod(beat, 4.0) / 4.0 / maxf(bars, 1.0), 0.0, 1.0)
-	UI.box(self, Rect2(track.position, Vector2(maxf(track.size.y, track.size.x * done), track.size.y)), GOLD)
+	UI.text(self, _f_num, "%02d" % bar, Vector2(left, r.position.y + 55.0), 38, INK)
+	UI.text(self, _f_num, "/ %d" % bars, Vector2(left + 64.0, r.position.y + 58.0), 20, UI.fade(INK, 0.73))
+	var done := clampf((float(bar - 1) + fposmod(beat, 4.0) / 4.0) / maxf(bars, 1.0), 0.0, 1.0)
+	var track := Vector2(left, r.end.y - 5.0)
+	draw_line(track, track + Vector2(160, 0), UI.fade(INK, 0.24), 1.5, true)
+	draw_line(track, track + Vector2(160.0 * done, 0), INK, 2.0, true)
 
 
 func _draw_prompt() -> void:
 	var r := _prompt_rect
 	var bl := _beat_len()
 	var dist := guide_beat - beat
-	var ready := absf(dist) * bl <= 0.24
-	var cap := Rect2(r.position.x + 12.0, r.position.y + (r.size.y - 38.0) * 0.5, 84.0, 38.0)
+	var ready := dist * bl <= early_window and dist * bl >= -(late_window if imported_chart else early_window)
+	var cap := Rect2(r.position.x + 27.0, r.position.y + (r.size.y - 38.0) * 0.5, 84.0, 38.0)
 	if guide_lane >= 0 and dist > 0.0 and dist < APPROACH:
 		var k := clampf(dist / APPROACH, 0.0, 1.0)
-		UI.box(self, cap.grow(k * 12.0), Color(0, 0, 0, 0), -1.0, UI.fade(GOLD, (1.0 - k) * 0.85), 2)
-	UI.box(self, cap, GOLD if ready else ROW_B, -1.0, UI.fade(MUTED, 0.0 if ready else 0.5), 0 if ready else 1)
-	UI.text(self, _f_cn, "空格", cap.get_center(), 21, INK if ready else PAPER, 1)
+		UI.tag(self, cap.grow(k * 12.0), Color.TRANSPARENT, 13.0, UI.fade(ACID, (1.0 - k) * 0.85), 2.0)
+	UI.tag(self, cap, ACID if ready else UI.fade(PAPER, 0.11), 13.0, UI.fade(PAPER, 0.42 if not ready else 0.0), 1.4)
+	var key_text := "空格"
+	if imported_chart and guide_lane >= 0:
+		var next := _next_event(guide_lane)
+		if not next.is_empty() and next.event.has("sub"):
+			key_text = str(PlayKeys.action_digit(guide_lane, int(next.event["sub"])))
+	UI.text(self, _f_cn, key_text, cap.get_center(), 21, INK if ready else PAPER, 1)
 	var name := "尾奏" if guide_lane < 0 else str(tracks[guide_lane].label)
 	UI.text(self, _f_cn, name, Vector2(cap.end.x + 18.0, r.position.y + 22.0), 24, PAPER)
 	var sub := "自由演奏" if guide_lane < 0 else ("现在按" if ready else "跟主拍")
-	UI.text(self, _f_cn, sub, Vector2(cap.end.x + 18.0, r.position.y + 43.0), 15, GOLD if ready else UI.fade(MUTED, 0.95))
+	UI.text(self, _f_cn, sub, Vector2(cap.end.x + 18.0, r.position.y + 43.0), 15, ACID if ready else UI.fade(MUTED, 0.95))
 
 
 func _draw_stats() -> void:
 	var r := _stats_rect
-	var x1 := r.position.x + 28.0
-	var x2 := r.position.x + 164.0
+	UI.tag(self, r, UI.fade(INK, 0.945), 27.0, UI.fade(PAPER, 0.35), 1.5)
+	var x1 := r.position.x + 30.0
+	var x2 := r.position.x + 153.0
 	UI.text(self, _f_cn, "连击", Vector2(x1, r.position.y + 24.0), 16, UI.fade(MUTED, 0.95))
 	var size_c := int(40.0 * (1.0 + 0.30 * _pop * _pop))
-	UI.text(self, _f_num, str(combo), Vector2(x1, r.position.y + 56.0), size_c, GOLD if combo >= 10 else PAPER)
-	UI.box(self, Rect2(x2 - 22.0, r.position.y + 18.0, 1.5, r.size.y - 36.0), UI.fade(PAPER, 0.14))
+	UI.text(self, _f_num, str(combo), Vector2(x1, r.position.y + 56.0), size_c, ACID if combo >= 10 else PAPER)
+	draw_line(Vector2(x2 - 26.0, r.end.y - 15.0), Vector2(x2 - 11.0, r.position.y + 17.0),
+		UI.fade(ACID, 0.35 + _pop * 0.44), 1.7, true)
 	UI.text(self, _f_cn, "合拍", Vector2(x2, r.position.y + 24.0), 16, UI.fade(MUTED, 0.95))
 	UI.text(self, _f_num, str(hits), Vector2(x2, r.position.y + 56.0), 40, PAPER)
 
 
 func _draw_legend() -> void:
-	if not _legend_panel.visible:
+	if _legend_a < 0.02:
 		return
 	var r := _legend_rect
 	var a := _legend_a
+	UI.tag(self, r, UI.fade(INK, 0.94 * a), 14.0, UI.fade(PAPER, 0.20 * a), 1.0)
 	var items := [
 		["key", "1–0"], ["txt", "或点轨 演奏"],
 		["gap", ""],
@@ -640,8 +665,8 @@ func _draw_legend() -> void:
 	]
 	if imported_chart:
 		items = [
-			["key", "1–3 / D F J"], ["txt", "选轨打拍"],
-			["gap", ""], ["key", "空格"], ["txt", "打最近一拍"],
+			["key", "1–8"], ["txt", "按谱面数字"],
+			["gap", ""], ["key", "D F J / 空格"], ["txt", "辅助跟拍"],
 		]
 	var size := 18
 	var total := 0.0
@@ -658,7 +683,7 @@ func _draw_legend() -> void:
 	for it: Array in items:
 		match it[0]:
 			"key":
-				x += UI.keycap(self, _f_cn, it[1], Vector2(x, cy), size, UI.fade(ROW_B, 0.9 * a), UI.fade(PAPER, a), UI.fade(MUTED, 0.5 * a)) + 8.0
+				x += UI.keycap(self, _f_cn, it[1], Vector2(x, cy), size, UI.fade(PAPER, 0.10 * a), UI.fade(PAPER, a), UI.fade(MUTED, 0.5 * a)) + 8.0
 			"txt":
 				x += UI.text(self, _f_cn, it[1], Vector2(x, cy), size, UI.fade(MUTED, a)) + 8.0
 			_:

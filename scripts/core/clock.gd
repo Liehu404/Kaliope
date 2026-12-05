@@ -36,10 +36,12 @@ var _last_beat := -999
 var _last_bar := -999
 var _loop := Vector2i(1, 1)
 var _done := false
+var _movie_mode := false
 
 
 func _ready() -> void:
 	process_priority = -90
+	_movie_mode = OS.has_feature("movie")
 	_bed = AudioStreamPlayer.new()
 	_bed.bus = "Bed"
 	add_child(_bed)
@@ -79,13 +81,13 @@ func _load_bed(path: String) -> void:
 
 
 ## 切到一首导入歌曲。chart 来自 SongLibrary.load_chart。
-func load_external(chart: Dictionary, audio: String) -> void:
+func load_external(chart: Dictionary, audio: String, playback: AudioStream = null) -> void:
 	song_path = ""
 	bed_path = audio
 	var built := chart.duplicate(true)
 	# 外部谱面用 "lanes"（时间轴上的三轨音符），Clock 现有的段落/事件流程用不上，
 	# 但 beat/length/bpm 这些通用字段要保持一致
-	_reload_from("", audio)
+	_bed.stream = playback if playback != null else _decode(audio)
 	song = built
 	bpm = float(built.get("bpm", 120.0))
 	beat_len = 60.0 / bpm
@@ -118,6 +120,8 @@ func set_bars(n: int) -> void:
 
 func now() -> float:
 	## 输入事件到来时的歌曲秒：帧时间加上帧内已过去的微秒，比整帧时间更准。
+	if _movie_mode:
+		return t
 	return t + (Time.get_ticks_usec() - _stamp_us) / 1e6
 
 
@@ -179,7 +183,8 @@ func _reset_edges() -> void:
 
 func _process(dt: float) -> void:
 	_clock += dt
-	if mode != "idle" and _bed.playing:
+	# Movie Maker mixes the game's actual audio on the same fixed clock as its frames.
+	if mode != "idle" and _bed.playing and not _movie_mode:
 		var pos := _bed.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()
 		_stall = _stall + dt if absf(pos - _last_pos) < 0.00005 else 0.0
 		_last_pos = pos

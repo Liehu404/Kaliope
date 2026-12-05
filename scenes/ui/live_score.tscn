@@ -1,23 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
-[ext_resource type="Script" path="res://scripts/ui/glass_panel.gd" id="2_glass_panel"]
-[ext_resource type="Shader" path="res://shaders/glass.gdshader" id="3_glass"]
-
-[sub_resource type="ShaderMaterial" id="Material_Dock"]
-shader = ExtResource("3_glass")
-
-[sub_resource type="ShaderMaterial" id="Material_SectionCard"]
-shader = ExtResource("3_glass")
-
-[sub_resource type="ShaderMaterial" id="Material_PromptCard"]
-shader = ExtResource("3_glass")
-
-[sub_resource type="ShaderMaterial" id="Material_StatsCard"]
-shader = ExtResource("3_glass")
-
-[sub_resource type="ShaderMaterial" id="Material_LegendCard"]
-shader = ExtResource("3_glass")
 
 [node name="LiveScore" type="CanvasLayer"]
 layer = 65
@@ -31,73 +14,3 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
-
-[node name="Dock" type="ColorRect" parent="Hud"]
-material = SubResource("Material_Dock")
-show_behind_parent = true
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 100.0
-mouse_filter = 2
-color = Color(1, 1, 1, 1)
-script = ExtResource("2_glass_panel")
-radius = 28.0
-tint = 0.66
-rim = 1.0
-shadow = 0.6
-
-[node name="SectionCard" type="ColorRect" parent="Hud"]
-material = SubResource("Material_SectionCard")
-show_behind_parent = true
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 100.0
-mouse_filter = 2
-color = Color(1, 1, 1, 1)
-script = ExtResource("2_glass_panel")
-radius = 22.0
-tint = 0.64
-rim = 1.0
-shadow = 0.5
-
-[node name="PromptCard" type="ColorRect" parent="Hud"]
-material = SubResource("Material_PromptCard")
-show_behind_parent = true
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 100.0
-mouse_filter = 2
-color = Color(1, 1, 1, 1)
-script = ExtResource("2_glass_panel")
-radius = 22.0
-tint = 0.64
-rim = 1.0
-shadow = 0.5
-
-[node name="StatsCard" type="ColorRect" parent="Hud"]
-material = SubResource("Material_StatsCard")
-show_behind_parent = true
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 100.0
-mouse_filter = 2
-color = Color(1, 1, 1, 1)
-script = ExtResource("2_glass_panel")
-radius = 22.0
-tint = 0.64
-rim = 1.0
-shadow = 0.5
-
-[node name="LegendCard" type="ColorRect" parent="Hud"]
-material = SubResource("Material_LegendCard")
-show_behind_parent = true
-layout_mode = 0
-offset_right = 100.0
-offset_bottom = 100.0
-mouse_filter = 2
-color = Color(1, 1, 1, 1)
-script = ExtResource("2_glass_panel")
-radius = 28.0
-tint = 0.5
-rim = 0.7
-shadow = 0.3

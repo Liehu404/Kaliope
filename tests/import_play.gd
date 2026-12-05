@@ -3,7 +3,7 @@ extends SceneTree
 ##
 ##   1. performance 为空时调用 _end_play() 不再抛错（主程序的 SCRIPT ERROR 根因）
 ##   2. ChartPerformance.start() 能在 headless 下拿到非空音频流并返回 true
-##   3. 鼠标点击轨 / 键盘 D F J 都能判中，hits > 0
+##   3. 真正的动作键、早晚窗、旧谱动作值及宽松输入都能正确判定
 ##   4. close() 后 Clock 回到 builtin
 ##   5. 缺音频的谱面 start() 返回 false 而不是崩溃
 
@@ -33,7 +33,7 @@ func _init() -> void:
 	s_node.name = "GameSession"
 	get_root().add_child(s_node)
 	var wav := _make_wav(6)
-	var src := "user://play_test.wav"
+	var src := "user://play_test_%d.wav" % Time.get_ticks_usec()
 	wav.save_to_wav(src)
 
 	var r := SongImport.import_file(src, "游玩测试", "")
@@ -41,11 +41,12 @@ func _init() -> void:
 	var id: String = str(r.get("id", ""))
 	print("imported id=", id, " audio=", SongLibrary.audio_path(id))
 
-	# 手写一个小谱面：三轨各两个水平均分布的 tap，0.5s 与 2.5s
 	var chart := SongLibrary.load_chart(id)
-	chart["lanes"] = [[{"t": 0.5, "dur": 0.25, "type": "tap"}, {"t": 2.5, "dur": 0.25, "type": "tap"}],
-		[{"t": 0.5, "dur": 0.25, "type": "tap"}, {"t": 2.5, "dur": 0.25, "type": "tap"}],
-		[{"t": 0.5, "dur": 0.25, "type": "tap"}, {"t": 2.5, "dur": 0.25, "type": "tap"}]]
+	chart["lanes"] = [
+		[{"t": 0.5, "dur": 0.25, "type": "tap", "sub": 2}, {"t": 2.5, "dur": 0.25, "type": "tap"}],
+		[{"t": 3.0, "dur": 0.25, "type": "tap", "sub": 1}],
+		[{"t": 4.0, "dur": 0.25, "type": "tap", "sub": 2}],
+	]
 	chart["length"] = 6.0
 	SongLibrary.save_chart(id, chart)
 
@@ -67,7 +68,7 @@ func _init() -> void:
 	main.add_child(perf)
 	var cam: Node = main.get("rig")
 	var stage: Node = main.get("stage")
-	var started: bool = perf.start(cam, stage, SongLibrary.load_chart(id), SongLibrary.audio_path(id))
+	var started: bool = await perf.start(cam, stage, SongLibrary.load_chart(id), SongLibrary.audio_path(id))
 	check(started, "ChartPerformance.start() returned false")
 	check(clock.mode == "song", "Clock should be in song mode, got %s" % clock.mode)
 	check(clock._bed.stream != null, "Clock bed stream should be non-null (decode failed?)")
@@ -77,7 +78,7 @@ func _init() -> void:
 	var notes0: Array = perf.get("lanes_sec")[0]
 	var e0: Dictionary = notes0[0]
 	var act0 := int(e0.get("sub", 0))
-	perf.set("t", float(e0["t"]) + 0.02)
+	clock._seek(float(e0["t"]) + 0.02)
 	# 按对该音符的动作键 → 命中
 	var kc: int = PlayKeys.action_key(0, act0)
 	var kd := InputEventKey.new()
@@ -85,7 +86,9 @@ func _init() -> void:
 	kd.pressed = true
 	perf.play_input(kd)
 	check(bool(e0["hit"]), "pressing the matching action key should hit the note")
-	check(e0["quality"] in ["perfect", "good"], "matching action should grade perfect/good")
+	check(e0["quality"] == "perfect", "an on-time exact action should grade PERFECT")
+	perf.call("_flush_fx")
+	check(perf.hud.combo == 1 and stage._note_lights[3].y > 0.0, "a chart hit should drive both HUD and drum lighting")
 	perf.call("_release", "key%d" % kc)
 	var hud: Control = perf.get("hud")
 	check(bool(hud.get("imported_chart")), "imported songs should use the shared score HUD in chart mode")
@@ -110,15 +113,38 @@ func _init() -> void:
 	perf.set("t", float(e2["t"]) + 0.01)
 	perf.call("_press", "rightkey", 0, int(e2.get("sub", 0)))
 	check(bool(e2["hit"]), "correct action key after a wrong one should still hit")
-	# 空格也算打拍（以前被丢掉）
-	var e3: Dictionary = perf.get("lanes_sec")[0][2] if (perf.get("lanes_sec")[0] as Array).size() > 2 else {}
-	if not e3.is_empty():
-		perf.set("t", float(e3["t"]) + 0.01)
-		var sp := InputEventKey.new()
-		sp.keycode = KEY_SPACE
-		sp.pressed = true
-		perf.play_input(sp)
-		check(bool(e3["hit"]) or e3["judged"], "space should strike the nearest note")
+	var guitar: Dictionary = perf.lanes_sec[1][0]
+	perf.t = float(guitar["t"]) - 0.19
+	perf.call("_press", "early", 1, 1)
+	check(not guitar["hit"], "an action before the early window must miss")
+	perf.t = float(guitar["t"]) + 0.21
+	perf.call("_press", "late", 1, 1)
+	check(not guitar["hit"], "an action beyond the late window must miss")
+	clock._seek(float(guitar["t"]) + 0.01)
+	var sp := InputEventKey.new()
+	sp.keycode = KEY_SPACE
+	sp.pressed = true
+	perf.play_input(sp)
+	check(guitar["hit"] and guitar["quality"] == "good", "space should land a GOOD on the nearest note")
+	var sample_pool: Array = perf.get("_samples")
+	check(sample_pool.any(func(voice): return voice.stream == preload("res://audio/live/bass_note_36.ogg")),
+		"an unseparated guitar action should play the corresponding bass sample")
+	var piano: Dictionary = perf.lanes_sec[2][0]
+	check(piano["sub"] == 1, "older third piano action must normalize to playable key 8")
+	clock._seek(float(piano["t"]) + 0.01)
+	var eight := InputEventKey.new()
+	eight.keycode = KEY_8
+	eight.pressed = true
+	perf.play_input(eight)
+	check(piano["hit"], "the normalized piano note must respond to key 8")
+
+	var mixed := clock._bed.stream as AudioStreamWAV
+	check(mixed != null and mixed.get_length() >= 5.9, "without stems keep the mixed backing duration")
+	if mixed != null:
+		var sample_index := int(0.52 * mixed.mix_rate) * 4
+		check(mixed.data.decode_s16(sample_index) == 0, "mixed backing needs a hole at the marked note")
+		check(absi(mixed.data.decode_s16(int(1.51 * mixed.mix_rate) * 4)) > 1000,
+			"mixed backing must stay audible outside the hole")
 
 	# Esc / close
 	perf.close()
@@ -128,7 +154,7 @@ func _init() -> void:
 	# --- 缺谱面时 start 返回 false ---
 	var bad: Node = ChartPerformance.new()
 	main.add_child(bad)
-	var ok_bad: bool = bad.start(cam, stage, {}, "user://does_not_exist.wav")
+	var ok_bad: bool = await bad.start(cam, stage, {}, "user://does_not_exist.wav")
 	check(not ok_bad, "start() should return false for a missing audio file")
 	bad.queue_free()
 
@@ -155,7 +181,6 @@ func _init() -> void:
 		check(not main.get("rig").live, "imported results should stop live camera tracking")
 
 	print("failures: ", failures)
-	_cleanup_test_songs()
 	SongLibrary.delete(id)
 	DirAccess.remove_absolute(src)
 	main.queue_free()
@@ -180,13 +205,3 @@ func _make_wav(sec: float) -> AudioStreamWAV:
 		b.encode_s16(i * 2, int(v * 32767.0))
 	wav.data = b
 	return wav
-
-
-## 无头测试不会走引擎退出流程，user:// 下的测试曲目和分离目录要自己清
-func _cleanup_test_songs() -> void:
-	var dir := DirAccess.open("user://songs")
-	if dir == null:
-		return
-	for name in dir.get_directories():
-		if name.begins_with("游玩测试") or name.begins_with("编辑器测试") or name == "nonexistent":
-			SongLibrary.delete(name)

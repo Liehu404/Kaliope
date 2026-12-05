@@ -1,9 +1,9 @@
 class_name LookDirector
 extends Node
 ## 按歌曲进程编排画风。内置曲目读取 data/look_cues.json 的小节表，
-## 导入的歌没有段落信息，按固定小节数在三种画风间轮换。
+## 导入模式沿用它按歌曲进度推算的段落。
 
-signal cue(look: String)
+signal cue(look: String, seconds: float)
 
 const CUES := preload("res://data/look_cues.json")
 
@@ -18,7 +18,7 @@ func _ready() -> void:
 func begin() -> void:
 	active = true
 	_last = ""
-	_send(look_for(maxi(1, Clock.bar)))
+	_send(look_for(1))
 
 
 func end() -> void:
@@ -33,16 +33,20 @@ func look_for(bar: int) -> String:
 				break
 			chosen = entry.look
 		return chosen
-	var cycle: Array = CUES.data.cycle
-	return cycle[(maxi(bar - 1, 0) / int(CUES.data.cycle_bars)) % cycle.size()]
+	return CUES.data.title
+
+
+func external_phase(phase: String, section_seconds: float) -> void:
+	if active:
+		_send(CUES.data.external_looks.get(phase, CUES.data.title), minf(Clock.beat_len * 3.0, section_seconds * 0.72))
 
 
 func _on_bar(bar: int) -> void:
-	if active:
+	if active and Clock.song.has("sections"):
 		_send(look_for(bar))
 
 
-func _send(look: String) -> void:
+func _send(look: String, seconds := -1.0) -> void:
 	if look != "" and look != _last:
 		_last = look
-		cue.emit(look)
+		cue.emit(look, seconds)

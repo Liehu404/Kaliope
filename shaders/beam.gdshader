@@ -26,5 +26,5 @@ void fragment() {
 	float fade = pow(1.0 - v_t, 1.5) * 0.85 + smoothstep(0.82, 1.0, v_t) * 0.25;
 	float a = edge * streak * fade * intensity * (1.0 + g_beat * 0.12);
 	ALBEDO = mix(tint, pal4, 0.18) * a;
-	ALPHA = clamp(a, 0.0, 1.0);
+	ALPHA = clamp(a, 0.0, 1.0) * (1.0 - smoothstep(0.80, 0.985, v_t));
 }

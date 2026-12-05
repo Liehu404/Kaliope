@@ -24,11 +24,15 @@ float fbm4(vec2 p) {
 }
 
 // 扭曲后的 fBm。qy 另外输出，用来做轻微明暗。
-float liquid_field(vec2 p, float t, float warp, out float qy) {
+vec2 liquid_coordinates(vec2 p, float t, float warp, out float qy) {
 	float qx = fbm4(p + vec2(t, t));
 	qy = fbm4(p + vec2(3.1, 7.7) - vec2(0.8 * t, 0.8 * t));
 	vec2 w = warp * (vec2(qx, qy) - 0.5);
-	return fbm4(p + w + vec2(0.0, 0.3 * t));
+	return p + w + vec2(0.0, 0.3 * t);
+}
+
+float liquid_field(vec2 p, float t, float warp, out float qy) {
+	return fbm4(liquid_coordinates(p, t, warp, qy));
 }
 
 // 五档色板按阈值逐档混色，过渡半宽 e 越大越模糊。c4 最亮，c0 最暗。

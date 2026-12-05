@@ -29,7 +29,7 @@ func _init() -> void:
 	await process_frame
 
 	var wav := _make_wav(6)
-	var src := "user://editor_test.wav"
+	var src := "user://editor_test_%d.wav" % Time.get_ticks_usec()
 	wav.save_to_wav(src)
 	var r := SongImport.import_file(src, "编辑器测试", "")
 	check(bool(r.get("ok", false)), "import failed")
@@ -59,17 +59,20 @@ func _init() -> void:
 	var board: Control = ed.get("_board")
 	var sz := board.size
 	print("board size=", sz)
-	const HEAD := 230.0
-	var lane_pitch: float = ed.LANE_H + ed.ROW_GAP
-	var cell_h: float = ed.LANE_H / float(ed.SUB_TRACKS.size())
-	# 第 0 条乐器轨第 0 个子轨的竖直中线
-	var y0: float = ed.RULER_H + cell_h * 0.5
-	var y_lane1: float = lane_pitch + ed.RULER_H + cell_h * 0.5
+	var head: float = ed.HEAD_W
+	var cell_h: float = ed.call("_sub_h", 0)
+	var y0: float = ed.call("_sub_mid", 0, 0)
+	var y_lane1: float = ed.call("_sub_mid", 1, 0)
+	for instrument in ed.LANE_NAMES.size():
+		for action in PlayKeys.chart_action_count(instrument):
+			var y: float = ed.call("_sub_mid", instrument, action)
+			check(ed.call("_sub_at", y) == Vector2i(instrument, action),
+				"every drawn sub-track center should resolve to the same hit target")
 	# 让视窗覆盖 0–3 秒左右
 	ed.call("seek", 1.5)
 
 	# --- 左键单击空白 = 修正可见时间条（不新建） ---
-	var click_x := lerpf(HEAD + 40.0, HEAD + (sz.x - HEAD) * 0.3, 0.5)
+	var click_x := lerpf(head + 40.0, head + (sz.x - head) * 0.3, 0.5)
 	board.gui_input.emit(_mb(true, Vector2(click_x, y0)))
 	board.gui_input.emit(_mb(false, Vector2(click_x, y0)))
 	check(ed.lanes[0].size() == 0, "left click on empty lane must not create a note")
@@ -77,7 +80,7 @@ func _init() -> void:
 	check(absf(anchor_after - float(ed.get("view").anchor())) < 0.001, "view anchor should stay self-consistent after click")
 
 	# --- 右��单击空白 = 新建 tap ---
-	var new_x := lerpf(HEAD + 60.0, HEAD + (sz.x - HEAD) * 0.4, 0.5)
+	var new_x := lerpf(head + 60.0, head + (sz.x - head) * 0.4, 0.5)
 	var exp_t: float = ed.call("_time_at", new_x, sz.x)
 	board.gui_input.emit(_mb_right(Vector2(new_x, y0)))
 	var n0: int = ed.lanes[0].size()
@@ -111,6 +114,8 @@ func _init() -> void:
 	mm2.shift_pressed = true
 	mm2.position = Vector2(x1 + 1, y_lane1)
 	board.gui_input.emit(mm2)
+	var another_motion := mm2.duplicate() as InputEventMouseMotion
+	board.gui_input.emit(another_motion)
 	var sr := _mb(false, mm2.position)
 	sr.shift_pressed = true
 	board.gui_input.emit(sr)
@@ -127,8 +132,9 @@ func _init() -> void:
 	# --- 右键点音符 = 删除 ---
 	var now_note: Dictionary = ed.lanes[1][0]
 	var nx: float = ed.call("_x_of", float(now_note["t"]), sz.x)
-	# 音符此时在 lane 1 的子轨 0 上
-	board.gui_input.emit(_mb_right(Vector2(nx, y_lane1)))
+	# Shift 只切乐器，音符继续留在动作 2。
+	var note_y: float = ed.call("_sub_mid", 1, int(now_note["sub"]))
+	board.gui_input.emit(_mb_right(Vector2(nx, note_y)))
 	check(ed.lanes[1].size() == 0, "right click on a note deletes it")
 	# 回到第一条乐器轨
 	ed.set("lane", 0)
@@ -157,6 +163,14 @@ func _init() -> void:
 		subs[int(n.get("sub", -1))] = true
 	check(ed.lanes[0].size() == 3 and subs.size() == 3, "keyboard A/S/D should mark actions 1/2/3 on the current lane, lanes=%s subs=%s" % [ed.lanes.map(func(a): return a.size()), subs])
 
+	# 钢琴只有两行，A/S/D 里的 D 不能写第三种动作。
+	ed.set("lane", 2)
+	var invalid := InputEventKey.new()
+	invalid.keycode = KEY_D
+	invalid.pressed = true
+	ed.call("_unhandled_key_input", invalid)
+	check(ed.lanes[2].is_empty(), "keys lane must reject the nonexistent third action")
+
 	# --- 保存 → 重新读取 ---
 	ed.call("_save")
 	var reloaded := SongLibrary.load_chart(id)
@@ -177,7 +191,6 @@ func _init() -> void:
 	check((main.get("menu") as Control).visible, "title menu should be visible again after closing")
 
 	print("failures: ", failures)
-	_cleanup_test_songs()
 	SongLibrary.delete(id)
 	DirAccess.remove_absolute(src)
 	main.queue_free()
@@ -218,13 +231,3 @@ func _make_wav(sec: float) -> AudioStreamWAV:
 		b.encode_s16(i * 2, int(v * 32767.0))
 	wav.data = b
 	return wav
-
-
-## 无头测试不会走引擎退出流程，user:// 下的测试曲目和分离目录要自己清
-func _cleanup_test_songs() -> void:
-	var dir := DirAccess.open("user://songs")
-	if dir == null:
-		return
-	for name in dir.get_directories():
-		if name.begins_with("游玩测试") or name.begins_with("编辑器测试") or name == "nonexistent":
-			SongLibrary.delete(name)

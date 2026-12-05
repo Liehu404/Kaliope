@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/rig/build_materials.gd
 
 const SURFACE := preload("res://shaders/stage_surface.gdshader")
+const INSTRUMENT := preload("res://shaders/instrument_pbr.gdshader")
 const MIRROR := preload("res://shaders/stage_mirror.gdshader")
 const DIR := "res://assets/band/materials/"
 
@@ -16,28 +17,32 @@ const SPECS := {
 	"hair": {"tint": "211A3D", "gloss": 0.70, "spec_gain": 1.3, "rim_gain": 1.3},
 	"shoe": {"tint": "FAF2E8", "gloss": 0.55},
 	"sole": {"tint": "B7ADD6", "gloss": 0.30},
-	"dark": {"tint": "17102E", "gloss": 0.65, "spec_gain": 1.2},
-	"glow": {"tint": "FECB7A", "emit": 1.2, "gloss": 0.2},
-	"paint": {"tint": "54D0EC", "use_role": 1.0, "gloss": 0.92, "spec_gain": 1.5},
-	"paint2": {"tint": "FAF2E8", "gloss": 0.85, "spec_gain": 1.2},
-	"cream": {"tint": "FAF2E8", "gloss": 0.55},
-	"metal": {"tint": "E4DFF2", "gloss": 0.95, "metal": 1.0, "spec_gain": 1.3},
-	"wood": {"tint": "D8A874", "gloss": 0.6},
-	"rubber": {"tint": "2A2347", "gloss": 0.15},
+}
+
+const INSTRUMENTS := {
+	"paint": {"tint": Color(0.34, 0.56, 0.52), "roughness": 0.37, "metallic": 0.025, "coat": 0.30, "finish": 0, "use_role": 0.52},
+	"paint2": {"tint": Color(0.79, 0.73, 0.63), "roughness": 0.55, "coat": 0.10, "finish": 3},
+	"cream": {"tint": Color(0.86, 0.81, 0.70), "roughness": 0.50, "metallic": 0.01, "coat": 0.10, "finish": 3},
+	"dark": {"tint": Color(0.11, 0.114, 0.118), "roughness": 0.54, "metallic": 0.035, "finish": 3},
+	"metal": {"tint": Color(0.71, 0.74, 0.76), "roughness": 0.29, "metallic": 0.90, "finish": 2},
+	"wood": {"tint": Color(0.46, 0.30, 0.18), "roughness": 0.58, "coat": 0.06, "finish": 1},
+	"rubber": {"tint": Color(0.15, 0.15, 0.16), "roughness": 0.81, "finish": 4},
+	"glow": {"tint": Color(0.92, 0.69, 0.35), "roughness": 0.49, "finish": 3, "emit": 0.64},
 }
 
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
-	for key: String in SPECS:
+	for key: String in SPECS.keys() + INSTRUMENTS.keys():
+		var instrument := INSTRUMENTS.has(key)
 		var m := ShaderMaterial.new()
-		m.shader = SURFACE
+		m.shader = INSTRUMENT if instrument else SURFACE
 		m.resource_name = key
-		var spec: Dictionary = SPECS[key]
+		var spec: Dictionary = INSTRUMENTS[key] if instrument else SPECS[key]
 		for param: String in spec:
 			var v: Variant = spec[param]
-			m.set_shader_parameter(param, Color(v) if param == "tint" else v)
-		if key != "glow":
+			m.set_shader_parameter(param, Color(v) if param == "tint" and v is String else v)
+		if not instrument:
 			var mirror := ShaderMaterial.new()
 			mirror.shader = MIRROR
 			for param: String in spec:

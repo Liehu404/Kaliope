@@ -9,7 +9,7 @@ const CUES := preload("res://data/camera_cues.json")
 const BLEND_BEATS := 2.0
 const BLEND_BEATS_MAX := 4.0
 ## 演奏时把主体抬到画面上半部，给底部的轨道让位；标题和结算页反过来压低，给字标让位。占画面高度的比例。
-const LIVE_LIFT := 0.15
+const LIVE_LIFT := 0.18
 const TITLE_LIFT := -0.02
 ## 全景镜头里领奏的乐手把画面轻轻拉向自己的程度。
 const FOLLOW := 0.2
@@ -42,6 +42,9 @@ var _from := {}
 var _pose := {}
 var _subject_at := Vector3.ZERO
 var _band_at := Vector3.ZERO
+var _chorus_at := INF
+var _chorus_length := 1.2
+var _chorus_side := 1.0
 
 
 func _ready() -> void:
@@ -52,6 +55,7 @@ func _ready() -> void:
 
 func set_view(v: String, snap: bool = false) -> void:
 	view = v
+	_chorus_at = INF
 	if v == "stage":
 		_pick_for_bar(maxi(1, Clock.bar), true)
 	else:
@@ -63,6 +67,14 @@ func set_view(v: String, snap: bool = false) -> void:
 
 func kick(v: float) -> void:
 	_kick = maxf(_kick, v)
+
+
+func chorus_hit(travel_seconds: float) -> void:
+	if not live:
+		return
+	_chorus_at = 0.0
+	_chorus_length = clampf(travel_seconds * 1.47, 0.58, 1.42)
+	_chorus_side = -_chorus_side
 
 
 func _on_bar(bar: int) -> void:
@@ -173,6 +185,7 @@ func _process(dt: float) -> void:
 	if G.editor_covering:
 		return
 	_t += dt
+	_chorus_at += dt
 	_update(dt)
 
 
@@ -196,8 +209,26 @@ func _update(dt: float, snap := false) -> void:
 		_blend = minf(1.0, _blend + dt / (_blend_beats * Clock.beat_len))
 		var k := _blend * _blend * (3.0 - 2.0 * _blend)
 		pose = _mix(_from, pose, k)
+	if live and _chorus_at < _chorus_length:
+		pose = _chorus_pose(pose)
 	_pose = pose
 	_apply(pose)
+
+
+func _chorus_pose(current: Dictionary) -> Dictionary:
+	var t := _chorus_at / _chorus_length
+	var expand := 1.0 - pow(1.0 - t, 2.35)
+	var focus := _target_for("drummer").lerp(_band_at, lerpf(0.45, 1.0, expand))
+	focus.y = lerpf(1.01, 1.16, expand)
+	var arc := {
+		"target": focus,
+		"az": _chorus_side * lerpf(13.0, -16.0, expand),
+		"el": lerpf(7.0, 23.0, expand),
+		"dist": lerpf(6.0, 10.7, expand),
+		"fov": lerpf(39.0, 40.5, expand),
+		"roll": _chorus_side * 2.4 * sin(PI * (0.17 + t * 0.79)),
+	}
+	return _mix(current, arc, 1.0 - smoothstep(0.60, 1.0, t))
 
 
 func _apply(pose: Dictionary) -> void:

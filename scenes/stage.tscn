@@ -5,23 +5,41 @@
 [ext_resource type="PackedScene" path="res://scenes/band/bass.tscn" id="2_bass"]
 [ext_resource type="PackedScene" path="res://scenes/band/keys.tscn" id="2_keys"]
 [ext_resource type="PackedScene" path="res://scenes/band/drummer.tscn" id="2_drummer"]
-[ext_resource type="Shader" path="res://shaders/floor_glass.gdshader" id="8_floor"]
+[ext_resource type="Shader" path="res://shaders/studio_floor.gdshader" id="8_floor"]
 [ext_resource type="Script" path="res://scripts/game/look_director.gd" id="3_director"]
+[ext_resource type="Script" path="res://scripts/vfx/stage_vfx.gd" id="vfx"]
 [ext_resource type="Shader" path="res://shaders/look_fluid.gdshader" id="4_fluid"]
 [ext_resource type="Shader" path="res://shaders/look_ribbon.gdshader" id="5_ribbon"]
 [ext_resource type="Shader" path="res://shaders/look_ink.gdshader" id="6_ink"]
-[ext_resource type="FontVariation" path="res://assets/fonts/chinese.tres" id="7_cn"]
+[ext_resource type="Script" path="res://scripts/render/concert_set.gd" id="set"]
+[ext_resource type="Script" path="res://scripts/ui/stage_poster.gd" id="poster"]
+
+[ext_resource type="PackedScene" path="res://scenes/stage/live_room.tscn" id="room"]
+
+[ext_resource type="Shader" path="res://shaders/studio_reflections.gdshader" id="sky_shader"]
+
+[sub_resource type="ShaderMaterial" id="SkySoftboxes"]
+shader = ExtResource("sky_shader")
+
+[sub_resource type="Sky" id="SkyStudio"]
+radiance_size = 3
+sky_material = SubResource("SkySoftboxes")
 
 [sub_resource type="ShaderMaterial" id="Material_fluid"]
+resource_local_to_scene = true
 shader = ExtResource("4_fluid")
 
 [sub_resource type="ShaderMaterial" id="Material_ribbon"]
+resource_local_to_scene = true
 shader = ExtResource("5_ribbon")
 
 [sub_resource type="ShaderMaterial" id="Material_ink"]
+resource_local_to_scene = true
 shader = ExtResource("6_ink")
+shader_parameter/on_stage = true
 
 [sub_resource type="ShaderMaterial" id="Material_floor"]
+resource_local_to_scene = true
 render_priority = 1
 shader = ExtResource("8_floor")
 
@@ -29,23 +47,26 @@ shader = ExtResource("8_floor")
 size = Vector2(30, 30)
 
 [sub_resource type="Environment" id="Environment_stage"]
-background_mode = 3
-background_canvas_max_layer = -5
-ambient_light_source = 1
+background_mode = 1
+background_color = Color(0.054, 0.066, 0.09, 1)
+ambient_light_source = 2
+sky = SubResource("SkyStudio")
+ambient_light_color = Color(0.79, 0.83, 0.95, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.36
+tonemap_mode = 0
+tonemap_exposure = 1.0
 glow_enabled = true
-glow_intensity = 0.55
-glow_strength = 0.9
-glow_bloom = 0.12
+glow_intensity = 0.26
+glow_strength = 0.75
 glow_blend_mode = 1
-glow_hdr_threshold = 0.9
-
-[sub_resource type="SystemFont" id="WordmarkFace"]
-font_names = PackedStringArray("Helvetica Neue", "Arial", "Liberation Sans")
-font_weight = 300
-
-[sub_resource type="FontVariation" id="Wordmark"]
-base_font = SubResource("WordmarkFace")
-spacing_glyph = 28
+glow_hdr_threshold = 1.12
+reflected_light_source = 2
+ssao_enabled = true
+ssao_radius = 0.24
+ssao_intensity = 1.24
+ssao_power = 1.2
+ssao_light_affect = 0.17
 
 [node name="Stage" type="Node"]
 script = ExtResource("1_stage")
@@ -53,10 +74,14 @@ script = ExtResource("1_stage")
 [node name="Director" type="Node" parent="."]
 script = ExtResource("3_director")
 
-[node name="Looks" type="CanvasLayer" parent="."]
-layer = -10
+[node name="BackdropMap" type="SubViewport" parent="."]
+disable_3d = true
+size = Vector2i(1200, 400)
+render_target_update_mode = 4
 
-[node name="Fluid" type="ColorRect" parent="Looks"]
+[node name="Looks" type="CanvasLayer" parent="BackdropMap"]
+
+[node name="Fluid" type="ColorRect" parent="BackdropMap/Looks"]
 material = SubResource("Material_fluid")
 anchors_preset = 15
 anchor_right = 1.0
@@ -65,7 +90,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Ribbon" type="ColorRect" parent="Looks"]
+[node name="Ribbon" type="ColorRect" parent="BackdropMap/Looks"]
 visible = false
 material = SubResource("Material_ribbon")
 anchors_preset = 15
@@ -75,7 +100,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Ink" type="ColorRect" parent="Looks"]
+[node name="Ink" type="ColorRect" parent="BackdropMap/Looks"]
 visible = false
 material = SubResource("Material_ink")
 anchors_preset = 15
@@ -88,60 +113,48 @@ mouse_filter = 2
 [node name="Wordmark" type="CanvasLayer" parent="."]
 layer = 10
 
-[node name="TitlePoster" type="Label" parent="Wordmark"]
+[node name="Poster" type="Control" parent="Wordmark"]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -250.0
-offset_bottom = -250.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_shadow_color = Color(0.04, 0.03, 0.11, 0.55)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 6
-theme_override_constants/shadow_outline_size = 14
-theme_override_fonts/font = SubResource("Wordmark")
-theme_override_font_sizes/font_size = 168
-text = "KALIOPE"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SubtitlePoster" type="Label" parent="Wordmark"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -130.0
-offset_bottom = -130.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_colors/font_shadow_color = Color(0.04, 0.03, 0.11, 0.65)
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 3
-theme_override_constants/shadow_outline_size = 10
-theme_override_fonts/font = ExtResource("7_cn")
-theme_override_font_sizes/font_size = 40
-text = "一首只有铺底的歌"
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("poster")
 
 [node name="World" type="Node3D" parent="."]
 
 [node name="Environment" type="WorldEnvironment" parent="World"]
 environment = SubResource("Environment_stage")
 
+[node name="Studio" parent="World" instance=ExtResource("room")]
+
+[node name="ConcertSet" type="Node3D" parent="World"]
+script = ExtResource("set")
+
 [node name="Floor" type="MeshInstance3D" parent="World"]
 mesh = SubResource("Floor_mesh")
 surface_material_override/0 = SubResource("Material_floor")
 cast_shadow = 0
 
+[node name="Vfx" type="Node3D" parent="World"]
+script = ExtResource("vfx")
+
 [node name="Band" type="Node3D" parent="."]
 
 [node name="Bass" parent="Band" instance=ExtResource("2_bass")]
+position = Vector3(-3.35, 0, -0.55)
+rotation_degrees = Vector3(0, 20, 0)
 
 [node name="Guitar" parent="Band" instance=ExtResource("2_guitar")]
+position = Vector3(-1.5, 0, 0.7)
+rotation_degrees = Vector3(0, 12, 0)
 
 [node name="Keys" parent="Band" instance=ExtResource("2_keys")]
+position = Vector3(1.45, 0, 0.2)
+rotation_degrees = Vector3(0, -10, 0)
 
 [node name="Drummer" parent="Band" instance=ExtResource("2_drummer")]
+position = Vector3(0.15, 0.19, -2.1)
+rotation_degrees = Vector3(0, 0, 0)

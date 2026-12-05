@@ -17,6 +17,7 @@ extends Control
 ##
 ## 交互见文件末尾的分节说明。
 
+const UI := preload("res://scripts/ui/ui_kit.gd")
 const SongSeparate := preload("res://scripts/song/song_separate.gd")
 const SongDetect := preload("res://scripts/song/song_detect.gd")
 const EditorLayout := preload("res://scenes/ui/song_editor.tscn")
@@ -25,21 +26,17 @@ const TimelineView := preload("res://scripts/editor/timeline_view.gd")
 const LANE_NAMES := ["鼓", "贝斯 / 吉他", "其他 / 钢琴"]
 const LANE_SHORT := ["鼓", "吉他", "钢琴"]
 const LANE_KEYS := [KEY_D, KEY_F, KEY_J]
-const LANE_ICONS := ["🥁", "🎸", "🎹"]
-const LANE_COLORS := [Color("FF7A3D"), Color("3D8BFF"), Color("BB6CFF")]
 const LANE_STEM := ["drums", "bass", "other"]
 const LANE_FALLBACK := ["drum_snare", "lead_72", "marimba_72"]
-## 子轨道 = 输入动作。每条乐器轨可以有不同数量的动作（硬件按钮数不同）。
+## 子轨对应导入谱面的动作，A / S / D 用于标谱。
 const SUB_TRACKS := ["动作 1", "动作 2", "动作 3"]
-## 每种乐器轨的**动作数量**（鼓 / 贝斯·吉他 / 其他·钢琴）。音符的 sub 取值 0..LANE_ACTIONS[l]-1。
-const LANE_ACTIONS := [3, 3, 2]
 ## 标谱的动作键：A / S / D 写子轨 1/2/3（和游玩的 1/2/3、D/F/J 乐器轨区分开）
 const ACTION_KEYS := [KEY_A, KEY_S, KEY_D]
 const ACTION_NAMES := ["A 重击", "B 普通", "X 轻点"]
 const LANE_SPEAKER := ["drum_snare", "bass_note_36", "keys_chord_Am"]
 
 const HEAD_W := 230.0          # 左轨头宽
-const LANE_H := 168.0          # 每轨高度
+const MIN_LANE_H := 168.0      # 每轨最小高度
 const ROW_GAP := 10.0
 const RULER_H := 40.0          # 每轨顶部的小节标尺高度
 const MIN_SPAN := 2.0
@@ -109,7 +106,7 @@ var _play_snapshot := {}        # 开始播放时的快照；播放中的编辑�
 func setup(id: String) -> void:
 	song_id = id
 	chart = SongLibrary.load_chart(id)
-	lanes = (chart.get("lanes", [[], [], []]) as Array).duplicate()
+	lanes = (chart.get("lanes", [[], [], []]) as Array).duplicate(true)
 	while lanes.size() < 3:
 		lanes.append([])
 	for l in 3:
@@ -119,6 +116,8 @@ func setup(id: String) -> void:
 			_next_id = maxi(_next_id, int(n["id"]) + 1)
 			n["dur"] = float(n.get("dur", 0.25))
 			n["type"] = str(n.get("type", "tap"))
+			n["lane"] = l
+			n["sub"] = PlayKeys.chart_action(l, int(n.get("sub", 0)))
 		lanes[l].sort_custom(func(a, b): return a["t"] < b["t"])
 	detected = (chart.get("detected", {}) as Dictionary).duplicate(true)
 	# 默认不吸附：先按听到/看到的准确位置打点，需要时再手动开网格
@@ -247,6 +246,7 @@ func _build() -> void:
 	_board = col.get_node("Timeline")
 	_board.draw.connect(_draw_board)
 	_board.gui_input.connect(_on_board_input)
+	_board.resized.connect(_schedule)
 	_board.mouse_exited.connect(func():
 		_hover = {"lane": -1, "t": 0.0}
 		_schedule())
@@ -272,33 +272,20 @@ func _button(text: String, cb: Callable, big: bool = false) -> Button:
 	b.pressed.connect(cb)
 	b.add_theme_font_override("font", G.font("cn"))
 	b.add_theme_font_size_override("font_size", 22 if big else 19)
-	var s := StyleBoxFlat.new()
-	s.bg_color = G.PAPER
-	s.border_color = Color("0E0C16")
-	s.set_border_width_all(2)
-	for c in ["top_left", "top_right", "bottom_left", "bottom_right"]:
-		s.set("corner_radius_" + c, 6)
-	s.content_margin_left = 14
-	s.content_margin_right = 14
-	s.content_margin_top = 9
-	s.content_margin_bottom = 9
-	b.add_theme_stylebox_override("normal", s)
-	var h := s.duplicate() as StyleBoxFlat
-	h.bg_color = G.GOLD
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_color_override("font_color", Color("0E0C16"))
+	if big:
+		b.theme_type_variation = &"PrimaryButton"
 	return b
 
 
 func _top_bar() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	row.add_child(_label("标谱 · %s" % str(chart.get("title", song_id)), FS_TITLE, G.PAPER))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
+	var heading := _label("标谱  /  %s" % str(chart.get("title", song_id)), FS_TITLE, UI.PAPER)
+	heading.clip_text = true
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(heading)
 
-	row.add_child(_label("BPM", FS_LABEL, G.GRAY))
+	row.add_child(_label("BPM", FS_LABEL, Color(UI.PAPER, 0.66)))
 	_bpm_edit = LineEdit.new()
 	_bpm_edit.text = _fmt_num(float(chart.get("bpm", 120.0)))
 	_bpm_edit.custom_minimum_size = Vector2(110, 0)
@@ -311,7 +298,7 @@ func _top_bar() -> Control:
 	row.add_child(_bpm_edit)
 	row.add_child(_button("测速", _measure_bpm))
 
-	row.add_child(_label("吸附", FS_LABEL, G.GRAY))
+	row.add_child(_label("吸附", FS_LABEL, Color(UI.PAPER, 0.66)))
 	_grid_sel = OptionButton.new()
 	_grid_sel.focus_mode = Control.FOCUS_NONE
 	_grid_sel.add_theme_font_override("font", G.font("cn"))
@@ -335,7 +322,7 @@ func _top_bar() -> Control:
 
 
 func _status_bar() -> Control:
-	_status = _label("", FS_STATUS, G.PAPER)
+	_status = _label("", FS_STATUS, UI.PAPER)
 	_status.custom_minimum_size = Vector2(0, 36)
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return _status
@@ -344,9 +331,9 @@ func _status_bar() -> Control:
 func _bottom_bar() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	row.add_child(_button("▶ / ⏸   空格", toggle_play, true))
-	row.add_child(_button("◀◀", func(): seek(current_time() - 5.0)))
-	row.add_child(_button("▶▶", func(): seek(current_time() + 5.0)))
+	row.add_child(_button("播放 / 暂停  空格", toggle_play, true))
+	row.add_child(_button("−5 秒", func(): seek(current_time() - 5.0)))
+	row.add_child(_button("+5 秒", func(): seek(current_time() + 5.0)))
 	for sp in [["0.5x", 0.5], ["1x", 1.0], ["2x", 2.0]]:
 		row.add_child(_button(sp[0], func(): speed = sp[1]; _flash("速度 %sx" % sp[0])))
 
@@ -374,19 +361,17 @@ func _time_at(x: float, w: float) -> float:
 	return view.time_at(x, w)
 
 
-## 子轨在一行里占的高度；每条乐器轨切成 SUB_TRACKS.size() 条
-func _sub_h() -> float:
-	return LANE_H / float(SUB_TRACKS.size())
+func _lane_height() -> float:
+	var row_count := float(LANE_NAMES.size())
+	return maxf(MIN_LANE_H, (_board.size.y - (row_count - 1.0) * ROW_GAP) / row_count)
 
 
-## 该乐器轨允许的动作数量
-func _lane_actions(l: int) -> int:
-	return LANE_ACTIONS[clampi(l, 0, LANE_ACTIONS.size() - 1)]
+func _sub_h(l: int) -> float:
+	return (_lane_height() - RULER_H) / float(PlayKeys.chart_action_count(l))
 
 
 func _note_row(n: Dictionary) -> int:
-	var l := clampi(int(n.get("lane", 0)), 0, LANE_ACTIONS.size() - 1)
-	return clampi(int(n.get("sub", 0)), 0, _lane_actions(l) - 1)
+	return int(n.get("sub", 0))
 
 
 ## 屏幕 y → (乐器轨, 子轨)。hit 阈值已经包含在 _lane_at 里。
@@ -394,19 +379,19 @@ func _sub_at(y: float) -> Vector2i:
 	var l := _lane_at(y)
 	if l < 0:
 		return Vector2i(-1, 0)
-	var top := l * (LANE_H + ROW_GAP) + RULER_H
-	var s := clampi(int((y - top) / _sub_h()), 0, _lane_actions(l) - 1)
+	var top := l * (_lane_height() + ROW_GAP) + RULER_H
+	var s := PlayKeys.chart_action(l, int((y - top) / _sub_h(l)))
 	if y < top:
 		s = 0
 	return Vector2i(l, s)
 
 
 func _sub_mid(l: int, s: int) -> float:
-	return l * (LANE_H + ROW_GAP) + RULER_H + (s + 0.5) * _sub_h()
+	return l * (_lane_height() + ROW_GAP) + RULER_H + (s + 0.5) * _sub_h(l)
 
 
 func _lane_rect(l: int, sz: Vector2) -> Rect2:
-	return Rect2(0, l * (LANE_H + ROW_GAP), sz.x, LANE_H)
+	return Rect2(0, l * (_lane_height() + ROW_GAP), sz.x, _lane_height())
 
 
 func _lane_at(y: float) -> int:
@@ -439,7 +424,7 @@ func _set_draw() -> void:
 func _draw_thumb() -> void:
 	var sz := _thumb.size
 	var c := _thumb
-	c.draw_rect(Rect2(Vector2.ZERO, sz), Color("1C1830"))
+	c.draw_rect(Rect2(Vector2.ZERO, sz), Color(UI.PAPER, 0.075))
 	if duration <= 0.0 or sz.x < 4.0:
 		return
 	var cols := int(sz.x)
@@ -455,15 +440,14 @@ func _draw_thumb() -> void:
 		var amp := sz.y * 0.42
 		for i in _thumb_env.size():
 			var e := _thumb_env[i]
-			c.draw_line(Vector2(i + 0.5, mid - e.y * amp), Vector2(i + 0.5, mid - e.x * amp), Color(1, 1, 1, 0.32))
+			c.draw_line(Vector2(i + 0.5, mid - e.y * amp), Vector2(i + 0.5, mid - e.x * amp), Color(UI.PAPER, 0.32))
 	else:
-		c.draw_string(G.font("cn"), Vector2(12, mid + 7), "无波形（导入后等待分轨）", HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL, G.GRAY)
+		c.draw_string(G.font("cn"), Vector2(12, mid + 7), "无波形（导入后等待分轨）", HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL, Color(UI.PAPER, 0.66))
 	var x0 := sz.x * clampf(_view_t0() / duration, 0.0, 1.0)
 	var x1 := sz.x * clampf((_view_t0() + span) / duration, 0.0, 1.0)
-	c.draw_rect(Rect2(x0, 0, maxf(4.0, x1 - x0), sz.y), Color(0.29, 0.82, 1.0, 0.18))
-	c.draw_rect(Rect2(x0, 0, maxf(4.0, x1 - x0), sz.y), Color(0.29, 0.82, 1.0, 0.9), false, 2.0)
+	UI.tag(c, Rect2(x0, 0, maxf(4.0, x1 - x0), sz.y), Color(UI.ACID, 0.14), 13.0, Color(UI.ACID, 0.74), 1.8)
 	var ph := sz.x * clampf(current_time() / duration, 0.0, 1.0)
-	c.draw_line(Vector2(ph, 0), Vector2(ph, sz.y), G.GOLD, 3.0)
+	c.draw_line(Vector2(ph, 0), Vector2(ph, sz.y), UI.ACID, 3.0)
 
 
 func _on_thumb_input(ev: InputEvent) -> void:
@@ -480,7 +464,7 @@ func _on_thumb_input(ev: InputEvent) -> void:
 func _draw_board() -> void:
 	var sz := _board.size
 	var c := _board
-	c.draw_rect(Rect2(Vector2.ZERO, sz), Color("131020"))
+	c.draw_rect(Rect2(Vector2.ZERO, sz), UI.INK)
 	if duration <= 0.0:
 		return
 	for l in 3:
@@ -490,50 +474,48 @@ func _draw_board() -> void:
 
 func _draw_lane(l: int, c: Control, sz: Vector2) -> void:
 	var r := _lane_rect(l, sz)
-	var col: Color = LANE_COLORS[l]
+	var col := UI.ACID if l == lane else UI.PAPER
 	var font := G.font("cn")
 	var active := l == lane
 	var silent := bool(_silent.get(l, false))
 
-	var base := Color(1, 1, 1, 0.07 if active else 0.035)
+	var alpha := 0.055 if active else 0.021
 	if silent:
-		base = Color(0.35, 0.35, 0.4, 0.06)
-	c.draw_rect(r, base)
-	c.draw_rect(Rect2(r.position, Vector2(r.size.x, 3)), col if active else Color(col, 0.35))
-
-	var head := Rect2(r.position, Vector2(HEAD_W, r.size.y))
-	c.draw_rect(head, Color("1C1830") if active else Color("181528"))
-	c.draw_string(font, Vector2(18, r.position.y + 50), "%s  %s" % [LANE_ICONS[l], LANE_NAMES[l]],
+		alpha *= 0.58
+	c.draw_rect(r, Color(UI.PAPER, alpha))
+	c.draw_line(r.position + Vector2(10.0, 1.0), Vector2(r.end.x, r.position.y + 1.0),
+		Color(col, 0.64 if active else 0.20), 1.6, true)
+	var head := Rect2(r.position, Vector2(HEAD_W - 8.0, r.size.y - 2.0))
+	UI.tag(c, head, Color(col, 0.115 if active else 0.075), 32.0)
+	UI.text(c, G.font("num"), "%02d" % (l + 1), r.position + Vector2(18.0, 22.0), 16, Color(col, 0.86))
+	UI.slashes(c, r.position + Vector2(52.0, 28.0), l + 1, 6.0, 12.0, Color(col, 0.46))
+	c.draw_string(font, Vector2(18, r.position.y + 63), LANE_NAMES[l],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 30, col)
-	var acts := _lane_actions(l)
-	c.draw_string(font, Vector2(18, r.position.y + 86), "动作 1–%d · 按 %s 打点 · 右键新建" % [acts,
-		OS.get_keycode_string(ACTION_KEYS[clampi(sub, 0, acts - 1)])],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL - 2, Color(1, 1, 1, 0.6))
-	# 该轨每个动作的编号 + 按键提示（只画该轨实际拥有的动作数）
-	for si in acts:
-		var sy := r.position.y + RULER_H + si * _sub_h()
-		var cur := l == lane and si == sub
-		c.draw_string(font, Vector2(HEAD_W + 8, sy + _sub_h() * 0.5 + 6),
-			"%d %s · %s" % [si + 1, SUB_TRACKS[si], OS.get_keycode_string(ACTION_KEYS[si])],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL - 5, G.GOLD if cur else Color(1, 1, 1, 0.38))
+	c.draw_string(font, Vector2(18, r.position.y + 95), "按 %s 打点 · 右键新建" % OS.get_keycode_string(ACTION_KEYS[PlayKeys.chart_action(l, sub)]),
+		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL - 2, Color(UI.PAPER, 0.68))
 	var cand := (detected.get(LANE_STEM[l], []) as Array).size()
 	c.draw_string(font, Vector2(18, r.position.y + 118), "候选 %d   已标 %d" % [cand, lanes[l].size()],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL, Color(1, 1, 1, 0.55))
+		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL, Color(UI.PAPER, 0.55))
 	var mb := Rect2(r.position.x + 18, r.end.y - 50, 96, 38)
-	c.draw_rect(mb, Color(1, 1, 1, 0.45) if silent else Color(1, 1, 1, 0.12))
+	UI.tag(c, mb, Color(UI.PAPER, 0.16 if silent else 0.09), 10.0, Color(UI.PAPER, 0.37), 1.1)
 	c.draw_string(font, mb.position + Vector2(20, 28), "静音中" if silent else "发声",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_LABEL - 2, G.PAPER)
+		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_LABEL - 2, UI.PAPER)
 	var warn := _lane_warn(l)
 	if warn > 0:
-		c.draw_string(font, Vector2(r.position.x + 132, r.end.y - 23), "⚠ %d" % warn,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, FS_LABEL, Color(1, 0.8, 0.2))
+		c.draw_string(font, Vector2(r.position.x + 132, r.end.y - 23), "偏差 %d" % warn,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, FS_LABEL, UI.ACID)
 
 	var area := Rect2(HEAD_W, r.position.y, sz.x - HEAD_W, r.size.y)
-	c.draw_rect(area, Color("0E0C18"))
-	c.draw_rect(area, Color(col, 0.25), false, 1.0)
+	c.draw_line(area.position, Vector2(area.position.x, area.end.y - 12.0), Color(col, 0.27), 1.5, true)
 
 	_draw_ruler(c, area, font)
 	_draw_wave(c, l, area)
+	for si in PlayKeys.chart_action_count(l):
+		var sy := _sub_mid(l, si)
+		var cur := l == lane and si == sub
+		c.draw_string(font, Vector2(HEAD_W + 8, sy + 6),
+			"动作 %d · %s / 游玩 %d" % [si + 1, OS.get_keycode_string(ACTION_KEYS[si]), PlayKeys.action_digit(l, si)],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL - 5, UI.ACID if cur else Color(UI.PAPER, 0.55))
 	_draw_candidates(c, l, area)
 	_draw_notes(c, l, area)
 	_draw_playhead(c, area)
@@ -544,7 +526,7 @@ func _draw_ruler(c: Control, area: Rect2, font: Font) -> void:
 	var beat := 60.0 / bpm
 	var bar := beat * 4.0
 	var t0 := _view_t0()
-	c.draw_rect(Rect2(area.position, Vector2(area.size.x, RULER_H)), Color(0.08, 0.07, 0.14))
+	c.draw_rect(Rect2(area.position, Vector2(area.size.x, RULER_H)), Color(UI.PAPER, 0.055))
 	var b := floorf(t0 / bar) * bar
 	var guard := 0
 	while b <= t0 + span + bar and guard < 2000:
@@ -552,13 +534,13 @@ func _draw_ruler(c: Control, area: Rect2, font: Font) -> void:
 		var x := _x_of(b, _board.size.x)
 		if x >= HEAD_W - 2 and x <= area.end.x and b >= -0.001:
 			c.draw_string(font, Vector2(x + 8, area.position.y + 28), "%d" % (int(round(b / bar)) + 1),
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL, G.GOLD)
-			c.draw_line(Vector2(x, area.position.y), Vector2(x, area.end.y), Color(1, 1, 1, 0.10), 1.0)
+				HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL, UI.ACID)
+			c.draw_line(Vector2(x, area.position.y), Vector2(x, area.end.y), Color(UI.PAPER, 0.10), 1.0)
 			for q in range(1, 4):
 				var bx := _x_of(b + q * beat, _board.size.x)
 				if bx >= HEAD_W - 2 and bx <= area.end.x:
-					c.draw_line(Vector2(bx, area.position.y), Vector2(bx, area.end.y), Color(1, 1, 1, 0.04), 1.0)
-					c.draw_line(Vector2(bx, area.position.y + RULER_H - 10), Vector2(bx, area.position.y + RULER_H), Color(1, 1, 1, 0.25), 2.0)
+					c.draw_line(Vector2(bx, area.position.y), Vector2(bx, area.end.y), Color(UI.PAPER, 0.04), 1.0)
+					c.draw_line(Vector2(bx, area.position.y + RULER_H - 10), Vector2(bx, area.position.y + RULER_H), Color(UI.PAPER, 0.25), 2.0)
 		b += bar
 
 
@@ -603,7 +585,7 @@ func _draw_wave(c: Control, l: int, area: Rect2) -> void:
 	var env: PackedVector2Array = cache["cols"]
 	var mid := top + h * 0.5
 	var amp := h * 0.46
-	var col: Color = LANE_COLORS[l]
+	var col := UI.ACID if l == lane else UI.PAPER
 	col.a = 0.34
 	var upper := PackedVector2Array()
 	var lower := PackedVector2Array()
@@ -615,16 +597,16 @@ func _draw_wave(c: Control, l: int, area: Rect2) -> void:
 		lower[i] = Vector2(x, mid - env[i].x * amp)
 	c.draw_polyline(upper, col, 1.2)
 	c.draw_polyline(lower, col, 1.2)
-	c.draw_line(Vector2(area.position.x, mid), Vector2(area.end.x, mid), Color(1, 1, 1, 0.05), 1.0)
+	c.draw_line(Vector2(area.position.x, mid), Vector2(area.end.x, mid), Color(UI.PAPER, 0.05), 1.0)
 
 
 func _draw_candidates(c: Control, l: int, area: Rect2) -> void:
-	var col: Color = LANE_COLORS[l]
-	var mid := area.position.y + RULER_H + (area.end.y - area.position.y - RULER_H) * 0.5
+	var col := UI.ACID if l == lane else UI.PAPER
 	var t0 := _view_t0()
 	var t1 := t0 + span
 	var w := _board.size.x
-	# 候选点画在泳道中线上，与音符（单行）对齐
+	# 候选点只画在当前子轨上，免得三条子轨叠在一起看不清
+	var mid := _sub_mid(l, PlayKeys.chart_action(l, sub))
 	for d in (detected.get(LANE_STEM[l], []) as Array):
 		var dt := float(d.get("t", -1.0))
 		if dt < t0 - 0.05 or dt > t1 + 0.05:
@@ -633,7 +615,7 @@ func _draw_candidates(c: Control, l: int, area: Rect2) -> void:
 		if x < HEAD_W or x > area.end.x:
 			continue
 		var strength := float(d.get("strength", 0.5))
-		var hh := minf(_sub_h() - 8.0, 20.0 + 14.0 * strength)
+		var hh := minf(_sub_h(l) - 8.0, 20.0 + 14.0 * strength)
 		c.draw_line(Vector2(x, mid - hh * 0.5), Vector2(x, mid + hh * 0.5), Color(col, 0.30 + 0.4 * strength), 3.0)
 
 
@@ -642,8 +624,10 @@ func _draw_notes(c: Control, l: int, area: Rect2) -> void:
 	var t1 := t0 + span
 	var arr: Array = lanes[l]
 	var w := _board.size.x
-	var lane_mid := area.position.y + RULER_H + (area.end.y - area.position.y - RULER_H) * 0.5
-	var nfont := G.font("num")
+	# 子轨分隔线
+	for si in range(1, PlayKeys.chart_action_count(l)):
+		var y := area.position.y + RULER_H + si * _sub_h(l)
+		c.draw_line(Vector2(area.position.x, y), Vector2(area.end.x, y), Color(UI.PAPER, 0.04), 1.0)
 	# 二分找视窗内第一个还没结束的音符
 	var lo := 0
 	var hi := arr.size()
@@ -665,36 +649,41 @@ func _draw_notes(c: Control, l: int, area: Rect2) -> void:
 		if x2 < HEAD_W - 20.0 or x > area.end.x + 20.0:
 			i += 1
 			continue
-		# 所有音符都在同一高度（泳道中线）；动作改用块内数字表示
-		var mid := lane_mid
+		var mid := _sub_mid(l, _note_row(e))
 		var rx := maxf(x, HEAD_W)
 		var rw := maxf(16.0, x2 - rx)
-		var hgt := 28.0 if is_hold else 26.0
+		var hgt := minf(36.0, _sub_h(l) - 10.0)
 		var sel := selection.has(e)
-		var cm: Color = Color.WHITE if sel else LANE_COLORS[l]
+		var cm: Color = UI.ACID if sel else UI.PAPER
 		var rect := Rect2(rx, mid - hgt * 0.5, rw, hgt)
-		c.draw_rect(rect, cm)
-		c.draw_rect(Rect2(rx, mid - hgt * 0.5, 4, hgt), Color(1, 1, 1, 1.0))
+		var center := Vector2(rx, mid)
 		if is_hold:
-			c.draw_rect(Rect2(rx + rw - 10, mid - hgt * 0.25, 10, hgt * 0.5), Color(1, 1, 1, 0.85))
-		# 动作编号：在块左侧画数字 1/2/3（深色描边 + 白字，保证在任何色上都看得清）
-		var label := str(_note_row(e) + 1)
-		var tpos := Vector2(rx + 7, mid + FS_LABEL * 0.36)
-		c.draw_string(nfont, tpos + Vector2(1.5, 1.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_LABEL, Color(0, 0, 0, 0.55))
-		c.draw_string(nfont, tpos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_LABEL, Color.WHITE)
+			UI.tag(c, rect, Color(cm, 0.25), 9.0, cm, 1.6)
+			UI.tag(c, Rect2(rect.end.x - 10.0, mid - hgt * 0.24, 10.0, hgt * 0.48), cm, 4.0)
+		else:
+			var size := minf(hgt * 0.47, 14.0)
+			UI.diamond(c, center, size, cm)
+			rect = Rect2(center - Vector2.ONE * size, Vector2.ONE * size * 2.0)
+		var digit := str(PlayKeys.action_digit(l, _note_row(e)))
+		var marker := center + Vector2(minf(13.0, rw * 0.5), 0.0) if is_hold else center
+		UI.text(c, G.font("num"), digit, marker, 15, cm if is_hold else UI.INK, 1)
 		if sel:
-			c.draw_rect(rect.grow(3), Color.WHITE, false, 3.0)
+			UI.tag(c, rect.grow(3), Color.TRANSPARENT, 8.0, UI.ACID, 1.4)
 		i += 1
+	# 当前子轨高亮（在该乐器轨上）
+	var hy := area.position.y + RULER_H + PlayKeys.chart_action(l, sub) * _sub_h(l)
+	c.draw_rect(Rect2(area.position.x, hy, area.size.x, _sub_h(l)), Color(UI.PAPER, 0.05))
+	c.draw_line(Vector2(area.position.x, hy), Vector2(area.end.x, hy), Color(UI.PAPER, 0.18), 1.0)
 
 
 func _draw_playhead(c: Control, area: Rect2) -> void:
 	var x := _x_of(current_time(), _board.size.x)
 	if x < HEAD_W - 2 or x > area.end.x:
 		return
-	c.draw_line(Vector2(x, area.position.y), Vector2(x, area.end.y), Color(0.29, 0.82, 1.0), 3.0)
+	c.draw_line(Vector2(x, area.position.y), Vector2(x, area.end.y), UI.ACID, 3.0)
 	c.draw_colored_polygon(PackedVector2Array([
 		Vector2(x - 8, area.position.y), Vector2(x + 8, area.position.y), Vector2(x, area.position.y + 12)]),
-		Color(0.29, 0.82, 1.0))
+		UI.ACID)
 
 
 func _draw_hover(c: Control, sz: Vector2) -> void:
@@ -703,15 +692,15 @@ func _draw_hover(c: Control, sz: Vector2) -> void:
 	var x := _x_of(float(_hover["t"]), sz.x)
 	if x < HEAD_W:
 		return
-	c.draw_line(Vector2(x, 0), Vector2(x, sz.y), Color(1, 1, 1, 0.18), 1.0)
+	c.draw_line(Vector2(x, 0), Vector2(x, sz.y), Color(UI.PAPER, 0.18), 1.0)
 	var bpm := maxf(40.0, float(chart.get("bpm", 120.0)))
 	var beat := 60.0 / bpm
 	var ht := float(_hover["t"])
 	var txt := "%s   第 %d 小节 · 第 %.2f 拍" % [_fmt(ht), int(ht / (beat * 4.0)) + 1, fmod(ht / beat, 4.0) + 1.0]
 	var tw := G.font("cn").get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_STATUS).x + 24
 	var bx := clampf(x + 8, HEAD_W, maxf(HEAD_W, sz.x - tw))
-	c.draw_rect(Rect2(bx, 2, tw, 36), Color(0, 0, 0, 0.8))
-	c.draw_string(G.font("cn"), Vector2(bx + 12, 28), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_STATUS, G.PAPER)
+	UI.tag(c, Rect2(bx, 2, tw, 36), Color(UI.INK, 0.96), 11.0, Color(UI.PAPER, 0.33), 1.0)
+	c.draw_string(G.font("cn"), Vector2(bx + 12, 28), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_STATUS, UI.PAPER)
 
 
 # ---------------------------------------------------------------- 交互：泳道
@@ -823,7 +812,7 @@ func _drag_orig(sel: Dictionary) -> Array:
 	for e in sel:
 		for l in 3:
 			if lanes[l].has(e):
-				out.append({"note": e, "lane": l, "t": float(e["t"]), "dur": float(e.get("dur", 0.25)),
+				out.append({"note": e, "lane": l, "current_lane": l, "t": float(e["t"]), "dur": float(e.get("dur", 0.25)),
 					"sub": _note_row(e)})
 				break
 	return out
@@ -859,13 +848,14 @@ func _on_drag_motion(p: Vector2, sz: Vector2, alt: bool = false, shift: bool = f
 			for o in d["orig"]:
 				var e: Dictionary = o["note"]
 				var target_l := clampi(int(o["lane"]) + dlane, 0, 2)
-				if target_l != int(o["lane"]):
-					lanes[int(o["lane"])].erase(e)
+				if target_l != int(o["current_lane"]):
+					lanes[int(o["current_lane"])].erase(e)
 					lanes[target_l].append(e)
 					lanes[target_l].sort_custom(func(a, b): return a["t"] < b["t"])
-					o["lane"] = target_l
+					o["current_lane"] = target_l
+					e["lane"] = target_l
 				e["t"] = _snap_time(float(o["t"]) + dt, snap)
-				e["sub"] = clampi(int(o["sub"]) + drow, 0, _lane_actions(target_l) - 1)
+				e["sub"] = PlayKeys.chart_action(target_l, int(o["sub"]) + drow)
 			_hover = {"lane": cell_now.x, "t": _time_at(p.x, sz.x)}
 			_tracks_dirty = true
 			_schedule()
@@ -899,12 +889,14 @@ func _on_release(ev: InputEventMouseButton, sz: Vector2) -> void:
 	_schedule()
 
 
-## 命中测试：音符都在单行上，只按 x（时间）找最近音符（容差按像素）
+## 命中测试只在鼠标所在动作子轨内寻找音符。
 func _note_at(l: int, s: int, x: float, sz: Vector2) -> Dictionary:
 	var best := {}
 	var best_d := 14.0
-	var tt := _time_at(x, sz.x)
 	for e in lanes[l]:
+		var row := _note_row(e)
+		if row != s:
+			continue
 		var d := 0.0
 		if str(e.get("type", "tap")) == "hold":
 			var end := _x_of(float(e["t"]) + float(e.get("dur", 0.25)), sz.x)
@@ -1033,7 +1025,7 @@ func _add_note(l: int, at: float, s: int = -1, use_snap: bool = true) -> void:
 	if s < 0:
 		s = sub
 	var n := {"t": _snap_time(at, use_snap), "dur": 0.25, "type": "tap", "id": _next_id,
-		"sub": clampi(s, 0, _lane_actions(l) - 1), "lane": l}
+		"sub": PlayKeys.chart_action(l, s), "lane": l}
 	_next_id += 1
 	lanes[l].append(n)
 	lanes[l].sort_custom(func(a, b): return a["t"] < b["t"])
@@ -1239,11 +1231,11 @@ func _refresh_status() -> void:
 		txt += "    · " + sep
 	var flash := Time.get_ticks_msec() < _flash_until and _flash_text != ""
 	if flash:
-		txt = "▶ " + _flash_text + "       " + txt
+		txt = _flash_text + "       " + txt
 	if txt != _status_text:
 		_status_text = txt
 		_status.text = txt
-	_status.add_theme_color_override("font_color", G.GOLD if flash else G.PAPER)
+	_status.add_theme_color_override("font_color", UI.ACID if flash else UI.PAPER)
 
 
 ## 视窗宽度不够用时（比如 BPM 很高），状态栏里的 span 用一位小数显示
@@ -1362,6 +1354,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 			_schedule()
 	elif k == KEY_1 or k == KEY_2 or k == KEY_3:
 		lane = [KEY_1, KEY_2, KEY_3].find(k)
+		sub = PlayKeys.chart_action(lane, sub)
 		_flash("当前轨：%s" % LANE_SHORT[lane])
 		_schedule()
 	elif k == KEY_COMMA:
@@ -1369,13 +1362,10 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	elif k == KEY_PERIOD:
 		speed = minf(4.0, speed * 2.0)
 	elif ACTION_KEYS.has(k):
-		# 键盘：在当前乐器轨的子轨上打点；A/B/X（或 D F J）对应动作 1/2/3
+		# 键盘：A / S / D 在当前乐器轨上标记动作。
 		var ai := ACTION_KEYS.find(k)
-		if ai < 0:
-			return
-		# 该轨没有这个动作（如钢琴只有 2 个动作）就打不了点
-		if ai >= _lane_actions(lane):
-			_flash("%s 只有 %d 个动作，按到动作 %d 无效" % [LANE_SHORT[lane], _lane_actions(lane), ai + 1])
+		if ai >= PlayKeys.chart_action_count(lane):
+			_flash("%s只有 %d 个动作" % [LANE_SHORT[lane], PlayKeys.chart_action_count(lane)])
 			accept_event()
 			return
 		sub = ai

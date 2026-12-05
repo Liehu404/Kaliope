@@ -4,7 +4,7 @@ extends SceneTree
 ##   2. 挖空后的 bed 在标签窗口里是静音，窗口外有声音
 ##   3. 命中时播放器拿到的是 clip、并且播完会停
 ##
-## 需要 song 的 stems 目录里有 .wav（挖掘用）；没有就跳过并说明。
+## 创建独立的分轨夹具，覆盖相邻缺口、分离人声和长按的提前释放。
 
 var fails: Array[String] = []
 
@@ -29,17 +29,19 @@ func _init() -> void:
 		await process_frame
 
 	var Lib := load("res://scripts/song/song_library.gd")
-	var ids: Array = Lib.list()
-	var id := ""
-	for s in ids:
-		if Lib.stem_wav_path(str(s["id"]), "drums") != "":
-			id = str(s["id"])
-			break
-	if id == "":
-		print("跳过：没有带 .wav 分轨的歌曲")
-		quit(0)
-		return
-	print("用歌曲：", id)
+	var id: String = Lib.make_id("分轨补声回归")
+	var path: String = Lib.path_of(id)
+	var wav := _make_wav()
+	Lib.write_json(path + "/meta.json", {"title": id, "length": 3.0})
+	Lib.write_json(path + "/stems/info.json", {})
+	for part in ["drums", "bass", "other", "vocals"]:
+		wav.save_to_wav(path + "/stems/" + part + ".wav")
+	wav.save_to_wav(path + "/audio.wav")
+	Lib.save_chart(id, {"bpm": 120.0, "length": 3.0, "lanes": [
+		[{"t": 0.5, "dur": 0.6, "type": "hold", "sub": 1}, {"t": 0.7, "dur": 0.25, "type": "tap", "sub": 2}],
+		[{"t": 1.2, "dur": 0.25, "type": "tap"}],
+		[{"t": 1.6, "dur": 0.25, "type": "tap"}],
+	]})
 
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
@@ -50,6 +52,7 @@ func _init() -> void:
 	var perf: Node = scene.get("performance")
 	_check(perf != null, "play mode failed to start")
 	if perf == null:
+		Lib.delete(id)
 		quit(1)
 		return
 	var lanes_sec: Array = perf.get("lanes_sec")
@@ -95,26 +98,41 @@ func _init() -> void:
 		_check(pk_in == 0, "lane %d bed should be silent inside holes (peak %d)" % [lane, pk_in])
 		_check(pk_out > 1000, "lane %d bed should be audible outside holes (peak %d)" % [lane, pk_out])
 
-	# 3) 命中播放的是 clip（落在该轨补声池里的某个播放器上，而非整条分轨）
-	#    注：无音频驱动的 headless 里 playing 不会自然结束，所以这里只校验「打到的是 clip」
-	var hits_lane := -1
-	for lane in 3:
-		if not (lanes_sec[lane] as Array).is_empty():
-			hits_lane = lane
-			break
-	var ev: Dictionary = lanes_sec[hits_lane][0]
+	# 鼓轨两段重叠的区间都需要从原始 PCM 切出音头。
+	var overlap: AudioStreamWAV = lanes_sec[0][1].get("clip")
+	if overlap != null:
+		_check(absi(overlap.data.decode_s16(int(0.04 * overlap.mix_rate) * 4)) > 1000,
+			"overlapping notes must retain their original sound")
+	var voice: AudioStreamPlayer = perf.get("_voice")
+	_check(voice != null and voice.bus == "Voice" and voice.playing, "vocals should play on the independent bus")
+
+	var ev: Dictionary = lanes_sec[0][0]
 	perf.set("t", float(ev["t"]) + 0.01)
-	perf.call("_press", "test", hits_lane)
-	var pool: Array = (perf.get("_lanes_gain") as Array)[hits_lane]
+	perf.call("_press", "test", 0, 1)
 	var gain: AudioStreamPlayer = null
-	for q: AudioStreamPlayer in pool:
-		if q.stream == ev.get("clip"):
-			gain = q
+	for player: AudioStreamPlayer in perf.get("_lanes_gain")[0]:
+		if player.stream == ev.get("clip"):
+			gain = player
 			break
-	_check(gain != null, "hit should land on a pooled player with the note clip")
-	var qlen := gain.stream.get_length() if gain != null and gain.stream else 0.0
-	print("playing clip of %.2f s" % qlen)
+	_check(gain != null and gain.playing, "the hit should immediately start its pooled clip")
+	perf.call("_release", "test")
+	_check(gain != null and not gain.playing, "early release should stop only the held voice")
 
 	print("failures: ", fails)
 	scene.call("_end_play")
+	scene.queue_free()
+	await process_frame
+	Lib.delete(id)
 	quit(0 if fails.is_empty() else 1)
+
+
+func _make_wav() -> AudioStreamWAV:
+	var wav := AudioStreamWAV.new()
+	wav.mix_rate = 22050
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	var data := PackedByteArray()
+	data.resize(3 * wav.mix_rate * 2)
+	for frame in 3 * wav.mix_rate:
+		data.encode_s16(frame * 2, 11000)
+	wav.data = data
+	return wav

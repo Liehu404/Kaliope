@@ -1,20 +1,14 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/stage_surface.gdshader" id="1_kct2u"]
+[ext_resource type="Shader" path="res://shaders/instrument_pbr.gdshader" id="1_pbr"]
 
 [resource]
 resource_name = "glow"
-render_priority = 0
-shader = ExtResource("1_kct2u")
-shader_parameter/tint = Color(0.99607843, 0.79607844, 0.47843137, 1)
-shader_parameter/use_role = null
-shader_parameter/pal_slot = null
-shader_parameter/pal_amount = null
-shader_parameter/gloss = 0.2
-shader_parameter/spec_gain = null
-shader_parameter/metal = null
-shader_parameter/rim_gain = null
-shader_parameter/sss = null
-shader_parameter/emit = 1.2
-shader_parameter/sheen = null
-shader_parameter/wrap = null
+shader = ExtResource("1_pbr")
+shader_parameter/tint = Color(0.92, 0.69, 0.35, 1)
+shader_parameter/roughness = 0.49
+shader_parameter/metallic = 0.0
+shader_parameter/coat = 0
+shader_parameter/finish = 3
+shader_parameter/use_role = 0
+shader_parameter/emit = 0.64

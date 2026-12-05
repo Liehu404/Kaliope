@@ -3,6 +3,11 @@
 shader_type canvas_item;
 
 #include "res://shaders/look_common.gdshaderinc"
+#include "res://shaders/ink_wash.gdshaderinc"
+#include "res://shaders/ink_wavefront.gdshaderinc"
+
+uniform bool on_stage = false;
+uniform vec4 ink_projection = vec4(1.06, 15.0, -9.3, 9.0);
 
 void fragment() {
 	vec2 uvp = vec2(UV.x, 1.0 - UV.y);
@@ -53,7 +58,7 @@ void fragment() {
 	// 飞白：边缘被高频噪声蚀出缺口，中频越强越碎。
 	float dry = fbm4(q * 5.5 + 11.0);
 	float rim = body * (1.0 - body) * 4.0;
-	body *= 1.0 - rim * smoothstep(0.32, 0.78, dry) * (0.55 + mid * 0.9);
+	body = ink_body(dens, thr, dry, 0.55 + mid * 0.9);
 
 	// 墨色：浓处偏深的 pal2，薄处偏亮的 pal3，墨滴带上轨道色。
 	float thick = smoothstep(thr, thr + 0.30, dens);
@@ -79,9 +84,36 @@ void fragment() {
 	// 纸面颗粒和拍点的暖光。
 	col += (hash21(FRAGCOORD.xy + vec2(fract(T) * 61.7)) - 0.5) * 0.030;
 	col += accent * exp(-pow((length(P - focus) - g_beatp * 0.9) / 0.012, 2.0)) * (1.0 - g_beatp) * 0.06;
+	if (on_stage) {
+		// Spread the same wet ink and dry edges through backlit paper across the set.
+		float lift = smoothstep(0.12, 0.49, uvp.y);
+		float fibres = fbm4(vec2(P.x * 73.0, P.y * 5.0) + 8.0);
+		float grain = fbm4(q * vec2(10.0, 38.0));
+		float chisel = dens + (dry - 0.5) * 0.069 + (grain - 0.48) * 0.048;
+		float dark = smoothstep(thr + 0.011, thr + 0.080, chisel);
+		float bristle = smoothstep(0.49, 0.71, grain) * (1.0 - smoothstep(thr + 0.04, thr + 0.13, dens));
+		float pool = clamp(dark * (1.0 - bristle * 0.82) + wake * 0.24, 0.0, 1.0);
+		float fringe = exp(-pow((dens - thr - 0.031) / 0.052, 2.0));
+		float ink_grain = vnoise(q * vec2(24.0, 42.0));
+		pool = clamp(pool + fringe * (fibres - 0.41) * 0.41, 0.0, 1.0);
+		vec3 paper = mix(vec3(0.115, 0.149, 0.18), vec3(0.76, 0.73, 0.65), lift);
+		paper *= 0.71 + 0.31 * vig + (fibres - 0.5) * 0.22;
+		vec3 charcoal = mix(vec3(0.011, 0.020, 0.033), vec3(0.077, 0.120, 0.156), 1.0 - thick);
+		charcoal *= 0.90 + ink_grain * 0.26;
+		col = mix(paper, charcoal, pool) + col * (0.15 + 0.08 * rim);
+		col += mix(pal3, pal4, 0.37) * rim * (0.04 + 0.06 * impact);
+	}
 	col *= 1.0 + g_beat * 0.05 + g_energy * 0.05;
 	col = soft(col);
 	vec2 re = reveal_edge(uvp);
+	if (on_stage && ink_wave.w > 0.0 && reveal < 0.999) {
+		float longitude = (UV.x * 2.0 - 1.0) * ink_projection.x;
+		vec2 deck = vec2(sin(longitude) * ink_projection.y,
+			ink_projection.z + (1.0 - cos(longitude)) * ink_projection.y);
+		vec3 wash = ink_front(deck - ink_wave.xy, uvp.y * ink_projection.w - 0.16);
+		re = vec2(max(wash.x, wash.z * 0.74), wash.y * 0.31);
+		col *= 1.0 - wash.z * 0.84;
+	}
 	col += pal4 * re.y * 0.9;
 	COLOR = vec4(to_srgb(col) + dither(FRAGCOORD.xy), max(re.x, re.y * 0.6));
 }

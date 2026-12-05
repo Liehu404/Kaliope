@@ -1,0 +1,671 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Jacket"]
+albedo_color = Color(0.1412, 0.1529, 0.1451, 1)
+roughness = 0.62
+metallic = 0.07
+
+[sub_resource type="CylinderMesh" id="CylinderMesh1"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.29019373189136144
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh2"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.2663741007846659
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh3"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.24404651920136253
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh4"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.22385538208865075
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh5"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.206675501168997
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh6"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.19361073593305048
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh7"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.18588024997661862
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh8"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.18454057862857656
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh9"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.19012787893210767
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh10"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.20246949684753685
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh11"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.22082568049620513
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh12"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.24422060394651293
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh13"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.2717185214004196
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh14"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.30255112978701554
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh15"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.33613610538562355
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh16"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.37204898307750595
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh17"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.409985432788158
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh18"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.25626493169648296
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh19"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.23552246337052463
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh20"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.21605832627892121
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh21"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.19810004861385636
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh22"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.18195781845908715
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh23"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.1680373841939026
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh24"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.15683570912349368
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh25"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.1488990829189335
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh26"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.1447270508960824
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh27"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.14463719548478243
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh28"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.14865630426001125
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh29"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.15651267624687729
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh30"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.1677350308335849
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh31"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.18178795896290578
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh32"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.19817397721309904
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh33"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.21648143328966557
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh34"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.23639261837415756
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh35"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.12524527326829155
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh36"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.11177857977884846
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh37"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.10038628246615008
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh38"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.09145581856667769
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh39"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.08536159960241868
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh40"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.0823347182343033
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh41"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.08232583850321516
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh42"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.08497130950788198
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh43"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.08970415763650526
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh44"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.0959198549344839
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh45"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.10309080274372742
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh46"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.11080534214358237
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh47"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.11876061741079849
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh48"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.12673977556017452
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh49"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.13458903497794644
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh50"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.14219950320831856
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh51"]
+material = SubResource("Jacket")
+top_radius = 0.009
+bottom_radius = 0.009
+height = 0.14949403781752843
+radial_segments = 48
+rings = 1
+
+[node name="FloorCables" type="Node3D"]
+
+[node name="Lead0_1" type="MeshInstance3D" parent="."]
+position = Vector3(-2.2219, 0.012, 0.9069)
+rotation_degrees = Vector3(90, -57.738, 0)
+mesh = SubResource("CylinderMesh1")
+
+[node name="Lead0_2" type="MeshInstance3D" parent="."]
+position = Vector3(-2.4617, 0.012, 1.0434)
+rotation_degrees = Vector3(90, -63.214, 0)
+mesh = SubResource("CylinderMesh2")
+
+[node name="Lead0_3" type="MeshInstance3D" parent="."]
+position = Vector3(-2.6931, 0.012, 1.1452)
+rotation_degrees = Vector3(90, -69.587, 0)
+mesh = SubResource("CylinderMesh3")
+
+[node name="Lead0_4" type="MeshInstance3D" parent="."]
+position = Vector3(-2.9147, 0.012, 1.2122)
+rotation_degrees = Vector3(90, -77.061, 0)
+mesh = SubResource("CylinderMesh4")
+
+[node name="Lead0_5" type="MeshInstance3D" parent="."]
+position = Vector3(-3.1248, 0.012, 1.2445)
+rotation_degrees = Vector3(90, -85.823, 0)
+mesh = SubResource("CylinderMesh5")
+
+[node name="Lead0_6" type="MeshInstance3D" parent="."]
+position = Vector3(-3.3222, 0.012, 1.242)
+rotation_degrees = Vector3(90, -95.957, 0)
+mesh = SubResource("CylinderMesh6")
+
+[node name="Lead0_7" type="MeshInstance3D" parent="."]
+position = Vector3(-3.5053, 0.012, 1.2047)
+rotation_degrees = Vector3(90, -107.307, 0)
+mesh = SubResource("CylinderMesh7")
+
+[node name="Lead0_8" type="MeshInstance3D" parent="."]
+position = Vector3(-3.6726, 0.012, 1.1326)
+rotation_degrees = Vector3(90, -119.377, 0)
+mesh = SubResource("CylinderMesh8")
+
+[node name="Lead0_9" type="MeshInstance3D" parent="."]
+position = Vector3(-3.8227, 0.012, 1.0256)
+rotation_degrees = Vector3(90, -131.401, 0)
+mesh = SubResource("CylinderMesh9")
+
+[node name="Lead0_10" type="MeshInstance3D" parent="."]
+position = Vector3(-3.9541, 0.012, 0.8838)
+rotation_degrees = Vector3(90, -142.623, 0)
+mesh = SubResource("CylinderMesh10")
+
+[node name="Lead0_11" type="MeshInstance3D" parent="."]
+position = Vector3(-4.0653, 0.012, 0.707)
+rotation_degrees = Vector3(90, -152.567, 0)
+mesh = SubResource("CylinderMesh11")
+
+[node name="Lead0_12" type="MeshInstance3D" parent="."]
+position = Vector3(-4.155, 0.012, 0.4953)
+rotation_degrees = Vector3(90, -161.099, 0)
+mesh = SubResource("CylinderMesh12")
+
+[node name="Lead0_13" type="MeshInstance3D" parent="."]
+position = Vector3(-4.2215, 0.012, 0.2487)
+rotation_degrees = Vector3(90, -168.31, 0)
+mesh = SubResource("CylinderMesh13")
+
+[node name="Lead0_14" type="MeshInstance3D" parent="."]
+position = Vector3(-4.2635, 0.012, -0.0329)
+rotation_degrees = Vector3(90, -174.392, 0)
+mesh = SubResource("CylinderMesh14")
+
+[node name="Lead0_15" type="MeshInstance3D" parent="."]
+position = Vector3(-4.2795, 0.012, -0.3495)
+rotation_degrees = Vector3(90, -179.55, 0)
+mesh = SubResource("CylinderMesh15")
+
+[node name="Lead0_16" type="MeshInstance3D" parent="."]
+position = Vector3(-4.2681, 0.012, -0.7012)
+rotation_degrees = Vector3(90, 176.035, 0)
+mesh = SubResource("CylinderMesh16")
+
+[node name="Lead0_17" type="MeshInstance3D" parent="."]
+position = Vector3(-4.2276, 0.012, -1.0879)
+rotation_degrees = Vector3(90, 172.215, 0)
+mesh = SubResource("CylinderMesh17")
+
+[node name="Lead1_1" type="MeshInstance3D" parent="."]
+position = Vector3(2.2271, 0.012, 0.0619)
+rotation_degrees = Vector3(90, 89.162, 0)
+mesh = SubResource("CylinderMesh18")
+
+[node name="Lead1_2" type="MeshInstance3D" parent="."]
+position = Vector3(2.4707, 0.012, 0.0556)
+rotation_degrees = Vector3(90, 94.008, 0)
+mesh = SubResource("CylinderMesh19")
+
+[node name="Lead1_3" type="MeshInstance3D" parent="."]
+position = Vector3(2.6928, 0.012, 0.0298)
+rotation_degrees = Vector3(90, 99.472, 0)
+mesh = SubResource("CylinderMesh20")
+
+[node name="Lead1_4" type="MeshInstance3D" parent="."]
+position = Vector3(2.8927, 0.012, -0.0143)
+rotation_degrees = Vector3(90, 105.679, 0)
+mesh = SubResource("CylinderMesh21")
+
+[node name="Lead1_5" type="MeshInstance3D" parent="."]
+position = Vector3(3.0701, 0.012, -0.0756)
+rotation_degrees = Vector3(90, 112.763, 0)
+mesh = SubResource("CylinderMesh22")
+
+[node name="Lead1_6" type="MeshInstance3D" parent="."]
+position = Vector3(3.2244, 0.012, -0.153)
+rotation_degrees = Vector3(90, 120.844, 0)
+mesh = SubResource("CylinderMesh23")
+
+[node name="Lead1_7" type="MeshInstance3D" parent="."]
+position = Vector3(3.3549, 0.012, -0.2453)
+rotation_degrees = Vector3(90, 129.982, 0)
+mesh = SubResource("CylinderMesh24")
+
+[node name="Lead1_8" type="MeshInstance3D" parent="."]
+position = Vector3(3.4614, 0.012, -0.3514)
+rotation_degrees = Vector3(90, 140.112, 0)
+mesh = SubResource("CylinderMesh25")
+
+[node name="Lead1_9" type="MeshInstance3D" parent="."]
+position = Vector3(3.5431, 0.012, -0.4702)
+rotation_degrees = Vector3(90, 150.978, 0)
+mesh = SubResource("CylinderMesh26")
+
+[node name="Lead1_10" type="MeshInstance3D" parent="."]
+position = Vector3(3.5996, 0.012, -0.6005)
+rotation_degrees = Vector3(90, 162.136, 0)
+mesh = SubResource("CylinderMesh27")
+
+[node name="Lead1_11" type="MeshInstance3D" parent="."]
+position = Vector3(3.6303, 0.012, -0.7411)
+rotation_degrees = Vector3(90, 173.051, 0)
+mesh = SubResource("CylinderMesh28")
+
+[node name="Lead1_12" type="MeshInstance3D" parent="."]
+position = Vector3(3.6348, 0.012, -0.8911)
+rotation_degrees = Vector3(90, -176.737, 0)
+mesh = SubResource("CylinderMesh29")
+
+[node name="Lead1_13" type="MeshInstance3D" parent="."]
+position = Vector3(3.6125, 0.012, -1.0491)
+rotation_degrees = Vector3(90, -167.505, 0)
+mesh = SubResource("CylinderMesh30")
+
+[node name="Lead1_14" type="MeshInstance3D" parent="."]
+position = Vector3(3.5628, 0.012, -1.2141)
+rotation_degrees = Vector3(90, -159.336, 0)
+mesh = SubResource("CylinderMesh31")
+
+[node name="Lead1_15" type="MeshInstance3D" parent="."]
+position = Vector3(3.4853, 0.012, -1.385)
+rotation_degrees = Vector3(90, -152.178, 0)
+mesh = SubResource("CylinderMesh32")
+
+[node name="Lead1_16" type="MeshInstance3D" parent="."]
+position = Vector3(3.3795, 0.012, -1.5605)
+rotation_degrees = Vector3(90, -145.916, 0)
+mesh = SubResource("CylinderMesh33")
+
+[node name="Lead1_17" type="MeshInstance3D" parent="."]
+position = Vector3(3.2447, 0.012, -1.7397)
+rotation_degrees = Vector3(90, -140.415, 0)
+mesh = SubResource("CylinderMesh34")
+
+[node name="Lead2_1" type="MeshInstance3D" parent="."]
+position = Vector3(-3.2002, 0.012, -0.3442)
+rotation_degrees = Vector3(90, -54.52, 0)
+mesh = SubResource("CylinderMesh35")
+
+[node name="Lead2_2" type="MeshInstance3D" parent="."]
+position = Vector3(-3.2985, 0.012, -0.2821)
+rotation_degrees = Vector3(90, -61.302, 0)
+mesh = SubResource("CylinderMesh36")
+
+[node name="Lead2_3" type="MeshInstance3D" parent="."]
+position = Vector3(-3.3927, 0.012, -0.2385)
+rotation_degrees = Vector3(90, -69.415, 0)
+mesh = SubResource("CylinderMesh37")
+
+[node name="Lead2_4" type="MeshInstance3D" parent="."]
+position = Vector3(-3.4827, 0.012, -0.2126)
+rotation_degrees = Vector3(90, -78.938, 0)
+mesh = SubResource("CylinderMesh38")
+
+[node name="Lead2_5" type="MeshInstance3D" parent="."]
+position = Vector3(-3.5682, 0.012, -0.2038)
+rotation_degrees = Vector3(90, -89.702, 0)
+mesh = SubResource("CylinderMesh39")
+
+[node name="Lead2_6" type="MeshInstance3D" parent="."]
+position = Vector3(-3.6493, 0.012, -0.2114)
+rotation_degrees = Vector3(90, -101.198, 0)
+mesh = SubResource("CylinderMesh40")
+
+[node name="Lead2_7" type="MeshInstance3D" parent="."]
+position = Vector3(-3.7258, 0.012, -0.2346)
+rotation_degrees = Vector3(90, -112.655, 0)
+mesh = SubResource("CylinderMesh41")
+
+[node name="Lead2_8" type="MeshInstance3D" parent="."]
+position = Vector3(-3.7975, 0.012, -0.2729)
+rotation_degrees = Vector3(90, -123.325, 0)
+mesh = SubResource("CylinderMesh42")
+
+[node name="Lead2_9" type="MeshInstance3D" parent="."]
+position = Vector3(-3.8644, 0.012, -0.3254)
+rotation_degrees = Vector3(90, -132.747, 0)
+mesh = SubResource("CylinderMesh43")
+
+[node name="Lead2_10" type="MeshInstance3D" parent="."]
+position = Vector3(-3.9263, 0.012, -0.3916)
+rotation_degrees = Vector3(90, -140.798, 0)
+mesh = SubResource("CylinderMesh44")
+
+[node name="Lead2_11" type="MeshInstance3D" parent="."]
+position = Vector3(-3.983, 0.012, -0.4707)
+rotation_degrees = Vector3(90, -147.58, 0)
+mesh = SubResource("CylinderMesh45")
+
+[node name="Lead2_12" type="MeshInstance3D" parent="."]
+position = Vector3(-4.0346, 0.012, -0.5619)
+rotation_degrees = Vector3(90, -153.288, 0)
+mesh = SubResource("CylinderMesh46")
+
+[node name="Lead2_13" type="MeshInstance3D" parent="."]
+position = Vector3(-4.0808, 0.012, -0.6647)
+rotation_degrees = Vector3(90, -158.127, 0)
+mesh = SubResource("CylinderMesh47")
+
+[node name="Lead2_14" type="MeshInstance3D" parent="."]
+position = Vector3(-4.1215, 0.012, -0.7783)
+rotation_degrees = Vector3(90, -162.28, 0)
+mesh = SubResource("CylinderMesh48")
+
+[node name="Lead2_15" type="MeshInstance3D" parent="."]
+position = Vector3(-4.1567, 0.012, -0.902)
+rotation_degrees = Vector3(90, -165.895, 0)
+mesh = SubResource("CylinderMesh49")
+
+[node name="Lead2_16" type="MeshInstance3D" parent="."]
+position = Vector3(-4.1861, 0.012, -1.0351)
+rotation_degrees = Vector3(90, -169.09, 0)
+mesh = SubResource("CylinderMesh50")
+
+[node name="Lead2_17" type="MeshInstance3D" parent="."]
+position = Vector3(-4.2097, 0.012, -1.177)
+rotation_degrees = Vector3(90, -171.957, 0)
+mesh = SubResource("CylinderMesh51")
