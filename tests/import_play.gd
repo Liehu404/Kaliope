@@ -91,9 +91,10 @@ func _init() -> void:
 	# 命中后该轨的「补声层」应该被触发（缺口被补回来）
 	await process_frame
 	var restored := 0
-	for q in perf.get("_lanes_gain"):
-		if q.playing:
-			restored += 1
+	for pool in perf.get("_lanes_gain"):
+		for q: AudioStreamPlayer in pool:
+			if q.playing:
+				restored += 1
 	var quality_ok := false
 	for e in perf.get("lanes_sec")[0]:
 		if e["judged"] and e["hit"] and e["quality"] in ["perfect", "good"]:

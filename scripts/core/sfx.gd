@@ -24,7 +24,7 @@ func _ready() -> void:
 
 
 func _make_buses() -> void:
-	for n in ["Bed", "Inst", "Thin", "Dull", "Fx", "Ai", "Melody"]:
+	for n in ["Bed", "Inst", "Thin", "Dull", "Fx", "Ai", "Melody", "Voice"]:
 		if AudioServer.get_bus_index(n) < 0:
 			AudioServer.add_bus()
 			var i := AudioServer.bus_count - 1
@@ -49,6 +49,9 @@ func _make_buses() -> void:
 	ai_lp.cutoff_hz = 5200.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("Ai"), ai_lp)
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Bed"), -1.5)
+	# Voice 独立给人声：不挂频谱/处理，命中补声和分轨的变动都不会连带它
+	var voice := AudioServer.get_bus_index("Voice")
+	AudioServer.set_bus_volume_db(voice, 0.0)
 	var melody := AudioServer.get_bus_index("Melody")
 	var comp := AudioEffectCompressor.new()
 	comp.threshold = -13.0

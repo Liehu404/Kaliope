@@ -71,6 +71,10 @@ var _reveal := 1.0
 var _outgoing: ColorRect
 var _poster_tw: Tween
 var _reveal_tw: Tween
+# 性能：着色器参数脏检查 + 频谱隔帧采样。核显上每帧少下发一次能明显减少音频欠载。
+var _spec_acc := 0.0
+var _last_aspect := Vector2.ZERO
+var _poster_col := Color(-1, -1, -1)
 
 
 func _ready() -> void:
@@ -226,7 +230,12 @@ func set_performing(on: bool) -> void:
 
 func _aspect() -> Vector2:
 	var size := get_viewport().get_visible_rect().size
-	return Vector2(size.x / maxf(size.y, 1.0), 1.0)
+	var a := Vector2(size.x / maxf(size.y, 1.0), 1.0)
+	# 缓存：视口尺寸不变时不每帧重算并推给着色器
+	if a.is_equal_approx(_last_aspect):
+		return _last_aspect
+	_last_aspect = a
+	return a
 
 
 ## 世界坐标投到 P 空间：原点在屏幕左下，y 向上，高度为 1，宽度为 aspect.x。
@@ -249,6 +258,13 @@ func _to_shader_p(screen_p: Vector2) -> Vector2:
 
 
 func _update_spectrum(dt: float) -> void:
+	# 隔帧采样：get_magnitude_for_frequency_range 每次都会拷一份 FFT，16 次/帧在核显上是负担。
+	# 用累计 dt 做平滑，包络衰减速度不变。
+	_spec_acc += dt
+	if Engine.get_process_frames() % 2 != 0:
+		return
+	var sdt := _spec_acc
+	_spec_acc = 0.0
 	for i in SPECTRUM_BANDS:
 		var target := 0.0
 		if _analyzer != null:
@@ -259,24 +275,30 @@ func _update_spectrum(dt: float) -> void:
 		var idle := 0.10 + 0.05 * sin(_t * 0.9 + i * 0.6) + 0.07 * G.beat_pulse * (1.0 - float(i) / SPECTRUM_BANDS)
 		target = maxf(target, idle)
 		var rate := 20.0 if target > _levels[i] else 5.5
-		_levels[i] = lerpf(_levels[i], target, 1.0 - exp(-dt * rate))
+		_levels[i] = lerpf(_levels[i], target, 1.0 - exp(-sdt * rate))
+
+
+## 值真有变化才下发（set_shader_parameter 会跨到渲染服务；数组每次都要整体拷贝）。
+func _sp(m: ShaderMaterial, key: String, v: Variant) -> void:
+	if m.get_shader_parameter(key) != v:
+		m.set_shader_parameter(key, v)
 
 
 func _push(layer: ColorRect, reveal: float, aspect: Vector2) -> void:
 	var m := layer.material as ShaderMaterial
-	m.set_shader_parameter("T", _t)
-	m.set_shader_parameter("reveal", reveal)
-	m.set_shader_parameter("aspect", aspect)
-	m.set_shader_parameter("focus", _focus)
-	m.set_shader_parameter("cam", _parallax)
-	m.set_shader_parameter("zoom", _zoom)
-	m.set_shader_parameter("impact", _impact)
-	m.set_shader_parameter("bands", _levels)
-	m.set_shader_parameter("strikes", _strikes)
-	m.set_shader_parameter("perf", _perf)
-	m.set_shader_parameter("perf_col", _perf_colors)
-	m.set_shader_parameter("trk", _track_state)
-	m.set_shader_parameter("trk_col", _track_colors)
+	_sp(m, "T", _t)
+	_sp(m, "reveal", reveal)
+	_sp(m, "aspect", aspect)
+	_sp(m, "focus", _focus)
+	_sp(m, "cam", _parallax)
+	_sp(m, "zoom", _zoom)
+	_sp(m, "impact", _impact)
+	_sp(m, "bands", _levels)
+	_sp(m, "strikes", _strikes)
+	_sp(m, "perf", _perf)
+	_sp(m, "perf_col", _perf_colors)
+	_sp(m, "trk", _track_state)
+	_sp(m, "trk_col", _track_colors)
 
 
 func _process(dt: float) -> void:
@@ -330,5 +352,8 @@ func _process(dt: float) -> void:
 	if _outgoing != null and _outgoing.visible:
 		_push(_outgoing, 1.0, aspect)
 	var pal := G.pal
-	poster.add_theme_color_override("font_color", pal[4])
-	poster_sub.add_theme_color_override("font_color", pal[3].lerp(pal[4], 0.5))
+	# 色板稳定时值不变，避免每帧触发 Label 重绘
+	if pal[4] != _poster_col:
+		_poster_col = pal[4]
+		poster.add_theme_color_override("font_color", pal[4])
+		poster_sub.add_theme_color_override("font_color", pal[3].lerp(pal[4], 0.5))

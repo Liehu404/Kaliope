@@ -29,8 +29,10 @@ const LANE_ICONS := ["🥁", "🎸", "🎹"]
 const LANE_COLORS := [Color("FF7A3D"), Color("3D8BFF"), Color("BB6CFF")]
 const LANE_STEM := ["drums", "bass", "other"]
 const LANE_FALLBACK := ["drum_snare", "lead_72", "marimba_72"]
-## 子轨道 = 输入动作。前三个对应手柄 A/B/X 或键盘 D/F/J；send 用来区分命中效果。
+## 子轨道 = 输入动作。每条乐器轨可以有不同数量的动作（硬件按钮数不同）。
 const SUB_TRACKS := ["动作 1", "动作 2", "动作 3"]
+## 每种乐器轨的**动作数量**（鼓 / 贝斯·吉他 / 其他·钢琴）。音符的 sub 取值 0..LANE_ACTIONS[l]-1。
+const LANE_ACTIONS := [3, 3, 2]
 ## 标谱的动作键：A / S / D 写子轨 1/2/3（和游玩的 1/2/3、D/F/J 乐器轨区分开）
 const ACTION_KEYS := [KEY_A, KEY_S, KEY_D]
 const ACTION_NAMES := ["A 重击", "B 普通", "X 轻点"]
@@ -377,8 +379,14 @@ func _sub_h() -> float:
 	return LANE_H / float(SUB_TRACKS.size())
 
 
+## 该乐器轨允许的动作数量
+func _lane_actions(l: int) -> int:
+	return LANE_ACTIONS[clampi(l, 0, LANE_ACTIONS.size() - 1)]
+
+
 func _note_row(n: Dictionary) -> int:
-	return clampi(int(n.get("sub", 0)), 0, SUB_TRACKS.size() - 1)
+	var l := clampi(int(n.get("lane", 0)), 0, LANE_ACTIONS.size() - 1)
+	return clampi(int(n.get("sub", 0)), 0, _lane_actions(l) - 1)
 
 
 ## 屏幕 y → (乐器轨, 子轨)。hit 阈值已经包含在 _lane_at 里。
@@ -387,7 +395,7 @@ func _sub_at(y: float) -> Vector2i:
 	if l < 0:
 		return Vector2i(-1, 0)
 	var top := l * (LANE_H + ROW_GAP) + RULER_H
-	var s := clampi(int((y - top) / _sub_h()), 0, SUB_TRACKS.size() - 1)
+	var s := clampi(int((y - top) / _sub_h()), 0, _lane_actions(l) - 1)
 	if y < top:
 		s = 0
 	return Vector2i(l, s)
@@ -497,14 +505,16 @@ func _draw_lane(l: int, c: Control, sz: Vector2) -> void:
 	c.draw_rect(head, Color("1C1830") if active else Color("181528"))
 	c.draw_string(font, Vector2(18, r.position.y + 50), "%s  %s" % [LANE_ICONS[l], LANE_NAMES[l]],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 30, col)
-	c.draw_string(font, Vector2(18, r.position.y + 86), "按 %s 打点 · 右键新建" % OS.get_keycode_string(ACTION_KEYS[sub]),
+	var acts := _lane_actions(l)
+	c.draw_string(font, Vector2(18, r.position.y + 86), "动作 1–%d · 按 %s 打点 · 右键新建" % [acts,
+		OS.get_keycode_string(ACTION_KEYS[clampi(sub, 0, acts - 1)])],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL - 2, Color(1, 1, 1, 0.6))
-	for si in SUB_TRACKS.size():
+	# 该轨每个动作的编号 + 按键提示（只画该轨实际拥有的动作数）
+	for si in acts:
 		var sy := r.position.y + RULER_H + si * _sub_h()
 		var cur := l == lane and si == sub
-		# 子轨标签放到右侧时间区最左边，不和轨头的名称/静音按钮打架
 		c.draw_string(font, Vector2(HEAD_W + 8, sy + _sub_h() * 0.5 + 6),
-			"%s · %s" % [SUB_TRACKS[si], OS.get_keycode_string(ACTION_KEYS[si])],
+			"%d %s · %s" % [si + 1, SUB_TRACKS[si], OS.get_keycode_string(ACTION_KEYS[si])],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL - 5, G.GOLD if cur else Color(1, 1, 1, 0.38))
 	var cand := (detected.get(LANE_STEM[l], []) as Array).size()
 	c.draw_string(font, Vector2(18, r.position.y + 118), "候选 %d   已标 %d" % [cand, lanes[l].size()],
@@ -614,8 +624,7 @@ func _draw_candidates(c: Control, l: int, area: Rect2) -> void:
 	var t0 := _view_t0()
 	var t1 := t0 + span
 	var w := _board.size.x
-	# 候选点只画在当前子轨上，免得三条子轨叠在一起看不清
-	mid = area.position.y + RULER_H + (sub + 0.5) * _sub_h()
+	# 候选点画在泳道中线上，与音符（单行）对齐
 	for d in (detected.get(LANE_STEM[l], []) as Array):
 		var dt := float(d.get("t", -1.0))
 		if dt < t0 - 0.05 or dt > t1 + 0.05:
@@ -634,10 +643,7 @@ func _draw_notes(c: Control, l: int, area: Rect2) -> void:
 	var arr: Array = lanes[l]
 	var w := _board.size.x
 	var lane_mid := area.position.y + RULER_H + (area.end.y - area.position.y - RULER_H) * 0.5
-	# 子轨分隔线
-	for si in range(1, SUB_TRACKS.size()):
-		var y := area.position.y + RULER_H + si * _sub_h()
-		c.draw_line(Vector2(area.position.x, y), Vector2(area.end.x, y), Color(1, 1, 1, 0.04), 1.0)
+	var nfont := G.font("num")
 	# 二分找视窗内第一个还没结束的音符
 	var lo := 0
 	var hi := arr.size()
@@ -659,10 +665,11 @@ func _draw_notes(c: Control, l: int, area: Rect2) -> void:
 		if x2 < HEAD_W - 20.0 or x > area.end.x + 20.0:
 			i += 1
 			continue
-		var mid := _sub_mid(l, _note_row(e))
+		# 所有音符都在同一高度（泳道中线）；动作改用块内数字表示
+		var mid := lane_mid
 		var rx := maxf(x, HEAD_W)
 		var rw := maxf(16.0, x2 - rx)
-		var hgt := maxf(12.0, _sub_h() - 14.0) if is_hold else maxf(14.0, _sub_h() - 10.0)
+		var hgt := 28.0 if is_hold else 26.0
 		var sel := selection.has(e)
 		var cm: Color = Color.WHITE if sel else LANE_COLORS[l]
 		var rect := Rect2(rx, mid - hgt * 0.5, rw, hgt)
@@ -670,17 +677,14 @@ func _draw_notes(c: Control, l: int, area: Rect2) -> void:
 		c.draw_rect(Rect2(rx, mid - hgt * 0.5, 4, hgt), Color(1, 1, 1, 1.0))
 		if is_hold:
 			c.draw_rect(Rect2(rx + rw - 10, mid - hgt * 0.25, 10, hgt * 0.5), Color(1, 1, 1, 0.85))
-		# 动作标记：子轨 1/2/3 分别画 1/2/3 个白点，对应不同硬件输入
-		c.draw_circle(Vector2(rx + rw * 0.5, mid), 3.0, Color(0, 0, 0, 0.45))
-		for k in _note_row(e) + 1:
-			c.draw_circle(Vector2(rx + 8 + k * 7, mid + hgt * 0.5 + 6), 2.5, Color(1, 1, 1, 0.55))
+		# 动作编号：在块左侧画数字 1/2/3（深色描边 + 白字，保证在任何色上都看得清）
+		var label := str(_note_row(e) + 1)
+		var tpos := Vector2(rx + 7, mid + FS_LABEL * 0.36)
+		c.draw_string(nfont, tpos + Vector2(1.5, 1.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_LABEL, Color(0, 0, 0, 0.55))
+		c.draw_string(nfont, tpos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, FS_LABEL, Color.WHITE)
 		if sel:
 			c.draw_rect(rect.grow(3), Color.WHITE, false, 3.0)
 		i += 1
-	# 当前子轨高亮（在该乐器轨上）
-	var hy := area.position.y + RULER_H + sub * _sub_h()
-	c.draw_rect(Rect2(area.position.x, hy, area.size.x, _sub_h()), Color(1, 1, 1, 0.05))
-	c.draw_line(Vector2(area.position.x, hy), Vector2(area.end.x, hy), Color(1, 1, 1, 0.18), 1.0)
 
 
 func _draw_playhead(c: Control, area: Rect2) -> void:
@@ -861,7 +865,7 @@ func _on_drag_motion(p: Vector2, sz: Vector2, alt: bool = false, shift: bool = f
 					lanes[target_l].sort_custom(func(a, b): return a["t"] < b["t"])
 					o["lane"] = target_l
 				e["t"] = _snap_time(float(o["t"]) + dt, snap)
-				e["sub"] = clampi(int(o["sub"]) + drow, 0, SUB_TRACKS.size() - 1)
+				e["sub"] = clampi(int(o["sub"]) + drow, 0, _lane_actions(target_l) - 1)
 			_hover = {"lane": cell_now.x, "t": _time_at(p.x, sz.x)}
 			_tracks_dirty = true
 			_schedule()
@@ -895,15 +899,12 @@ func _on_release(ev: InputEventMouseButton, sz: Vector2) -> void:
 	_schedule()
 
 
-## 命中测试：在该乐器轨的「点击所在子轨 ±1」里找最近音符（容差按像素）
+## 命中测试：音符都在单行上，只按 x（时间）找最近音符（容差按像素）
 func _note_at(l: int, s: int, x: float, sz: Vector2) -> Dictionary:
 	var best := {}
 	var best_d := 14.0
 	var tt := _time_at(x, sz.x)
 	for e in lanes[l]:
-		var row := _note_row(e)
-		if absi(row - s) > 1:
-			continue
 		var d := 0.0
 		if str(e.get("type", "tap")) == "hold":
 			var end := _x_of(float(e["t"]) + float(e.get("dur", 0.25)), sz.x)
@@ -1032,7 +1033,7 @@ func _add_note(l: int, at: float, s: int = -1, use_snap: bool = true) -> void:
 	if s < 0:
 		s = sub
 	var n := {"t": _snap_time(at, use_snap), "dur": 0.25, "type": "tap", "id": _next_id,
-		"sub": clampi(s, 0, SUB_TRACKS.size() - 1), "lane": l}
+		"sub": clampi(s, 0, _lane_actions(l) - 1), "lane": l}
 	_next_id += 1
 	lanes[l].append(n)
 	lanes[l].sort_custom(func(a, b): return a["t"] < b["t"])
@@ -1293,7 +1294,7 @@ func _voice_preview(at: float) -> void:
 		if vp == "":
 			return
 		_voice_player = AudioStreamPlayer.new()
-		_voice_player.bus = "Bed"
+		_voice_player.bus = "Voice"
 		_voice_player.stream = SongImport.load_audio(vp)
 		add_child(_voice_player)
 	if _voice_player.stream == null:
@@ -1371,6 +1372,11 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		# 键盘：在当前乐器轨的子轨上打点；A/B/X（或 D F J）对应动作 1/2/3
 		var ai := ACTION_KEYS.find(k)
 		if ai < 0:
+			return
+		# 该轨没有这个动作（如钢琴只有 2 个动作）就打不了点
+		if ai >= _lane_actions(lane):
+			_flash("%s 只有 %d 个动作，按到动作 %d 无效" % [LANE_SHORT[lane], _lane_actions(lane), ai + 1])
+			accept_event()
 			return
 		sub = ai
 		_add_note(lane, current_time(), ai, not ev.alt_pressed)

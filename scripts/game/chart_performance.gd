@@ -67,8 +67,12 @@ var _mouse_origin := 0.0
 
 var _stems := false
 var _lanes: Array = []                 # 3 × AudioStreamPlayer：本条轨的原声，起点对齐 Clock
-var _lanes_gain: Array = []            # 3 × AudioStreamPlayer：命中后补回来的那一段
-var _samples: AudioStreamPlayer
+# 命中补声玩家池：每条轨 4 个播放器轮转，连击时不会互相打断
+const GAIN_POOL := 4
+var _lanes_gain: Array = []            # 3 × Array[AudioStreamPlayer]
+var _gain_pool: Array = []             # 采样补声池（空击/打偏/无分轨）
+var _samples: Array = []
+var _samples_next := 0
 var _voice: AudioStreamPlayer          # 人声轨（不挖空、不判定）
 var _no_vocals := false                # 分轨里没有人声时的降级标记
 var _started := false
@@ -193,18 +197,21 @@ func _build_audio(audio: String) -> void:
 				p.volume_db = -80.0      # 没法挖空时：整条静音，命中只用采样音，绝不重播整轨
 			add_child(p)
 			_lanes.append(p)
-			var q := AudioStreamPlayer.new()
-			q.bus = "Inst"
-			q.stream = null          # 只在命中时临时塞一个音符片段进来
-			add_child(q)
-			_lanes_gain.append(q)
+			# 每条轨一个补声池：命中时取空闲的那个 play，不打断正在响的
+			var pool: Array = []
+			for _i in GAIN_POOL:
+				var q := AudioStreamPlayer.new()
+				q.bus = "Inst"
+				add_child(q)
+				pool.append(q)
+			_lanes_gain.append(pool)
 	# 人声：不挖空、不判定，全程播放，保证歌还是"有人唱"
 	var voc := Lib.stem_path(sid, "vocals") if sid != "" else ""
 	if voc != "":
 		var vt: AudioStream = _bus("Clock")._decode(voc)
 		if vt != null:
 			var vp := AudioStreamPlayer.new()
-			vp.bus = "Bed"
+			vp.bus = "Voice"          # 独立总线：不挂频谱、不参与命中补声，输入再猛也不会跟人声抢
 			vp.stream = vt
 			add_child(vp)
 			_voice = vp
@@ -212,10 +219,14 @@ func _build_audio(audio: String) -> void:
 		# 老分轨没有 vocals：干脆让原曲以正常音量垫底，否则人声彻底消失
 		_no_vocals = true
 		_bus("Clock").set_bed_volume(-8.0)
-	# 没有分轨时：原曲静音，只保留采样补声
-	_samples = AudioStreamPlayer.new()
-	_samples.bus = "Inst"
-	add_child(_samples)
+	# 采样补声池：打偏/空击/无分轨时轮转播放，连击不会互相切断
+	_samples.clear()
+	_samples_next = 0
+	for _i in GAIN_POOL:
+		var s := AudioStreamPlayer.new()
+		s.bus = "Inst"
+		add_child(s)
+		_samples.append(s)
 
 
 var _beds := {}          # lane -> 挖空版 AudioStream
@@ -456,22 +467,42 @@ func _press(source: String, lane: int) -> void:
 		best["quality"] = "perfect" if best_dt <= PERFECT else "good"
 		if best["quality"] == "perfect":
 			hits += 1
+		# 音频必须在输入这一帧就发出去，否则打击音会晚一帧
 		_restore(best_lane, best, str(best["quality"]))
-		_action_fx(best_lane, int(best.get("sub", 0)), str(best["quality"]))
 		if str(best["type"]) == "hold":
 			_hold[best_lane] = best
-		hud.strike(best_lane, true, t - float(best["t"]))
-		rig.kick(0.08)
-		_judge("PERFECT" if best_dt <= PERFECT else "GOOD", best_dt <= PERFECT)
+		# 画面/HUD/镜头/粒子挪到下一帧（_process 开头执行），减轻输入帧的渲染下发量
+		_pending_fx.append(["hit", best_lane, int(best.get("sub", 0)),
+			str(best["quality"]), t - float(best["t"]), best_dt <= PERFECT])
 	else:
 		# 打偏 / 来晚了：这一拍留缺口，给一声轻反馈和明确的 MISS，别让人以为没按上
 		_play_sample(best_lane, int(best.get("sub", 0)) if not best.is_empty() else 0)
-		_react(best_lane, 0.35)
-		hud.miss(best_lane)
-		rig.kick(0.03)
 		var late := not best.is_empty() and best_dt > LATE
-		_judge("LATE" if late else "MISS", false)
-	_refresh()
+		_pending_fx.append(["miss", best_lane, 0, "LATE" if late else "MISS", late, false])
+
+
+## 输入帧里推迟到下一帧执行的画面特效（音频不在这里）
+var _pending_fx: Array = []
+
+
+func _flush_fx() -> void:
+	if _pending_fx.is_empty():
+		return
+	var batch := _pending_fx
+	_pending_fx = []
+	for it in batch:
+		var lane: int = it[1]
+		if it[0] == "hit":
+			var q: String = it[3]
+			_action_fx(lane, it[2], q)
+			hud.strike(lane, true, float(it[4]))
+			rig.kick(0.08)
+			_judge("PERFECT" if q == "perfect" else "GOOD", bool(it[5]))
+		else:
+			_react(lane, 0.35)
+			hud.miss(lane)
+			rig.kick(0.03)
+			_judge(str(it[3]), false)
 
 
 ## 判定文字（复用 HUD 的判定位，2 秒后淡出）
@@ -545,25 +576,29 @@ func _react(lane: int, strength: float) -> void:
 func _restore(lane: int, ev: Dictionary, quality: String) -> void:
 	var clip: AudioStreamWAV = ev.get("clip", null) as AudioStreamWAV
 	if clip != null and lane < _lanes_gain.size():
-		var q: AudioStreamPlayer = _lanes_gain[lane]
-		if q.stream == clip and q.playing:
-			return                                   # 同一段已经在放，不重复叠
-		q.stop()
+		var q: AudioStreamPlayer = _free_player(_lanes_gain[lane])
 		q.stream = clip
 		q.volume_db = -1.0 if quality == "perfect" else -3.5
-		q.play(0.0)
-		# 片段本身就只到音符结束；再兜底一个定时停止
-		var len := clip.get_length() + 0.02
-		get_tree().create_timer(len).timeout.connect(func():
-			if is_instance_valid(q) and q.stream == clip:
-				q.stop())
+		q.play(0.0)               # 池里有空闲的就不打断正在响的；clip 自身长度到点自动停
 		return
 	_play_sample(lane, int(ev.get("sub", 0)))
 
 
+## 在池里挑一个没在播的播放器；全在播就退回队列里最老的那个（轮转）。
+func _free_player(pool: Array) -> AudioStreamPlayer:
+	for q: AudioStreamPlayer in pool:
+		if not q.playing:
+			return q
+	var oldest: AudioStreamPlayer = pool[0]
+	for q: AudioStreamPlayer in pool:
+		if q.get_playback_position() > oldest.get_playback_position():
+			oldest = q
+	return oldest
+
+
 func _play_sample(lane: int, action: int = 0) -> void:
 	var sfx := _bus("Sfx")
-	if sfx == null or _samples == null:
+	if sfx == null or _samples.is_empty():
 		return
 	# 不同动作给不同音色，打偏/空击也能听出按的是哪个动作
 	var name: String = SUB_SAMPLES[clampi(lane, 0, 2)][clampi(action, 0, 2)]
@@ -572,10 +607,11 @@ func _play_sample(lane: int, action: int = 0) -> void:
 		stream = sfx.call("sample", SAMPLE_NAMES[clampi(lane, 0, 2)])
 	if stream == null:
 		return
-	_samples.stream = stream
-	_samples.volume_db = -8.0
-	_samples.pitch_scale = 1.0
-	_samples.play()
+	var s: AudioStreamPlayer = _free_player(_samples)
+	s.stream = stream
+	s.volume_db = -8.0
+	s.pitch_scale = 1.0
+	s.play()
 	_g().punch(0.5)
 	_g().add_shake(0.1)
 
@@ -585,6 +621,8 @@ func _play_sample(lane: int, action: int = 0) -> void:
 func _process(_dt: float) -> void:
 	if not _active:
 		return
+	# 先用上一帧输入攒下的特效（画面/HUD/镜头），音频已经在输入帧里发过了
+	_flush_fx()
 	# 用帧内插值的时钟：Clock.t 是每帧采样的整帧值，HUD 每帧只拿到 16ms 的台阶会看得出发抖
 	t = float(_bus("Clock").now())
 	_expire()
@@ -659,7 +697,8 @@ func _stop_audio() -> void:
 		_voice.stop()
 	for p in _lanes:
 		p.stop()
-	for q in _lanes_gain:
-		q.stop()
-	if _samples != null:
-		_samples.stop()
+	for pool in _lanes_gain:
+		for q: AudioStreamPlayer in pool:
+			q.stop()
+	for s: AudioStreamPlayer in _samples:
+		s.stop()

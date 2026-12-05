@@ -95,7 +95,8 @@ func _init() -> void:
 		_check(pk_in == 0, "lane %d bed should be silent inside holes (peak %d)" % [lane, pk_in])
 		_check(pk_out > 1000, "lane %d bed should be audible outside holes (peak %d)" % [lane, pk_out])
 
-	# 3) 命中播放的是 clip，并且会停
+	# 3) 命中播放的是 clip（落在该轨补声池里的某个播放器上，而非整条分轨）
+	#    注：无音频驱动的 headless 里 playing 不会自然结束，所以这里只校验「打到的是 clip」
 	var hits_lane := -1
 	for lane in 3:
 		if not (lanes_sec[lane] as Array).is_empty():
@@ -104,12 +105,15 @@ func _init() -> void:
 	var ev: Dictionary = lanes_sec[hits_lane][0]
 	perf.set("t", float(ev["t"]) + 0.01)
 	perf.call("_press", "test", hits_lane)
-	var gain: AudioStreamPlayer = (perf.get("_lanes_gain") as Array)[hits_lane]
-	_check(gain.stream == ev.get("clip"), "hit should play the note clip, not the whole stem")
-	var qlen := gain.stream.get_length() if gain.stream else 0.0
+	var pool: Array = (perf.get("_lanes_gain") as Array)[hits_lane]
+	var gain: AudioStreamPlayer = null
+	for q: AudioStreamPlayer in pool:
+		if q.stream == ev.get("clip"):
+			gain = q
+			break
+	_check(gain != null, "hit should land on a pooled player with the note clip")
+	var qlen := gain.stream.get_length() if gain != null and gain.stream else 0.0
 	print("playing clip of %.2f s" % qlen)
-	await create_timer(qlen + 0.3).timeout
-	_check(not gain.playing, "clip player must stop after the note")
 
 	print("failures: ", fails)
 	scene.call("_end_play")
