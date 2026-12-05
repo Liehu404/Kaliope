@@ -127,6 +127,20 @@ theme_override_styles/hover = SubResource("SmallHover")
 theme_override_styles/pressed = SubResource("SmallPressed")
 theme_override_styles/focus = SubResource("Empty")
 
+[node name="DrumRehearsal" type="Button" parent="ActionsLayer/Actions"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.945, 0.918, 0.973, 1)
+theme_override_colors/font_hover_color = Color(0.980, 0.949, 0.910, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("SmallNormal")
+theme_override_styles/hover = SubResource("SmallHover")
+theme_override_styles/pressed = SubResource("SmallPressed")
+theme_override_styles/focus = SubResource("Empty")
+text = "鼓手排练　R"
+
 [node name="Import" type="Button" parent="ActionsLayer/Actions"]
 layout_mode = 2
 focus_mode = 0

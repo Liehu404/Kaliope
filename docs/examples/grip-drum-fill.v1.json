@@ -4,49 +4,7 @@
   "tempo_bpm": 112,
   "beats_per_bar": 4,
   "time_origin": "bar_1_beat_1_is_zero",
-  "cue": {
-    "id": "chorus1_fill_31",
-    "track": "drums",
-    "prepare_beat": 120,
-    "start_beat": 122,
-    "end_beat": 126,
-    "replace_score_events": [
-      {"track": "drums", "beat": 123, "part": "drums_fill"}
-    ],
-    "gesture": {
-      "keyboard": ["F", "G", "H", "J"],
-      "dual_grip": ["pad_F", "pad_G", "pad_H", "pad_J"],
-      "single_grip": ["pad_F", "pad_G", "pad_H", "pad_J"],
-      "button_assist": "one_press_in_prepare"
-    },
-    "sources": {
-      "snare": "res://audio/samples/drum_snare.ogg",
-      "tom": "res://audio/samples/drum_tom.ogg",
-      "crash": "res://audio/samples/drum_crash.ogg"
-    },
-    "events": [
-      {"id": "s1", "at": 0,    "source": "snare", "semitones": 0,  "velocity": 0.88},
-      {"id": "s2", "at": 0.25, "source": "snare", "semitones": 0,  "velocity": 0.48},
-      {"id": "h1", "at": 0.5,  "source": "tom",   "semitones": 3,  "velocity": 0.76},
-      {"id": "h2", "at": 0.75, "source": "tom",   "semitones": 3,  "velocity": 0.50},
-      {"id": "m1", "at": 1,    "source": "tom",   "semitones": 0,  "velocity": 0.86},
-      {"id": "m2", "at": 1.25, "source": "tom",   "semitones": 0,  "velocity": 0.52},
-      {"id": "l1", "at": 1.5,  "source": "tom",   "semitones": -4, "velocity": 0.64},
-      {"id": "c1", "at": 2,    "source": "crash", "semitones": 0,  "velocity": 0.95}
-    ],
-    "control": {
-      "type": "choke",
-      "target": "c1",
-      "open_at": 2,
-      "earliest_silent_at": 2.25,
-      "default_silent_at": 4,
-      "latest_silent_at": 4,
-      "release_ms": 25,
-      "dual_grip": "fresh_press_on_target",
-      "single_grip": "fresh_press",
-      "keyboard": "fresh_shift_press"
-    }
-  },
+  "cue_resource": "res://data/drum_rehearsal.json",
   "unchanged_reference_events": [
     {"track": "drums", "beat": 122, "part": "kit_kick"},
     {"track": "drums", "beat": 124, "part": "kit_kick"},

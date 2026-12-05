@@ -6,6 +6,7 @@ const PlayKeys := preload("res://scripts/core/play_keys.gd")
 const SongImport := preload("res://scripts/song/song_import.gd")
 const SongLibrary := preload("res://scripts/song/song_library.gd")
 
+const DrumRehearsal := preload("res://scenes/drum_rehearsal.tscn")
 const PerformanceScene := preload("res://scripts/game/performance.gd")
 const ChartPerformance := preload("res://scripts/game/chart_performance.gd")
 const SongEditor := preload("res://scripts/editor/song_editor.gd")
@@ -31,6 +32,7 @@ func _ready() -> void:
 	stage.rig = rig
 	start_button.pressed.connect(_start)
 	var actions := actions_layer.get_node("Actions")
+	actions.get_node("DrumRehearsal").pressed.connect(_start_rehearsal)
 	actions.get_node("Import").pressed.connect(_pick_import)
 	actions.get_node("PlayImported").pressed.connect(_play_selected)
 	actions.get_node("ChartEditor").pressed.connect(_edit_selected)
@@ -109,6 +111,22 @@ func _start() -> void:
 	performance.start(rig, stage)
 
 
+func _start_rehearsal() -> void:
+	if performance != null or not Clock.has_song():
+		return
+	menu.hide()
+	actions_layer.hide()
+	performance = DrumRehearsal.instantiate()
+	add_child(performance)
+	performance.leave_requested.connect(_leave_rehearsal)
+	performance.start(rig, stage)
+
+
+func _leave_rehearsal() -> void:
+	_end_play()
+	_title()
+
+
 func _end_play() -> void:
 	# performance 为空是常态（标题页点「游玩导入的歌」之前还没演过内置曲目），
 	# 这里曾经无条件调用 .close()，直接抛 SCRIPT ERROR，导入的歌就永远起不来。
@@ -147,7 +165,7 @@ func _input(ev: InputEvent) -> void:
 				_title()
 		else:
 			performance.play_input(ev)
-		if ev is InputEventKey or ev is InputEventMouseButton:
+		if ev is InputEventKey or (ev is InputEventMouseButton and not performance is DrumPractice):
 			get_viewport().set_input_as_handled()
 		return
 	if ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_A and ev.pressed:
@@ -159,6 +177,8 @@ func _input(ev: InputEvent) -> void:
 	if ev.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
 		_start()
 		get_viewport().set_input_as_handled()
+	elif ev.keycode == KEY_R:
+		_start_rehearsal()
 	elif ev.keycode == KEY_ESCAPE:
 		_title()
 	else:
