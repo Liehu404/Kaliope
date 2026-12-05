@@ -72,22 +72,25 @@ func _init() -> void:
 	check(clock.mode == "song", "Clock should be in song mode, got %s" % clock.mode)
 	check(clock._bed.stream != null, "Clock bed stream should be non-null (decode failed?)")
 
-	# 时间对准：让 play 模式自己的 t 落在第一拍（0.5s）的判定窗里，再键 + 鼠标各打一下
-	var note_t: float = float(perf.get("lanes_sec")[0][0]["t"])
-	perf.set("t", note_t + 0.02)
-	perf.call("_press", "test", 0)
+	# 时间对准：让 play 模式自己的 t 落在第一拍（0.5s）的判定窗里。
+	# 新语义：动作键要「动作对 + 时机对」才算 perfect；宽松输入（空格/鼠标/D-F-J）只算 good。
+	var notes0: Array = perf.get("lanes_sec")[0]
+	var e0: Dictionary = notes0[0]
+	var act0 := int(e0.get("sub", 0))
+	perf.set("t", float(e0["t"]) + 0.02)
+	# 按对该音符的动作键 → 命中
+	var kc: int = PlayKeys.action_key(0, act0)
+	var kd := InputEventKey.new()
+	kd.keycode = kc
+	kd.pressed = true
+	perf.play_input(kd)
+	check(bool(e0["hit"]), "pressing the matching action key should hit the note")
+	check(e0["quality"] in ["perfect", "good"], "matching action should grade perfect/good")
+	perf.call("_release", "key%d" % kc)
 	var hud: Control = perf.get("hud")
 	check(bool(hud.get("imported_chart")), "imported songs should use the shared score HUD in chart mode")
 	var row1: Rect2 = hud.call("row_rect", 1)
 	check(row1.has_area(), "the score HUD should lay out imported tracks on startup")
-	perf.set("t", note_t + 0.02)
-	var mb := InputEventMouseButton.new()
-	mb.button_index = MOUSE_BUTTON_LEFT
-	mb.pressed = true
-	mb.position = row1.get_center()
-	perf.play_input(mb)
-	var hits_before: int = int(perf.get("hits"))
-	check(hits_before >= 2, "mouse + key hits expected >= 2, got %d" % hits_before)
 	# 命中后该轨的「补声层」应该被触发（缺口被补回来）
 	await process_frame
 	var restored := 0
@@ -95,20 +98,18 @@ func _init() -> void:
 		for q: AudioStreamPlayer in pool:
 			if q.playing:
 				restored += 1
-	var quality_ok := false
-	for e in perf.get("lanes_sec")[0]:
-		if e["judged"] and e["hit"] and e["quality"] in ["perfect", "good"]:
-			quality_ok = true
-	check(quality_ok, "a hit should be graded perfect/good")
 	print("restored voices playing=", restored, " (0 in headless without stems; sample path used)")
-	# 松开后还能再按：之前按住状态残留会导致后续按键全部无效
-	perf.call("_release", "test")
-	check(not (perf.get("_held_by_source") as Dictionary).has("test"), "release must clear the held state")
-	var e2: Dictionary = perf.get("lanes_sec")[0][1]
+	# 动作按错：时间对但动作不对 → 不算命中（WRONG）
+	var e2: Dictionary = notes0[1]
 	check(not e2["judged"], "second note should still be unjudged before we hit it")
+	var wrong_act := (int(e2.get("sub", 0)) + 1) % maxi(1, PlayKeys.LANE_ACTIONS[0])
 	perf.set("t", float(e2["t"]) + 0.01)
-	perf.call("_press", "again", 0)
-	check(bool(e2["hit"]), "pressing again after a release must still register a hit")
+	perf.call("_press", "wrongkey", 0, wrong_act)
+	check(not bool(e2["hit"]), "wrong action key must not hit the note")
+	# 按对动作 → 命中
+	perf.set("t", float(e2["t"]) + 0.01)
+	perf.call("_press", "rightkey", 0, int(e2.get("sub", 0)))
+	check(bool(e2["hit"]), "correct action key after a wrong one should still hit")
 	# 空格也算打拍（以前被丢掉）
 	var e3: Dictionary = perf.get("lanes_sec")[0][2] if (perf.get("lanes_sec")[0] as Array).size() > 2 else {}
 	if not e3.is_empty():

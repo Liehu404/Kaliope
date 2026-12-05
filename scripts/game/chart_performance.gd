@@ -27,6 +27,8 @@ const EARLY := 0.18
 const LATE := 0.20
 const PERFECT := 0.07
 const LANE_KEYS := [KEY_D, KEY_F, KEY_J]
+## 每条乐器轨的动作数量（与标谱器 PlayKeys.LANE_ACTIONS 一致）
+const LANE_ACTIONS := [3, 3, 2]
 const LANE_NAMES := ["鼓", "吉他", "钢琴"]
 const LANE_COLORS := [Color("FF895E"), Color("62DCC0"), Color("B99BFF")]
 const LANE_STEM := ["drums", "bass", "other"]
@@ -173,9 +175,11 @@ func _build_data() -> void:
 		var events: Array = []
 		for e in lanes_sec[lane]:
 			events.append({"beat": _beat(float(e["t"])),
-				"length": _beat(float(e["dur"])) if str(e["type"]) == "hold" else 0.0})
+				"length": _beat(float(e["dur"])) if str(e["type"]) == "hold" else 0.0,
+				"sub": int(e.get("sub", 0))})
 		tracks.append({"id": LANE_ROLE[lane], "label": LANE_NAMES[lane],
-			"color": LANE_COLORS[lane].to_html(), "free": {}, "events": events})
+			"color": LANE_COLORS[lane].to_html(), "free": {}, "events": events,
+			"acts": LANE_ACTIONS[lane], "key_hint": PlayKeys.action_hint(lane)})
 
 
 ##   bed   = 分轨里把所有标签段挖空的版本（全程播放，缺口就是玩家要补的地方）
@@ -398,15 +402,20 @@ func play_input(ev: InputEvent) -> void:
 		return
 	var source := ""
 	var lane := -1
+	var action := -1               # -1 = 宽松输入（不区分动作）
 	var down := false
 	if ev is InputEventKey:
 		if ev.echo:
 			return
-		# 键位统一：数字键 1–3（内置同款），D / F / J 作为别名；空格 = 打最近的一拍
-		if ev.keycode == PlayKeys.STRIKE:
-			lane = -1
+		# 动作键：每轨每个动作一个独立数字键（鼓 1/2/3、吉他 4/5/6、钢琴 7/8）
+		var ka := PlayKeys.key_action(ev.keycode)
+		if ka.x >= 0:
+			lane = ka.x
+			action = ka.y
+		elif ev.keycode == PlayKeys.STRIKE:
+			lane = -1              # 空格：宽松，打最近一拍
 		else:
-			lane = PlayKeys.imported_lane(ev.keycode)
+			lane = PlayKeys.imported_lane(ev.keycode)   # D / F / J：宽松，打对应轨最近音符
 			if lane < 0:
 				return
 		source = "key%d" % ev.keycode
@@ -433,7 +442,7 @@ func play_input(ev: InputEvent) -> void:
 	else:
 		return
 	if down:
-		_press(source, lane)
+		_press(source, lane, action)
 	else:
 		_release(source)
 
@@ -441,14 +450,20 @@ func play_input(ev: InputEvent) -> void:
 ## 按下：只把「真正处于按下」的 source 记进 _held_by_source。
 ## 之前这里在已有记录时直接 return，一旦有一次松开事件丢失（切窗口等），这个键就永久失效。
 ## 松开一定清掉记录，所以「按一下没反应、下一按才响」的情况不会再有。
-func _press(source: String, lane: int) -> void:
+## 按下。action >= 0 表示按的是某个具体动作键，命中必须动作一致；action < 0 为宽松输入（只按时间）。
+func _press(source: String, lane: int, action: int = -1) -> void:
 	if _held_by_source.has(source):
 		# 同一个键连发的重复按下（没有对应的松开）当作一次
 		return
 	_held_by_source[source] = true
+	# 先在时间窗内找「动作也匹配」的最近音符
 	var best: Dictionary = {}
 	var best_dt := INF
 	var best_lane := maxi(lane, 0)
+	# 同时记录该轨（动作匹配范围内）最近的音符，用于区分「动作不对」和「没打上」
+	var any: Dictionary = {}
+	var any_dt := INF
+	var any_lane := maxi(lane, 0)
 	for l in 3:
 		if lane >= 0 and l != lane:
 			continue
@@ -456,15 +471,25 @@ func _press(source: String, lane: int) -> void:
 			if e["judged"] or e["hit"]:
 				continue
 			var dt: float = absf(float(e["t"]) - t)
+			if dt < any_dt:
+				any_dt = dt
+				any = e
+				any_lane = l
+			if action >= 0 and int(e.get("sub", 0)) != action:
+				continue
 			if dt < best_dt:
 				best_dt = dt
 				best = e
 				best_lane = l
+
 	if not best.is_empty() and best_dt <= EARLY + LATE:
-		# 命中：perfect / good 才把这一段的声音补回来
+		# 命中（动作 + 时机都对）：perfect / good 才把这一段的声音补回来
 		best["hit"] = true
 		best["judged"] = true
 		best["quality"] = "perfect" if best_dt <= PERFECT else "good"
+		# 宽松输入（空格/D-F-J/鼠标）不算 perfect，避免蒙对
+		if action < 0:
+			best["quality"] = "good"
 		if best["quality"] == "perfect":
 			hits += 1
 		# 音频必须在输入这一帧就发出去，否则打击音会晚一帧
@@ -474,11 +499,22 @@ func _press(source: String, lane: int) -> void:
 		# 画面/HUD/镜头/粒子挪到下一帧（_process 开头执行），减轻输入帧的渲染下发量
 		_pending_fx.append(["hit", best_lane, int(best.get("sub", 0)),
 			str(best["quality"]), t - float(best["t"]), best_dt <= PERFECT])
-	else:
-		# 打偏 / 来晚了：这一拍留缺口，给一声轻反馈和明确的 MISS，别让人以为没按上
-		_play_sample(best_lane, int(best.get("sub", 0)) if not best.is_empty() else 0)
-		var late := not best.is_empty() and best_dt > LATE
-		_pending_fx.append(["miss", best_lane, 0, "LATE" if late else "MISS", late, false])
+		return
+
+	# 没对上：区分「动作按错了」和「时机不对 / 没音符」
+	var wrong_action := false
+	if action >= 0 and not any.is_empty() and any_dt <= EARLY + LATE:
+		# 时间窗里有音符，但动作不是玩家按的那个 → 错击
+		wrong_action = true
+	# 反馈音用按下的动作音色（让玩家听出自己按的是什么）
+	var fb_action := action if action >= 0 else (int(any.get("sub", 0)) if not any.is_empty() else 0)
+	_play_sample(maxi(lane, 0) if lane >= 0 else any_lane, fb_action)
+	var label := "MISS"
+	if wrong_action:
+		label = "WRONG"
+	elif not any.is_empty() and any_dt > LATE:
+		label = "LATE"
+	_pending_fx.append(["miss", maxi(lane, 0) if lane >= 0 else any_lane, fb_action, label, wrong_action, false])
 
 
 ## 输入帧里推迟到下一帧执行的画面特效（音频不在这里）
@@ -499,10 +535,12 @@ func _flush_fx() -> void:
 			rig.kick(0.08)
 			_judge("PERFECT" if q == "perfect" else "GOOD", bool(it[5]))
 		else:
+			# it[4] = wrong_action：动作按错也算一次失误（断连击 + 橙色 WRONG 提示）
+			var wrong: bool = it[4]
 			_react(lane, 0.35)
 			hud.miss(lane)
 			rig.kick(0.03)
-			_judge(str(it[3]), false)
+			_judge(str(it[3]), false, wrong)
 
 
 ## 判定文字（复用 HUD 的判定位，2 秒后淡出）
@@ -510,11 +548,14 @@ var _judge_text := ""
 var _judge_until := 0
 
 
-func _judge(text: String, perfect: bool) -> void:
+func _judge(text: String, perfect: bool, wrong := false) -> void:
 	_judge_text = text
 	_judge_until = Time.get_ticks_msec() + 700
 	var g := _g()
-	hud.set_judge(text, g.get("GOLD") if perfect else g.get("GRAY"))
+	var col = g.get("GOLD") if perfect else g.get("GRAY")
+	if wrong:
+		col = Color("FF9A3D")     # 动作按错：橙色，和普通灰 MISS 区分开
+	hud.set_judge(text, col)
 
 
 ## 不同子轨 = 不同输入动作，命中时给不同的画面/触感反馈：

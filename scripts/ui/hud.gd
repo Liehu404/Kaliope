@@ -409,6 +409,17 @@ func _next_event(lane: int) -> Dictionary:
 	return {}
 
 
+## 动作 1/2/3 给不同的色调偏移，让同轨不同动作一眼可分
+func _act_tint(base: Color, sub: int) -> Color:
+	match sub:
+		1:
+			return base.lerp(Color(1.0, 0.92, 0.55), 0.45)   # 偏金
+		2:
+			return base.lerp(Color(1.0, 0.60, 0.85), 0.45)   # 偏粉
+		_:
+			return base
+
+
 func _hint(lane: int, next: Dictionary) -> Array:
 	if held_lanes.has(lane):
 		return ["松开收音", MUTED]
@@ -437,6 +448,9 @@ func _draw_row(i: int) -> void:
 	var lx := row.position.x + 26.0
 	UI.box(self, Rect2(row.position.x + 10.0, cy - row.size.y * 0.21, 4.0, row.size.y * 0.42), UI.fade(col, vis))
 	UI.text(self, _f_cn, str(tracks[i].label), Vector2(lx, cy - 11.0 * g), lsize, UI.fade(col, vis))
+	# 动作键位提示（如 鼓 → "1 2 3"），让玩家知道这条轨按哪些键
+	if tracks[i].has("key_hint") and str(tracks[i].key_hint) != "":
+		UI.text(self, _f_num, "键 " + str(tracks[i].key_hint), Vector2(lx, cy + 34.0 * g), 13, UI.fade(col, 0.7 * vis))
 	if g > 0.05:
 		var hint := _hint(i, next)
 		UI.text(self, _f_cn, hint[0], Vector2(lx, cy + 19.0 * g), 16, UI.fade(hint[1], g * vis))
@@ -509,9 +523,16 @@ func _draw_notes(lane: int, row: Rect2, rad: float, vis: float, g: float, next: 
 					UI.text(self, _f_cn, "空格", pos, int(d * 0.64), UI.fade(INK, a * edge), 1)
 			else:
 				var r := tap_r * (1.18 if is_hold else 1.0)
-				UI.disc(self, pos, r, UI.fade(tint, a * edge))
+				# 动作不同 → 色调轻微不同，便于一眼区分
+				var sub := int(e.get("sub", 0))
+				var act_col := _act_tint(tint, sub)
+				UI.disc(self, pos, r, UI.fade(act_col, a * edge))
 				if not missed:
 					UI.disc(self, pos + Vector2(-r * 0.22, -r * 0.24), r * 0.42, UI.fade(PAPER, 0.50 * a * edge))
+				# 鼓面上写动作编号 1/2/3（够大才写，太小时只靠颜色）
+				if r >= 9.0 and not missed:
+					var num_col := Color.WHITE if int(e.get("sub", 0)) == 0 else INK
+					UI.text(self, _f_num, str(sub + 1), pos, int(r * 1.15), UI.fade(num_col, a * edge), 1)
 				if is_hold and upcoming_hold and next.index == index and g > 0.4:
 					# 即将到来的按住音符：头部上方挂一枚小标签。
 					var tag_w := UI.width(_f_cn, "按住", 12) + 14.0

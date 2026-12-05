@@ -2,15 +2,23 @@ class_name PlayKeys
 extends RefCounted
 ## 游玩键位（唯一来源）。两个游玩模式都从这里取键，标题页提示也从这里生成，避免键位对不上。
 ##
-##   乐器轨：数字键 1–0（与内置「开始演奏」的十条轨一致）
-##   导入歌曲是三轨，额外接受 D / F / J 作为 1 / 2 / 3 的别名（老玩家习惯）
-##   空格：两个模式都是「跟主拍 / 打最近的一拍」
-##   标谱器里另有一套动作键（A / S / D），见 editor/song_editor.gd 的 SUB_TRACKS
+##   内置演奏：数字键 1–0 = 十条乐器轨
+##   导入歌曲（3 轨）：**每轨每个动作一个独立键**（动作 = 硬件输入，按错键算错击）
+##       鼓   动作 1/2/3 → 1 2 3
+##       吉他 动作 1/2/3 → 4 5 6
+##       钢琴 动作 1/2   → 7 8      （钢琴只有 2 个动作，9 空置）
+##   空格：宽松输入 —— 打「当前轨 / 最近一拍」，不区分动作（辅助用）
+##   D / F / J：宽松输入 —— 打对应轨最近的音符（不区分动作）
 
 const LANE_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0]
-## 导入歌曲（3 轨）的别名键
+## 导入歌曲（3 轨）的宽松别名键：打对应轨最近音符，不区分动作
 const LANE_ALIASES := [KEY_D, KEY_F, KEY_J]
 const STRIKE := KEY_SPACE
+
+## 每条乐器轨的动作数量（与标谱器 song_editor.gd 的 LANE_ACTIONS 保持一致）
+const LANE_ACTIONS := [3, 3, 2]
+## 动作矩阵：KEY_LANE_START[lane] + action → 数字键下标（1 起）
+const KEY_LANE_START := [1, 4, 7]
 
 
 ## 内置演奏：数字键 → 轨（0..9）
@@ -18,12 +26,42 @@ static func builtin_lane(keycode: int) -> int:
 	return LANE_KEYS.find(keycode)
 
 
-## 导入歌曲：数字键或别名 → 轨（0..2），不是轨键返回 -1
+## 该轨第 action 个动作对应的键码（如鼓=KEY_1/2/3，吉他=KEY_4/5/6，钢琴=KEY_7/8）
+static func action_key(lane: int, action: int) -> int:
+	if lane < 0 or lane >= KEY_LANE_START.size():
+		return 0
+	if action < 0 or action >= LANE_ACTIONS[clampi(lane, 0, LANE_ACTIONS.size() - 1)]:
+		return 0
+	return LANE_KEYS[KEY_LANE_START[lane] + action - 1]
+
+
+## 该轨第 action 个动作的数字键（1 起），用于界面提示
+static func action_digit(lane: int, action: int) -> int:
+	if lane < 0 or lane >= KEY_LANE_START.size():
+		return 0
+	return KEY_LANE_START[lane] + action
+
+
+## 数字键 → (lane, action)。无效/空位返回 (-1, -1)。
+static func key_action(keycode: int) -> Vector2i:
+	for lane in LANE_ACTIONS.size():
+		for a in LANE_ACTIONS[lane]:
+			if LANE_KEYS[KEY_LANE_START[lane] + a - 1] == keycode:
+				return Vector2i(lane, a)
+	return Vector2i(-1, -1)
+
+
+## 导入歌曲：宽松别名键（D/F/J）→ 轨（0..2），不是返回 -1
 static func imported_lane(keycode: int) -> int:
-	var l := LANE_KEYS.find(keycode)
-	if l >= 0 and l < 3:
-		return l
 	return LANE_ALIASES.find(keycode)
+
+
+## 该轨动作的按键提示，如 "1 2 3"
+static func action_hint(lane: int) -> String:
+	var parts: Array[String] = []
+	for a in LANE_ACTIONS[clampi(lane, 0, LANE_ACTIONS.size() - 1)]:
+		parts.append(str(action_digit(lane, a)))
+	return " ".join(parts)
 
 
 static func hint_builtin() -> String:
@@ -31,4 +69,4 @@ static func hint_builtin() -> String:
 
 
 static func hint_imported() -> String:
-	return "数字键 1–3 或 D / F / J 打拍　·　空格打最近的一拍"
+	return "动作键：鼓 1/2/3　吉他 4/5/6　钢琴 7/8　·　空格打最近一拍"
