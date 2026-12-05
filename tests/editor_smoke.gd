@@ -56,50 +56,40 @@ func _init() -> void:
 		quit(1)
 		return
 
-	var tl: Control = ed.get("_tl")
-	var sz := tl.size
-	print("timeline size=", sz)
-	var lane_h := sz.y / 3.0
+	var board: Control = ed.get("_board")
+	var sz := board.size
+	print("board size=", sz)
+	const HEAD := 230.0
+	var lane_h: float = ed.LANE_H
+	var lane_pitch: float = lane_h + ed.ROW_GAP
 
 	# --- 单击空白 = 放音符 ---
-	var click_x := lerpf(176.0, sz.x, 0.5)
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	press.position = Vector2(click_x, lane_h * 0.5)
-	tl.gui_input.emit(press)
-	var release := InputEventMouseButton.new()
-	release.button_index = MOUSE_BUTTON_LEFT
-	release.pressed = false
-	release.position = press.position
-	tl.gui_input.emit(release)
+	var click_x := lerpf(HEAD + 20.0, sz.x - 20.0, 0.5)
+	var press := _mb(true, Vector2(click_x, lane_h * 0.6))
+	board.gui_input.emit(press)
+	var release := _mb(false, press.position)
+	board.gui_input.emit(release)
 	var n0: int = ed.lanes[0].size()
-	check(n0 == 1, "click on empty timeline should place a note, got %d" % n0)
+	check(n0 == 1, "click on empty lane should place a note, got %d" % n0)
 	var placed_t: float = float(ed.lanes[0][0]["t"]) if n0 > 0 else -1.0
 	print("placed note t=", placed_t)
 
 	# --- 拖动音符：往右移 + 换到第二轨 ---
-	var x0: float = ed._x_of(placed_t, sz.x)
-	var d_press := InputEventMouseButton.new()
-	d_press.button_index = MOUSE_BUTTON_LEFT
-	d_press.pressed = true
-	d_press.position = Vector2(x0 + 1, lane_h * 0.5)
-	tl.gui_input.emit(d_press)
+	var x0: float = ed.call("_x_of", placed_t, sz.x)
+	var d_press := _mb(true, Vector2(x0 + 1, lane_h * 0.6))
+	board.gui_input.emit(d_press)
 	var mm := InputEventMouseMotion.new()
-	mm.position = Vector2(x0 + 80, lane_h * 1.5)
-	tl.gui_input.emit(mm)
-	var d_rel := InputEventMouseButton.new()
-	d_rel.button_index = MOUSE_BUTTON_LEFT
-	d_rel.pressed = false
-	d_rel.position = mm.position
-	tl.gui_input.emit(d_rel)
+	mm.position = Vector2(x0 + 120, lane_pitch + lane_h * 0.6)
+	board.gui_input.emit(mm)
+	var d_rel := _mb(false, mm.position)
+	board.gui_input.emit(d_rel)
 	check(ed.lanes[0].size() == 0 and ed.lanes[1].size() == 1,
 		"drag should move the note to lane 1, lanes=%s" % [ed.lanes.map(func(a): return a.size())])
 	var moved_t: float = float(ed.lanes[1][0]["t"]) if ed.lanes[1].size() > 0 else -1.0
 	check(moved_t > placed_t, "drag should push the note later in time (%f -> %f)" % [placed_t, moved_t])
 
 	# --- 撤销 / 重做 ---
-	ed.call("undo")
+	ed.call("_undo")
 	check(ed.lanes[0].size() == 1 and ed.lanes[1].size() == 0, "undo should revert the drag")
 	ed.call("_redo")
 	check(ed.lanes[0].size() == 0 and ed.lanes[1].size() == 1, "redo should re-apply the drag")
@@ -108,8 +98,8 @@ func _init() -> void:
 	var rm := InputEventMouseButton.new()
 	rm.button_index = MOUSE_BUTTON_RIGHT
 	rm.pressed = true
-	rm.position = Vector2(ed._x_of(moved_t, sz.x), lane_h * 1.5)
-	tl.gui_input.emit(rm)
+	rm.position = Vector2(ed.call("_x_of", moved_t, sz.x), lane_pitch + lane_h * 0.6)
+	board.gui_input.emit(rm)
 	check(ed.lanes[1].size() == 0, "right click should delete the note under the cursor")
 
 	# --- 键盘放置：D / F / J ---
@@ -145,6 +135,14 @@ func _init() -> void:
 	DirAccess.remove_absolute(src)
 	main.queue_free()
 	quit(0 if failures.is_empty() else 1)
+
+
+func _mb(down: bool, pos: Vector2) -> InputEventMouseButton:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	e.position = pos
+	return e
 
 
 func _make_wav(sec: float) -> AudioStreamWAV:

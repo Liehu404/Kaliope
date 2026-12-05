@@ -117,11 +117,25 @@ static func read_pcm_fast(path: String) -> Dictionary:
 	# 只留一条单声道混音，省一半内存；标谱只需要能量包络
 	var l: PackedFloat32Array = pcm["left"]
 	var r: PackedFloat32Array = pcm["right"]
+	# 10 倍降采样后再存单声道：标谱只需要包络，这样一首 6 分钟的歌只占几 MB
+	var factor := 10
+	var n2 := int(ceil(float(l.size()) / float(factor)))
 	var mono := PackedFloat32Array()
-	mono.resize(l.size())
-	for i in l.size():
-		mono[i] = (l[i] + r[i]) * 0.5
-	var out := {"rate": pcm["rate"], "left": l, "right": r, "mono": mono,
+	mono.resize(n2)
+	for i in n2:
+		var a := i * factor
+		var b := mini(l.size(), a + factor)
+		var lo := 0.0
+		var hi := 0.0
+		for k in range(a, b):
+			var v := l[k]
+			if v < lo:
+				lo = v
+			elif v > hi:
+				hi = v
+		mono[i] = hi if hi >= -lo else lo
+	var rate2 := int(round(float(pcm["rate"]) / float(factor)))
+	var out := {"rate": rate2, "left": l, "right": r, "mono": mono,
 		"length": float(l.size()) / float(pcm["rate"])}
 	_pcm_cache[key] = out
 	return out
