@@ -21,6 +21,8 @@ var hits := 0
 var guide_lane := -1
 var guide_beat := INF
 var held_lanes := {}
+var judge_text := ""
+var judge_color := Color.WHITE
 var _energy := PackedFloat32Array()
 var _landed := PackedByteArray()
 var _pads := {}
@@ -43,6 +45,12 @@ func setup(rows: Array, marks: Array, peaks: Array) -> void:
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+## 判定提示：PERFECT / GOOD / LATE / MISS
+func set_judge(text: String, color: Color) -> void:
+	judge_text = text
+	judge_color = color
+
 
 func strike(lane: int, landed: bool) -> void:
 	if lane < 0 or lane >= _energy.size():
@@ -155,6 +163,11 @@ func _draw() -> void:
 	_text("◆  主拍",Vector2(box.position.x+27,box.end.y-11),21,GOLD)
 	_text("合拍  %d" % hits,Vector2(right-154,box.end.y-11),23,PAPER)
 	_draw_stage_info(box.position.x)
+	# 判定文字：画在总谱面板顶部中间，字号大、颜色区分完美/失误
+	if judge_text != "":
+		var right2 := box.end.x-28
+		var tw := G.font("num").get_string_size(judge_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x
+		_text(judge_text, Vector2(right2 - tw - 24, box.position.y + 56), 56, judge_color, "num")
 
 func _draw_notes(lane: int, left: float, right: float, mark: float) -> void:
 	var row := row_rect(lane)

@@ -102,6 +102,12 @@ func load_builtin() -> void:
 	reload()
 
 
+## 外部模式（游玩导入歌曲）可以临时把原曲铺底静音：原曲只作为时钟与「补声」的素材，
+## 听不听得到由游玩逻辑决定。空闲/内置曲目会自己恢复。
+func set_bed_volume(db: float) -> void:
+	_bed.volume_db = db
+
+
 func has_song() -> bool:
 	return not song.is_empty() and _bed.stream != null
 

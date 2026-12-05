@@ -2,6 +2,7 @@ extends Node3D
 ## 主场景：搭起 3D 舞台、相机、后处理，并驱动屏幕流程。
 
 const SongSeparate := preload("res://scripts/song/song_separate.gd")
+const PlayKeys := preload("res://scripts/core/play_keys.gd")
 const SongImport := preload("res://scripts/song/song_import.gd")
 const SongLibrary := preload("res://scripts/song/song_library.gd")
 # 显式引用 autoload 保证在测试（无 autoload）里也能静态解析
@@ -124,7 +125,8 @@ func _make_menu() -> void:
 	start_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	start_button.pressed.connect(_start)
 	var hint := Label.new()
-	hint.text = "空格跟主拍　·　点任意音轨加入演奏"
+	hint.text = PlayKeys.hint_builtin()
+	hint.name = "Hint"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint.add_theme_font_override("font", G.font("cn"))
@@ -310,7 +312,7 @@ func _play_imported(id: String) -> void:
 	add_child(perf)
 	performance = perf
 	perf.finished.connect(_imported_finished)
-	if not perf.start(rig, stage, chart, audio):
+	if not await perf.start(rig, stage, chart, audio):
 		_notice("这首歌的音频无法解码，请换一个文件重新导入")
 		_leave_imported()
 
@@ -364,6 +366,9 @@ func _imported_finished(completeness: float, hits: int) -> void:
 	stage.poster_sub.show()
 	menu.show()
 	start_button.text = "再演一次    ↵"
+	var h := menu.get_node_or_null("Hint")
+	if h != null:
+		(h as Label).text = PlayKeys.hint_imported()
 	_setup_title_buttons(id)
 
 

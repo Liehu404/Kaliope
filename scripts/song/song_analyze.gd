@@ -1,5 +1,6 @@
 class_name SongAnalyze
 extends RefCounted
+const SongDecode := preload("res://scripts/song/song_decode.gd")
 ## 从一段音频里估出"能玩"的建议谱面。
 ##
 ## 在 GDScript 里做 Demucs 级别的分轨不现实，所以这里只做三件足够的事：
@@ -104,60 +105,42 @@ static func estimate_bpm(pcm: Dictionary, analyze_all: bool = false) -> float:
 
 ## 压缩音频（ogg / mp3，例如分轨）没有可读 PCM 时，用引擎解码一次再降采样。
 static func _decode_pcm(path: String) -> Dictionary:
-	var stream := SongImport.load_audio(path)
-	if not (stream is AudioStream):
+	## 无解码节点时的退路：同步混音（压缩格式在无头下常拿到 0 帧，所以尽量传 decoder）。
+	var dec: Node = SongDecode.new()
+	var out: Dictionary = await dec.decode(path)
+	dec.queue_free()
+	return out
+
+
+static func _decode_via(decoder: Node, path: String) -> Dictionary:
+	if decoder == null or not decoder.has_method("decode"):
 		return {}
-	var native := 44100
-	if "mix_rate" in stream:
-		native = int(stream.get("mix_rate"))
-	if native <= 0:
-		native = 44100
-	var count := int(stream.get_length() * native)
-	if count <= 0:
-		return {}
-	var pb := stream.instantiate_playback()
-	if pb == null:
-		return {}
-	var left := PackedFloat32Array()
-	left.resize(count)
-	var right := PackedFloat32Array()
-	right.resize(count)
-	var w := 0
-	var chunk := maxi(native, 8192)
-	while w < count:
-		var frames: PackedVector2Array = pb.mix_audio(chunk, 2)
-		if frames.is_empty():
-			break
-		for v in frames:
-			if w >= count:
-				break
-			left[w] = v.x
-			right[w] = v.y
-			w += 1
-	if w < count:
-		left.resize(w)
-		right.resize(w)
-	return {"rate": native, "left": left, "right": right}
+	return await decoder.call("decode", path)
 
 
 static func clear_cache() -> void:
 	_pcm_cache.clear()
 
 
-static func read_pcm_fast(path: String) -> Dictionary:
-	## 标谱器要反复用波形和检音结果，按「路径 + 修改时间」缓存一次解码结果。
-	var key := "%s|%d" % [path, FileAccess.get_modified_time(path)]
-	if _pcm_cache.has(key):
-		return _pcm_cache[key]
+static func read_pcm_fast(path: String, full: bool = false, decoder: Node = null) -> Dictionary:
+	## 标谱器/游玩模式要反复用波形和检音结果，按「路径 + 修改时间」缓存一次解码结果。
+	## 返回 left/right 两位原样采样（挖空要逐帧改），另给一份 10 倍降采样的 mono 只用于画波形。
+	var key := "%s|%d|%s" % [path, FileAccess.get_modified_time(path), ("full" if full else "wave")]
+	var cached: Variant = _pcm_cache.get(key)
+	if cached != null:
+		return cached
+	for k in _pcm_cache:
+		if k.begins_with("%s|%d|full" % [path, FileAccess.get_modified_time(path)]):
+			return _pcm_cache[k]
 	var pcm := read_pcm(path)
+	if pcm.is_empty() and decoder != null:
+		pcm = await _decode_via(decoder, path)
 	if pcm.is_empty():
-		pcm = _decode_pcm(path)
+		pcm = await _decode_pcm(path)
 	if pcm.is_empty():
-		return pcm
-	# 只留一条单声道混音，省一半内存；标谱只需要能量包络
+		return {}
 	var l: PackedFloat32Array = pcm["left"]
 	var r: PackedFloat32Array = pcm["right"]
-	# 10 倍降采样后再存单声道：标谱只需要包络，这样一首 6 分钟的歌只占几 MB
 	var factor := 10
 	var n2 := int(ceil(float(l.size()) / float(factor)))
 	var mono := PackedFloat32Array()
@@ -174,11 +157,17 @@ static func read_pcm_fast(path: String) -> Dictionary:
 			elif v > hi:
 				hi = v
 		mono[i] = hi if hi >= -lo else lo
-	var rate2 := int(round(float(pcm["rate"]) / float(factor)))
-	var out := {"rate": rate2, "left": l, "right": r, "mono": mono,
+	# full=false（画波形用）只保留降采样 mono；full=true（挖空用）才带原始左右声道
+	var out := {"mono": mono, "mono_rate": int(round(float(pcm["rate"]) / factor)),
+		"rate": int(round(float(pcm["rate"]) / factor)),
 		"length": float(l.size()) / float(pcm["rate"])}
+	if full:
+		out["left"] = l
+		out["right"] = r
+		out["rate"] = pcm["rate"]
 	_pcm_cache[key] = out
 	return out
+
 
 
 ## 按列求包络：把 samples 压成 cols 段，每段输出 (min, max)。用于波形与缩略图。

@@ -98,6 +98,23 @@ func _init() -> void:
 			quality_ok = true
 	check(quality_ok, "a hit should be graded perfect/good")
 	print("restored voices playing=", restored, " (0 in headless without stems; sample path used)")
+	# 松开后还能再按：之前按住状态残留会导致后续按键全部无效
+	perf.call("_release", "test")
+	check(not (perf.get("_held_by_source") as Dictionary).has("test"), "release must clear the held state")
+	var e2: Dictionary = perf.get("lanes_sec")[0][1]
+	check(not e2["judged"], "second note should still be unjudged before we hit it")
+	perf.set("t", float(e2["t"]) + 0.01)
+	perf.call("_press", "again", 0)
+	check(bool(e2["hit"]), "pressing again after a release must still register a hit")
+	# 空格也算打拍（以前被丢掉）
+	var e3: Dictionary = perf.get("lanes_sec")[0][2] if (perf.get("lanes_sec")[0] as Array).size() > 2 else {}
+	if not e3.is_empty():
+		perf.set("t", float(e3["t"]) + 0.01)
+		var sp := InputEventKey.new()
+		sp.keycode = KEY_SPACE
+		sp.pressed = true
+		perf.play_input(sp)
+		check(bool(e3["hit"]) or e3["judged"], "space should strike the nearest note")
 
 	# Esc / close
 	perf.close()

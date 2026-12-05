@@ -125,6 +125,12 @@ static func stem_path(id: String, part: String) -> String:
 	return ""
 
 
+## 给「挖空」用的 PCM wav：和播放用的 ogg 放在一起，缺失时返回 ""。
+static func stem_wav_path(id: String, part: String) -> String:
+	var p := "%s/%s.wav" % [stems_dir(id), part]
+	return p if _exists(p) else ""
+
+
 static func has_stems(id: String) -> bool:
 	return _exists("%s/info.json" % stems_dir(id))
 
