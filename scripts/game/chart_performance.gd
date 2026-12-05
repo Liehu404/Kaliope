@@ -31,6 +31,13 @@ const LANE_COLORS := [Color("FF895E"), Color("62DCC0"), Color("B99BFF")]
 const LANE_STEM := ["drums", "bass", "other"]
 const LANE_ROLE := ["drummer", "bass", "keys"]
 const SAMPLE_NAMES := ["drum_kick", "drum_snare", "drum_hat"]
+const G_PLAYER_COLORS := 6
+## 子轨（动作）→ 采样音色。三条乐器轨各一套：鼓用不同鼓件，吉他/钢琴用不同音高。
+const SUB_SAMPLES := [
+	["drum_kick", "drum_snare", "drum_hat"],
+	["bass_note_29", "bass_note_36", "bass_note_43"],
+	["marimba_note_65", "marimba_note_72", "marimba_note_79"],
+]
 # 挖空窗口：比判定窗口略宽一点，保证「不点就一点也听不到」
 const CUT_BEFORE := 0.02
 const CUT_AFTER := 0.04
@@ -145,7 +152,8 @@ func _build_data() -> void:
 		if list.size() > lane:
 			for e in list[lane]:
 				arr.append({"t": float(e.get("t", 0.0)), "dur": float(e.get("dur", 0.25)),
-					"type": str(e.get("type", "tap")), "judged": false, "hit": false, "quality": ""})
+					"type": str(e.get("type", "tap")), "sub": int(e.get("sub", 0)),
+					"judged": false, "hit": false, "quality": ""})
 		arr.sort_custom(func(a, b): return a["t"] < b["t"])
 		lanes_sec[lane] = arr
 	total = lanes_sec[0].size() + lanes_sec[1].size() + lanes_sec[2].size()
@@ -387,6 +395,7 @@ func _press(source: String, lane: int) -> void:
 		if best["quality"] == "perfect":
 			hits += 1
 		_restore(best_lane, float(best["t"]), float(best["dur"]), str(best["quality"]))
+		_action_fx(best_lane, int(best.get("sub", 0)), str(best["quality"]))
 		if str(best["type"]) == "hold":
 			_hold[best_lane] = best
 		hud.strike(best_lane, best_dt <= PERFECT)
@@ -399,6 +408,30 @@ func _press(source: String, lane: int) -> void:
 		_react(best_lane)
 		rig.kick(0.03)
 	_refresh()
+
+
+## 不同子轨 = 不同输入动作，命中时给不同的画面/触感反馈：
+##   动作 1（重击） 大幅冲击 + 闪光 + 震屏
+##   动作 2（普通） 中幅冲击
+##   动作 3（轻点） 小幅、只闪一下
+func _action_fx(lane: int, action: int, quality: String) -> void:
+	var g := _g()
+	match clampi(action, 0, 2):
+		0:
+			_impact = maxf(_impact, 0.55 if quality == "perfect" else 0.4)
+			g.call("flash_screen", 0.18)
+			g.call("add_shake", 0.35)
+			g.call("punch", 1.3)
+		1:
+			_impact = maxf(_impact, 0.35)
+			g.call("add_shake", 0.15)
+			g.call("punch", 0.9)
+		2:
+			_impact = maxf(_impact, 0.18)
+			g.call("punch", 0.55)
+	if stage != null and stage.members.has(LANE_ROLE[lane]):
+		var m = stage.members[LANE_ROLE[lane]]
+		m.play(lane, 1.0 if action == 0 else (0.8 if action == 1 else 0.55), -1.0 if action == 2 else 1.0)
 
 
 func _release(source: String) -> void:
@@ -439,11 +472,15 @@ func _restore(lane: int, at: float, dur: float, quality: String) -> void:
 	_play_sample(lane)
 
 
-func _play_sample(lane: int) -> void:
+func _play_sample(lane: int, action: int = 0) -> void:
 	var sfx := _bus("Sfx")
 	if sfx == null or _samples == null:
 		return
-	var stream: AudioStream = sfx.call("sample", SAMPLE_NAMES[clampi(lane, 0, 2)])
+	# 不同动作给不同音色，打偏/空击也能听出按的是哪个动作
+	var name: String = SUB_SAMPLES[clampi(lane, 0, 2)][clampi(action, 0, 2)]
+	var stream: AudioStream = sfx.call("sample", name)
+	if stream == null:
+		stream = sfx.call("sample", SAMPLE_NAMES[clampi(lane, 0, 2)])
 	if stream == null:
 		return
 	_samples.stream = stream
@@ -459,7 +496,8 @@ func _play_sample(lane: int) -> void:
 func _process(dt: float) -> void:
 	if not _active:
 		return
-	t = float(_bus("Clock").t)
+	# 用帧内插值的时钟：Clock.t 是每帧采样的整帧值，HUD 每帧只拿到 16ms 的台阶会看得出发抖
+	t = float(_bus("Clock").now())
 	_expire()
 	if _stems and not _started:
 		for p: AudioStreamPlayer in _lanes:

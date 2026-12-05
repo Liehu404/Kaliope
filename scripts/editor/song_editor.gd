@@ -19,6 +19,7 @@ extends Control
 
 const SongSeparate := preload("res://scripts/song/song_separate.gd")
 const SongDetect := preload("res://scripts/song/song_detect.gd")
+const TimelineView := preload("res://scripts/editor/timeline_view.gd")
 
 const LANE_NAMES := ["鼓", "贝斯 / 吉他", "其他 / 钢琴"]
 const LANE_SHORT := ["鼓", "吉他", "钢琴"]
@@ -27,6 +28,11 @@ const LANE_ICONS := ["🥁", "🎸", "🎹"]
 const LANE_COLORS := [Color("FF7A3D"), Color("3D8BFF"), Color("BB6CFF")]
 const LANE_STEM := ["drums", "bass", "other"]
 const LANE_FALLBACK := ["drum_snare", "lead_72", "marimba_72"]
+## 子轨道 = 输入动作。前三个对应手柄 A/B/X 或键盘 D/F/J；send 用来区分命中效果。
+const SUB_TRACKS := ["动作 1", "动作 2", "动作 3"]
+const ACTION_KEYS := [KEY_D, KEY_F, KEY_J]
+const ACTION_NAMES := ["A 重击", "B 普通", "X 轻点"]
+const LANE_SPEAKER := ["drum_snare", "bass_note_36", "keys_chord_Am"]
 
 const HEAD_W := 230.0          # 左轨头宽
 const LANE_H := 168.0          # 每轨高度
@@ -35,6 +41,7 @@ const RULER_H := 40.0          # 每轨顶部的小节标尺高度
 const MIN_SPAN := 2.0
 const MAX_SPAN := 40.0
 const DRAG_PX := 5.0
+const PAN_SPEED := 1.0           # 平移灵敏度：1 = 内容跟手
 
 const FS_TITLE := 34
 const FS_STATUS := 24
@@ -50,12 +57,13 @@ var selection: Dictionary = {}
 
 var playing := false
 var speed := 1.0
-var t := 0.0
+var t := 0.0                     # 暂停时的播放头/所见时间
 var duration := 0.0
 var loop := Vector2(-1.0, -1.0)
-var lane := 0
-var span := 6.0
+var lane := 0                    # 当前乐器轨（0..2），键盘打点落到它的当前子轨
+var sub := 0                     # 当前子轨 = 动作
 var snap_label := "关闭"
+var view: TimelineView
 
 var _player: AudioStreamPlayer
 var _scrub: AudioStreamPlayer
@@ -119,7 +127,11 @@ func setup(id: String) -> void:
 	if _stem_ready:
 		_apply_stem_tempo(false)
 		_load_mono()
-	span = _default_span()
+	view = TimelineView.new()
+	view.duration = duration
+	view.bpm = float(chart.get("bpm", 120.0))
+	view.span = _default_span()
+	view.center_on(0.0, 0.0)
 	_build()
 	# 预热三条轨的音频流（后台低优先，分几帧做完），第一次打点不会卡
 	_prewarm.call_deferred()
@@ -158,6 +170,15 @@ func _build_players() -> void:
 	_scrub.play(0.0)
 	_scrub.stop()
 	_scrub.stream = null
+
+
+## 视窗宽度（兼容旧字段名）
+var span: float:
+	get:
+		return view.span if view != null else 6.0
+	set(v):
+		if view != null:
+			view.span = v
 
 
 func _load_mono() -> void:
@@ -342,17 +363,40 @@ func _bottom_bar() -> Control:
 # ---------------------------------------------------------------- geometry
 
 func _view_t0() -> float:
-	var center := current_time() if playing else t
-	var lead := span * (0.30 if playing else 0.5)
-	return clampf(center - lead, 0.0, maxf(0.0, duration))
+	return view.view_start()
 
 
 func _x_of(time: float, w: float) -> float:
-	return HEAD_W + (time - _view_t0()) / span * maxf(1.0, w - HEAD_W)
+	return view.x_of(time, w)
 
 
 func _time_at(x: float, w: float) -> float:
-	return _view_t0() + (x - HEAD_W) / maxf(1.0, w - HEAD_W) * span
+	return view.time_at(x, w)
+
+
+## 子轨在一行里占的高度；每条乐器轨切成 SUB_TRACKS.size() 条
+func _sub_h() -> float:
+	return LANE_H / float(SUB_TRACKS.size())
+
+
+func _note_row(n: Dictionary) -> int:
+	return clampi(int(n.get("sub", 0)), 0, SUB_TRACKS.size() - 1)
+
+
+## 屏幕 y → (乐器轨, 子轨)。hit 阈值已经包含在 _lane_at 里。
+func _sub_at(y: float) -> Vector2i:
+	var l := _lane_at(y)
+	if l < 0:
+		return Vector2i(-1, 0)
+	var top := l * (LANE_H + ROW_GAP) + RULER_H
+	var s := clampi(int((y - top) / _sub_h()), 0, SUB_TRACKS.size() - 1)
+	if y < top:
+		s = 0
+	return Vector2i(l, s)
+
+
+func _sub_mid(l: int, s: int) -> float:
+	return l * (LANE_H + ROW_GAP) + RULER_H + (s + 0.5) * _sub_h()
 
 
 func _lane_rect(l: int, sz: Vector2) -> Rect2:
@@ -455,8 +499,15 @@ func _draw_lane(l: int, c: Control, sz: Vector2) -> void:
 	c.draw_rect(head, Color("1C1830") if active else Color("181528"))
 	c.draw_string(font, Vector2(18, r.position.y + 50), "%s  %s" % [LANE_ICONS[l], LANE_NAMES[l]],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 30, col)
-	c.draw_string(font, Vector2(18, r.position.y + 86), "按 %s 打点 · 点空白放" % OS.get_keycode_string(LANE_KEYS[l]),
+	c.draw_string(font, Vector2(18, r.position.y + 86), "按 %s 打点 · 右键新建" % OS.get_keycode_string(ACTION_KEYS[sub]),
 		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL - 2, Color(1, 1, 1, 0.6))
+	for si in SUB_TRACKS.size():
+		var sy := r.position.y + RULER_H + si * _sub_h()
+		var cur := l == lane and si == sub
+		# 子轨标签放到右侧时间区最左边，不和轨头的名称/静音按钮打架
+		c.draw_string(font, Vector2(HEAD_W + 8, sy + _sub_h() * 0.5 + 6),
+			"%s · %s" % [SUB_TRACKS[si], OS.get_keycode_string(ACTION_KEYS[si])],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL - 5, G.GOLD if cur else Color(1, 1, 1, 0.38))
 	var cand := (detected.get(LANE_STEM[l], []) as Array).size()
 	c.draw_string(font, Vector2(18, r.position.y + 118), "候选 %d   已标 %d" % [cand, lanes[l].size()],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, FS_SMALL, Color(1, 1, 1, 0.55))
@@ -565,6 +616,8 @@ func _draw_candidates(c: Control, l: int, area: Rect2) -> void:
 	var t0 := _view_t0()
 	var t1 := t0 + span
 	var w := _board.size.x
+	# 候选点只画在当前子轨上，免得三条子轨叠在一起看不清
+	mid = area.position.y + RULER_H + (sub + 0.5) * _sub_h()
 	for d in (detected.get(LANE_STEM[l], []) as Array):
 		var dt := float(d.get("t", -1.0))
 		if dt < t0 - 0.05 or dt > t1 + 0.05:
@@ -573,16 +626,20 @@ func _draw_candidates(c: Control, l: int, area: Rect2) -> void:
 		if x < HEAD_W or x > area.end.x:
 			continue
 		var strength := float(d.get("strength", 0.5))
-		var hh := 30.0 + 24.0 * strength
+		var hh := minf(_sub_h() - 8.0, 20.0 + 14.0 * strength)
 		c.draw_line(Vector2(x, mid - hh * 0.5), Vector2(x, mid + hh * 0.5), Color(col, 0.30 + 0.4 * strength), 3.0)
 
 
 func _draw_notes(c: Control, l: int, area: Rect2) -> void:
-	var mid := area.position.y + RULER_H + (area.end.y - area.position.y - RULER_H) * 0.5
 	var t0 := _view_t0()
 	var t1 := t0 + span
 	var arr: Array = lanes[l]
 	var w := _board.size.x
+	var lane_mid := area.position.y + RULER_H + (area.end.y - area.position.y - RULER_H) * 0.5
+	# 子轨分隔线
+	for si in range(1, SUB_TRACKS.size()):
+		var y := area.position.y + RULER_H + si * _sub_h()
+		c.draw_line(Vector2(area.position.x, y), Vector2(area.end.x, y), Color(1, 1, 1, 0.04), 1.0)
 	# 二分找视窗内第一个还没结束的音符
 	var lo := 0
 	var hi := arr.size()
@@ -601,19 +658,31 @@ func _draw_notes(c: Control, l: int, area: Rect2) -> void:
 		var is_hold: bool = str(e.get("type", "tap")) == "hold"
 		var x := _x_of(nt, w)
 		var x2 := _x_of(nt + float(e.get("dur", 0.25)), w) if is_hold else x + 22.0
+		if x2 < HEAD_W - 20.0 or x > area.end.x + 20.0:
+			i += 1
+			continue
+		var mid := _sub_mid(l, _note_row(e))
 		var rx := maxf(x, HEAD_W)
 		var rw := maxf(16.0, x2 - rx)
-		var hgt := 30.0 if is_hold else 46.0
+		var hgt := maxf(12.0, _sub_h() - 14.0) if is_hold else maxf(14.0, _sub_h() - 10.0)
 		var sel := selection.has(e)
 		var cm: Color = Color.WHITE if sel else LANE_COLORS[l]
 		var rect := Rect2(rx, mid - hgt * 0.5, rw, hgt)
 		c.draw_rect(rect, cm)
 		c.draw_rect(Rect2(rx, mid - hgt * 0.5, 4, hgt), Color(1, 1, 1, 1.0))
 		if is_hold:
-			c.draw_rect(Rect2(rx + rw - 10, mid - 12, 10, 24), Color(1, 1, 1, 0.85))
+			c.draw_rect(Rect2(rx + rw - 10, mid - hgt * 0.25, 10, hgt * 0.5), Color(1, 1, 1, 0.85))
+		# 动作标记：子轨 1/2/3 分别画 1/2/3 个白点，对应不同硬件输入
+		c.draw_circle(Vector2(rx + rw * 0.5, mid), 3.0, Color(0, 0, 0, 0.45))
+		for k in _note_row(e) + 1:
+			c.draw_circle(Vector2(rx + 8 + k * 7, mid + hgt * 0.5 + 6), 2.5, Color(1, 1, 1, 0.55))
 		if sel:
 			c.draw_rect(rect.grow(3), Color.WHITE, false, 3.0)
 		i += 1
+	# 当前子轨高亮（在该乐器轨上）
+	var hy := area.position.y + RULER_H + sub * _sub_h()
+	c.draw_rect(Rect2(area.position.x, hy, area.size.x, _sub_h()), Color(1, 1, 1, 0.05))
+	c.draw_line(Vector2(area.position.x, hy), Vector2(area.end.x, hy), Color(1, 1, 1, 0.18), 1.0)
 
 
 func _draw_playhead(c: Control, area: Rect2) -> void:
@@ -654,52 +723,66 @@ func _on_board_input(ev: InputEvent) -> void:
 			_hover = {"lane": _lane_at(ev.position.y), "t": _time_at(ev.position.x, sz.x) if ev.position.x >= HEAD_W else 0.0}
 			_schedule()
 		else:
-			_on_drag_motion(ev.position, sz)
+			_on_drag_motion(ev.position, sz, ev.alt_pressed, ev.shift_pressed)
 		return
 	if not (ev is InputEventMouseButton):
 		return
 	if not ev.pressed:
-		if ev.button_index == MOUSE_BUTTON_LEFT:
-			_on_left_release(ev, sz)
+		if ev.button_index == MOUSE_BUTTON_LEFT or ev.button_index == MOUSE_BUTTON_RIGHT:
+			_on_release(ev, sz)
 		return
 	match ev.button_index:
 		MOUSE_BUTTON_LEFT:
 			_board.grab_focus()
 			_on_left_press(ev, sz)
 		MOUSE_BUTTON_RIGHT:
+			_board.grab_focus()
 			_on_right_press(ev, sz)
 		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 			_on_wheel(ev, sz)
 
 
+# 左键语义（像剪映）：
+#   点在音符上      → 拖动它（左右改时间，上下换子轨；Shift 纵向换乐器轨）
+#   点在时间轴空白  → 拖动 = 左右平移整个时间窗；不拖只点 = 把点中的时间挪到蓝线位置
+# 右键语义：
+#   点在音符上 → 删除；点在空白 → 在那一格的当前子轨新建一个 tap
 func _on_left_press(ev: InputEventMouseButton, sz: Vector2) -> void:
 	var p := ev.position
-	var l := _lane_at(p.y)
-	if l < 0:
+	var cell := _sub_at(p.y)
+	if cell.x < 0:
 		return
-	lane = l
-	var r := _lane_rect(l, sz)
+	var l := cell.x
 	if p.x < HEAD_W:
+		# 轨头：点静音按钮切换，否则选这条轨
+		var r := _lane_rect(l, sz)
 		var mb := Rect2(r.position.x + 18, r.end.y - 50, 96, 38)
 		if mb.has_point(p):
 			_silent[l] = not bool(_silent.get(l, false))
 			_tracks_dirty = true
 			_flash("%s %s" % [LANE_SHORT[l], "静音" if _silent[l] else "恢复发声"])
 			_schedule()
+		else:
+			lane = l
+			sub = cell.y
+			_tracks_dirty = true
+			_flash("当前：%s · %s" % [LANE_SHORT[l], SUB_TRACKS[sub]])
+			_schedule()
 		return
 	var tt := _time_at(p.x, sz.x)
-	var hit := _note_at_time(l, tt)
+	var hit := _note_at(l, cell.y, p.x, sz)
 	if ev.double_click:
 		_push_history()
-		if hit.is_empty():
-			_add_note(l, tt, not ev.alt_pressed)
-		else:
+		if not hit.is_empty():
 			var is_hold: bool = str(hit.get("type", "tap")) == "hold"
 			hit["type"] = "tap" if is_hold else "hold"
 			hit["dur"] = 0.25 if is_hold else maxf(_grid_seconds() * 2.0, float(hit.get("dur", 0.25)))
+			_tracks_dirty = true
 		_schedule()
 		return
 	if not hit.is_empty():
+		lane = l
+		sub = _note_row(hit)
 		if ev.shift_pressed or ev.ctrl_pressed:
 			if selection.has(hit):
 				selection.erase(hit)
@@ -708,16 +791,29 @@ func _on_left_press(ev: InputEventMouseButton, sz: Vector2) -> void:
 		elif not selection.has(hit):
 			selection = {hit: true}
 		_tracks_dirty = true
-		var resize := false
-		if str(hit.get("type", "tap")) == "hold":
-			var tail := _x_of(float(hit["t"]) + float(hit.get("dur", 0.25)), sz.x)
-			resize = absf(p.x - tail) <= 14.0
 		_push_history()
-		_drag = {"kind": "resize" if resize else "move", "x0": p.x, "y0": p.y,
-			"orig": _drag_orig(selection), "moved": false}
+		_drag = {"kind": "note", "x0": p.x, "y0": p.y, "orig": _drag_orig(selection), "moved": false}
 		_schedule()
 		return
-	_drag = {"kind": "pending", "x0": p.x, "y0": p.y, "t0": tt, "orig": [], "moved": false}
+	# 空白：拖动 = 平移时间窗，单击 = 修正可见时间条（把点中的时间放到蓝线）
+	_drag = {"kind": "pan", "x0": p.x, "y0": p.y, "scroll0": view.scroll, "moved": false, "t0": tt}
+
+
+func _on_right_press(ev: InputEventMouseButton, sz: Vector2) -> void:
+	var p := ev.position
+	var cell := _sub_at(p.y)
+	if cell.x < 0 or p.x < HEAD_W:
+		return
+	lane = cell.x
+	sub = cell.y
+	var hit := _note_at(cell.x, cell.y, p.x, sz)
+	if not hit.is_empty():
+		_push_history()
+		_delete_note(hit)
+		_tracks_dirty = true
+		_schedule()
+		return
+	_add_note(cell.x, _time_at(p.x, sz.x), cell.y, not ev.alt_pressed)
 
 
 func _drag_orig(sel: Dictionary) -> Array:
@@ -725,113 +821,122 @@ func _drag_orig(sel: Dictionary) -> Array:
 	for e in sel:
 		for l in 3:
 			if lanes[l].has(e):
-				out.append({"note": e, "lane": l, "t": float(e["t"]), "dur": float(e.get("dur", 0.25))})
+				out.append({"note": e, "lane": l, "t": float(e["t"]), "dur": float(e.get("dur", 0.25)),
+					"sub": _note_row(e)})
 				break
 	return out
 
 
-func _on_drag_motion(p: Vector2, sz: Vector2) -> void:
+func _on_drag_motion(p: Vector2, sz: Vector2, alt: bool = false, shift: bool = false) -> void:
 	var d := _drag
 	var dx := p.x - float(d["x0"])
 	var dy := p.y - float(d["y0"])
 	if not d.get("moved", false) and (absf(dx) > DRAG_PX or absf(dy) > DRAG_PX):
 		d["moved"] = true
+	var snap := not (alt or Input.is_key_pressed(KEY_ALT))
 	match str(d.get("kind", "")):
-		"pending":
+		"pan":
 			if d.get("moved", false):
-				t = clampf(_time_at(p.x, sz.x), 0.0, duration)
-				_hover = {"lane": _lane_at(p.y), "t": t}
+				# 平移：内容跟着鼠标走（像剪映）。参数可调。
+				var dt: float = -dx / view.px_per_sec(sz.x) * PAN_SPEED
+				view.pan_to(float(d["scroll0"]) + dt)
+				t = view.anchor()
+				_hover = {"lane": -1, "t": t}
 				_schedule()
-		"move":
-			var dt := dx / maxf(1.0, sz.x - HEAD_W) * span
-			var lane_now := _lane_at(p.y)
-			var lane0 := _lane_at(float(d["y0"]))
-			var dl := 0 if lane_now < 0 or lane0 < 0 else lane_now - lane0
-			var snap := not Input.is_key_pressed(KEY_ALT)
+		"note":
+			var dt: float = dx / view.px_per_sec(sz.x)
+			var cell_now := _sub_at(p.y)
+			var cell0 := _sub_at(float(d["y0"]))
+			var drow := 0
+			var dlane := 0
+			if cell_now.x >= 0 and cell0.x >= 0:
+				if shift:
+					dlane = cell_now.x - cell0.x
+				else:
+					drow = cell_now.y - cell0.y
 			for o in d["orig"]:
 				var e: Dictionary = o["note"]
-				var target := clampi(int(o["lane"]) + dl, 0, 2)
-				if target != int(o["lane"]):
+				var target_l := clampi(int(o["lane"]) + dlane, 0, 2)
+				if target_l != int(o["lane"]):
 					lanes[int(o["lane"])].erase(e)
-					lanes[target].append(e)
-					lanes[target].sort_custom(func(a, b): return a["t"] < b["t"])
-					o["lane"] = target
-				e["t"] = _snap_time(clampf(float(o["t"]) + dt, 0.0, duration), snap)
-			_hover = {"lane": lane_now, "t": _time_at(p.x, sz.x)}
-			_schedule()
-		"resize":
-			var dt := dx / maxf(1.0, sz.x - HEAD_W) * span
-			var snap := not Input.is_key_pressed(KEY_ALT)
+					lanes[target_l].append(e)
+					lanes[target_l].sort_custom(func(a, b): return a["t"] < b["t"])
+					o["lane"] = target_l
+				e["t"] = _snap_time(float(o["t"]) + dt, snap)
+				e["sub"] = clampi(int(o["sub"]) + drow, 0, SUB_TRACKS.size() - 1)
+			_hover = {"lane": cell_now.x, "t": _time_at(p.x, sz.x)}
 			_tracks_dirty = true
-			for o in d["orig"]:
-				var e: Dictionary = o["note"]
-				var edge := _snap_time(float(o["t"]) + float(o["dur"]) + dt, snap)
-				e["dur"] = maxf(_grid_seconds() * 0.5, edge - float(e["t"]))
 			_schedule()
-		"erase":
-			var l := _lane_at(p.y)
-			if l >= 0 and p.x >= HEAD_W:
-				var hit := _note_at_time(l, _time_at(p.x, sz.x))
-				if not hit.is_empty():
-					_delete_note(hit)
-					_schedule()
 
 
-func _on_left_release(ev: InputEventMouseButton, sz: Vector2) -> void:
+func _on_release(ev: InputEventMouseButton, sz: Vector2) -> void:
 	var d := _drag
 	_drag = {}
 	if d.is_empty():
 		return
 	var moved: bool = d.get("moved", false)
 	match str(d.get("kind", "")):
-		"pending":
+		"pan":
 			if moved:
-				seek(_time_at(ev.position.x, sz.x))
+				# 松手后如果还在播放，保持用户挪出来的偏移，不跳回播放头
+				if playing:
+					view.drag_offset = view.play_time - view.scroll - view.span * view.lead
+				_flash("视窗 %s – %s 秒" % [_fmt(view.view_start()), _fmt(view.view_end())])
 			else:
-				# 用松手那一刻的时间换算（此刻画面上的蓝线就在点击位置），
-				# 而不是按下时缓存的时间——播放中视窗一直在滚动，按下到松手会差出好几百毫秒。
-				var l := _lane_at(ev.position.y)
-				if l >= 0 and ev.position.x >= HEAD_W:
-					_add_note(l, _time_at(ev.position.x, sz.x), not ev.alt_pressed)
-		"move", "resize":
+				# 单击：把点中的时间挪到蓝线（不改变缩放）
+				var tt := _time_at(ev.position.x, sz.x)
+				view.center_on(tt, view.lead if playing else 0.5)
+				t = view.anchor()
+				_flash("时间条对齐到 %s" % _fmt(tt))
+		"note":
 			if moved:
 				for l in 3:
 					lanes[l].sort_custom(func(a, b): return a["t"] < b["t"])
+				_tracks_dirty = true
+	_refresh_status()
 	_schedule()
 
 
-func _on_right_press(ev: InputEventMouseButton, sz: Vector2) -> void:
-	var l := _lane_at(ev.position.y)
-	if l < 0 or ev.position.x < HEAD_W:
-		return
-	_push_history()
-	var hit := _note_at_time(l, _time_at(ev.position.x, sz.x))
-	if not hit.is_empty():
-		_delete_note(hit)
-	_drag = {"kind": "erase", "x0": ev.position.x, "y0": ev.position.y, "orig": [], "moved": false}
-	_schedule()
+## 命中测试：在该乐器轨的「点击所在子轨 ±1」里找最近音符（容差按像素）
+func _note_at(l: int, s: int, x: float, sz: Vector2) -> Dictionary:
+	var best := {}
+	var best_d := 14.0
+	var tt := _time_at(x, sz.x)
+	for e in lanes[l]:
+		var row := _note_row(e)
+		if absi(row - s) > 1:
+			continue
+		var d := 0.0
+		if str(e.get("type", "tap")) == "hold":
+			var end := _x_of(float(e["t"]) + float(e.get("dur", 0.25)), sz.x)
+			var x0 := _x_of(float(e["t"]), sz.x)
+			d = 0.0 if (x >= x0 - 4.0 and x <= end + 4.0) else minf(absf(x - x0), absf(x - end))
+		else:
+			d = absf(_x_of(float(e["t"]), sz.x) - x)
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
 
 
-## 滚轮缩放：以鼠标下的时间点为锚，窗口缩到最短 2 秒 / 最长 40 秒。
-## 不在播放中时用一个精确的 t；播放中不用改 t（时钟继续走），锚点在下一帧由新 span 重新计算。
 func _on_wheel(ev: InputEventMouseButton, sz: Vector2) -> void:
-	var dir := 1.0 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0
-	var anchor := _time_at(clampf(ev.position.x, HEAD_W, sz.x), sz.x)
-	var rel := clampf((ev.position.x - HEAD_W) / maxf(1.0, sz.x - HEAD_W), 0.0, 1.0)
-	var new_span := clampf(span * (1.0 / 1.25 if dir > 0.0 else 1.25), MIN_SPAN, MAX_SPAN)
-	if absf(new_span - span) < 1e-4:
-		return
+	var factor := 0.8 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1.25
+	var x := clampf(ev.position.x, HEAD_W, sz.x)
+	var under := _time_at(x, sz.x)
+	var rel := clampf((x - HEAD_W) / maxf(1.0, sz.x - HEAD_W), 0.0, 1.0)
+	view.zoom_at(under, rel, factor)
 	if not playing:
-		# 暂停时让鼠标下的时间点保持在原位
-		t = clampf(anchor - (rel - 0.5) * new_span, 0.0, duration)
-	span = new_span
+		t = view.anchor()
 	_wave_cache.clear()
+	_refresh_status()
 	_schedule()
 
 
-func _note_at_time(l: int, at: float) -> Dictionary:
+func _note_at_time(l: int, at: float, s: int = -1) -> Dictionary:
 	var tol := 18.0 / maxf(1.0, _board.size.x - HEAD_W) * span
 	for e in lanes[l]:
+		if s >= 0 and _note_row(e) != s:
+			continue
 		if str(e.get("type", "tap")) == "hold":
 			var end := float(e["t"]) + float(e.get("dur", 0.25))
 			if at >= float(e["t"]) - tol and at <= end + tol:
@@ -924,9 +1029,12 @@ func _redo() -> void:
 	_schedule()
 
 
-func _add_note(l: int, at: float, use_snap: bool = true) -> void:
+func _add_note(l: int, at: float, s: int = -1, use_snap: bool = true) -> void:
 	_push_history()
-	var n := {"t": _snap_time(at, use_snap), "dur": 0.25, "type": "tap", "id": _next_id}
+	if s < 0:
+		s = sub
+	var n := {"t": _snap_time(at, use_snap), "dur": 0.25, "type": "tap", "id": _next_id,
+		"sub": clampi(s, 0, SUB_TRACKS.size() - 1), "lane": l}
 	_next_id += 1
 	lanes[l].append(n)
 	lanes[l].sort_custom(func(a, b): return a["t"] < b["t"])
@@ -1021,6 +1129,7 @@ func play() -> void:
 	_player.pitch_scale = speed
 	_player.play(t)
 	playing = true
+	view.follow(t)
 	_schedule()
 
 
@@ -1030,6 +1139,7 @@ func pause() -> void:
 	if _player != null:
 		_player.stop()
 	playing = false
+	view.unfollow(t)
 	_commit_history()
 	_schedule()
 
@@ -1060,6 +1170,9 @@ func seek(sec: float) -> void:
 	if was and _player != null:
 		_player.pitch_scale = speed
 		_player.play(t)
+		view.follow(t)
+	else:
+		view.center_on(t, 0.5)
 	_schedule()
 
 
@@ -1074,8 +1187,12 @@ func _process(dt: float) -> void:
 			_player.stop()
 			playing = false
 			t = duration
+			view.unfollow(t)
 		else:
 			t = now
+			# 时间窗每帧跟随播放头；拖动平移时 view.drag_offset 会抵消，画面不抖
+			view.set_width(_board.size.x if _board != null else 1000.0)
+			view.tick(now)
 		_schedule()
 	_poll_t += dt
 	if _poll_t > 0.8:
@@ -1116,7 +1233,7 @@ func _refresh_status() -> void:
 		_tracks_dirty = false
 		_status_live = "%s / %s    第 %d 小节 · 第 %.2f 拍    视窗 %.1fs    %sx    选中 %d" % [
 			_fmt(now), _fmt(duration), int(now / (beat * 4.0)) + 1, fmod(now / beat, 4.0) + 1.0,
-			span, str(speed), selection.size()]
+			_str_span(), str(speed), selection.size()]
 	var txt := _status_live
 	var sep := _sep_text()
 	if sep != "":
@@ -1128,6 +1245,11 @@ func _refresh_status() -> void:
 		_status_text = txt
 		_status.text = txt
 	_status.add_theme_color_override("font_color", G.GOLD if flash else G.PAPER)
+
+
+## 视窗宽度不够用时（比如 BPM 很高），状态栏里的 span 用一位小数显示
+func _str_span() -> String:
+	return str(snappedf(span, 0.1))
 
 
 func _sep_text() -> String:
@@ -1227,8 +1349,13 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		speed = maxf(0.25, speed / 2.0)
 	elif k == KEY_PERIOD:
 		speed = minf(4.0, speed * 2.0)
-	elif LANE_KEYS.has(k):
-		_add_note(LANE_KEYS.find(k), current_time(), not ev.alt_pressed)
+	elif ACTION_KEYS.has(k):
+		# 键盘：在当前乐器轨的子轨上打点；A/B/X（或 D F J）对应动作 1/2/3
+		var ai := ACTION_KEYS.find(k)
+		if ai < 0:
+			return
+		sub = ai
+		_add_note(lane, current_time(), ai, not ev.alt_pressed)
 	else:
 		return
 	accept_event()
