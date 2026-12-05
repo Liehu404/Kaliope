@@ -65,6 +65,7 @@ var sub := 0                     # 当前子轨 = 动作
 var snap_label := "关闭"
 var view: TimelineView
 
+var _decoder: Node            # 压缩音频的解码器（挂在本节点下，等引擎帧）
 var _player: AudioStreamPlayer
 var _scrub: AudioStreamPlayer
 var _thumb: Control
@@ -120,6 +121,7 @@ func setup(id: String) -> void:
 	if snap_label == "":
 		snap_label = "关闭"
 	duration = float(chart.get("length", 0.0))
+	_build_decoder()
 	_build_players()
 	if duration <= 0.0:
 		_fill_duration()
@@ -154,6 +156,12 @@ func _fill_duration() -> void:
 	chart["length"] = duration
 
 
+func _build_decoder() -> void:
+	_decoder = SongDecode.new()
+	_decoder.name = "Decoder"
+	add_child(_decoder)
+
+
 func _build_players() -> void:
 	var audio := SongLibrary.audio_path(song_id)
 	_player = AudioStreamPlayer.new()
@@ -186,10 +194,16 @@ func _load_mono() -> void:
 		var src := SongLibrary.stem_path(song_id, LANE_STEM[l])
 		if src == "":
 			continue
-		var pcm := SongAnalyze.read_pcm_fast(src)
-		if pcm.is_empty():
+		# 画波形优先用 PCM wav：ogg 在无头/无音频设备时解不出帧
+		var pcm: Dictionary = {}
+		var alt := src.get_basename() + ".wav"
+		if src.get_extension() != "wav" and (FileAccess.file_exists(alt) or FileAccess.file_exists(ProjectSettings.globalize_path(alt))):
+			pcm = await SongAnalyze.read_pcm_fast(alt, false, _decoder)
+		if pcm.is_empty() or (pcm.get("mono", PackedFloat32Array()) as PackedFloat32Array).size() <= 1:
+			pcm = await SongAnalyze.read_pcm_fast(src, false, _decoder)
+		if pcm.is_empty() or (pcm.get("mono", PackedFloat32Array()) as PackedFloat32Array).size() <= 1:
 			continue
-		_mono[l] = pcm.get("mono", pcm["left"])
+		_mono[l] = pcm.get("mono", PackedFloat32Array())
 		_mono_rate = int(pcm.get("mono_rate", pcm.get("rate", 44100)))
 
 
@@ -1209,12 +1223,12 @@ func _check_stems() -> void:
 	if st["state"] == "done":
 		_stem_ready = true
 		_apply_stem_tempo(true)
-		_load_mono()
+		await _load_mono()
 		_streams.clear()
 		_wave_cache.clear()
 		_thumb_env = PackedVector2Array()
 		if (detected.get("drums", []) as Array).is_empty():
-			detected = SongDetect.detect_stems(song_id)
+			detected = await SongDetect.detect_stems(song_id, _decoder)
 			chart["detected"] = detected
 		_flash("分轨就绪：按轨试听 + 自动候选已生成")
 		_schedule()
@@ -1231,7 +1245,7 @@ func _refresh_status() -> void:
 	if absf(new_t - _status_t) > 0.005 or _tracks_dirty:
 		_status_t = new_t
 		_tracks_dirty = false
-		_status_live = "%s / %s    第 %d 小节 · 第 %.2f 拍    视窗 %.1fs    %sx    选中 %d" % [
+		_status_live = "%s / %s    第 %d 小节 · 第 %.2f 拍    视窗 %ss    %sx    选中 %d" % [
 			_fmt(now), _fmt(duration), int(now / (beat * 4.0)) + 1, fmod(now / beat, 4.0) + 1.0,
 			_str_span(), str(speed), selection.size()]
 	var txt := _status_live

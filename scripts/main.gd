@@ -310,7 +310,7 @@ func _play_imported(id: String) -> void:
 	add_child(perf)
 	performance = perf
 	perf.finished.connect(_imported_finished)
-	if not perf.start(rig, stage, chart, audio):
+	if not await perf.start(rig, stage, chart, audio):
 		_notice("这首歌的音频无法解码，请换一个文件重新导入")
 		_leave_imported()
 

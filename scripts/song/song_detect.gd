@@ -15,9 +15,9 @@ const REFRACTORY := {"drums": 0.06, "bass": 0.09, "other": 0.09, "mix": 0.08}
 const KEEP := {"drums": 0.65, "bass": 0.6, "other": 0.6, "mix": 0.65}
 
 
-static func detect(path: String, part: String = "mix") -> Array:
+static func detect(path: String, part: String = "mix", decoder: Node = null) -> Array:
 	## 返回 [{t, strength}]，按时间排序。读不到音频返回空。
-	var pcm := SongAnalyze.read_pcm_fast(path)
+	var pcm: Dictionary = await SongAnalyze.read_pcm_fast(path, false, decoder)
 	if pcm.is_empty():
 		return []
 	var sr: int = pcm["rate"]
@@ -120,9 +120,9 @@ static func _grid_peaks(rms: PackedFloat32Array, part: String) -> Array:
 
 
 ## 分离完成的歌：对三轨各检一次音，返回 {drums: [...], bass: [...], other: [...]}
-static func detect_stems(id: String) -> Dictionary:
+static func detect_stems(id: String, decoder: Node = null) -> Dictionary:
 	var out := {}
 	for part in ["drums", "bass", "other"]:
 		var p := SongLibrary.stem_path(id, part)
-		out[part] = detect(p, part) if p != "" else []
+		out[part] = (await detect(p, part, decoder)) if p != "" else []
 	return out

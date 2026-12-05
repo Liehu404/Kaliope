@@ -97,7 +97,7 @@ func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> boo
 
 	_build_data()
 	_build_audio(audio)
-	_make_beds()
+	await _make_beds()
 	_apply_beds()
 	_build_ui()
 
@@ -222,10 +222,11 @@ func _make_beds() -> void:
 	if not _stems:
 		return
 	for lane in 3:
-		var src := Lib.stem_path(str(chart.get("id", "")), LANE_STEM[lane])
+		# 明确拿 wav：Lib.stem_path 会优先返回 ogg（播得快，但没法逐帧挖空）
+		var src := Lib.stem_wav_path(str(chart.get("id", "")), LANE_STEM[lane])
 		if src == "":
 			continue
-		var w := _cut_bed(src, lanes_sec[lane])
+		var w: AudioStreamWAV = await _cut_bed(src, lanes_sec[lane])
 		if w != null:
 			_beds[lane] = w
 	# 只要有一条轨没能挖空，整体退回「分轨压低」模式，避免一半有缺口一半没有
@@ -239,10 +240,11 @@ func _make_beds() -> void:
 ## tools/separate_song.py 现在会同时留一份 .wav 给挖空用，音频仍然用 ogg 播。
 ## 一个窗口一个窗口地清零，只写每个样本的低字节和高字节为 0。
 func _cut_bed(src: String, events: Array) -> AudioStreamWAV:
-	var wav := src.get_basename() + ".wav"
+	# 读 PCM 可能要在帧间等解码器（ogg 源），所以这个函数是 async，调用处要 await
+	var wav := src if src.get_extension() == "wav" else src.get_basename() + ".wav"
 	if not FileAccess.file_exists(ProjectSettings.globalize_path(wav)) and not FileAccess.file_exists(wav):
 		return null
-	var pcm := SongAnalyze.read_pcm_fast(wav, true)
+	var pcm: Dictionary = await SongAnalyze.read_pcm_fast(wav, true, self)
 	if pcm.is_empty():
 		return null
 	var rate: int = pcm["rate"]
