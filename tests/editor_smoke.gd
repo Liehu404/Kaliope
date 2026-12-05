@@ -146,8 +146,8 @@ func _init() -> void:
 	check(ed.lanes[0].size() == 0 and ed.lanes[1].size() == 0, "panning must not create or delete notes")
 
 	ed.call("seek", 1.5)
-	# --- 键盘 A/B/X 打点：落在当前乐器轨的三个子轨上 ---
-	for k in [KEY_D, KEY_F, KEY_J]:
+	# --- 键盘 A / S / D 写动作 1/2/3：落在当前乐器轨的三个子轨上 ---
+	for k in [KEY_A, KEY_S, KEY_D]:
 		var ev := InputEventKey.new()
 		ev.keycode = k
 		ev.pressed = true
@@ -155,7 +155,7 @@ func _init() -> void:
 	var subs := {}
 	for n in ed.lanes[0]:
 		subs[int(n.get("sub", -1))] = true
-	check(ed.lanes[0].size() == 3 and subs.size() == 3, "keyboard D/F/J should mark actions 1/2/3 on the current lane, lanes=%s subs=%s" % [ed.lanes.map(func(a): return a.size()), subs])
+	check(ed.lanes[0].size() == 3 and subs.size() == 3, "keyboard A/S/D should mark actions 1/2/3 on the current lane, lanes=%s subs=%s" % [ed.lanes.map(func(a): return a.size()), subs])
 
 	# --- 保存 → 重新读取 ---
 	ed.call("_save")

@@ -22,7 +22,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-PARTS = ("drums", "bass", "other")
+# vocals 不参与判定，但游玩/标谱都要一直听得到人声
+PARTS = ("vocals", "drums", "bass", "other")
 
 
 def estimate_bpm(mono, sr, seconds=8.0):
@@ -71,7 +72,7 @@ def write_ogg(path: Path, mono_f32, sr: int) -> bool:
 
     import numpy as np
 
-    ff = shutil.which("ffmpeg")
+    ff = _ffmpeg_path()
     if ff is None:
         return False
     pcm = (np.clip(mono_f32, -1.0, 1.0) * 32767.0).astype("<i2")
@@ -91,6 +92,19 @@ def write_ogg(path: Path, mono_f32, sr: int) -> bool:
     finally:
         os.unlink(tmp_wav)
     return True
+
+
+def _ffmpeg_path():
+    """先找 PATH 上的 ffmpeg；找不到时退回 imageio_ffmpeg 自带的那个。"""
+    import shutil
+    ff = shutil.which("ffmpeg")
+    if ff:
+        return ff
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def write_progress(stems: Path, pct: int, note: str = "") -> None:
@@ -151,15 +165,21 @@ def main() -> int:
 
     sr = sep.samplerate
     write_progress(stems, 92, "写出音轨")
+    written = []
     for name in PARTS:
         if name not in separated:
+            if name == "vocals":
+                continue          # 模型没有 vocals 时不影响挖空/演奏
             write_progress(stems, -1, f"模型没有输出 {name}")
             return 4
+        written.append(name)
         arr = separated[name].clamp(-1.0, 1.0).numpy()
         mono = arr.mean(axis=0) if arr.ndim > 1 else arr
-        # 音频播放用 ogg（初始化快）；同时保留一份 PCM wav，供游玩模式按标签挖空。
-        sf.write(str(stems / f"{name}.wav"), (arr.transpose(1, 0) * 32767.0).astype("<i2"),
-                 sr, subtype="PCM_16")
+        # 音频播放用 ogg（初始化快）。只有可判定的三轨保留 PCM wav 给挖空用；
+        # 人声只播放、不挖空，存 wav 只会白白多占几十 MB。
+        if name != "vocals":
+            sf.write(str(stems / f"{name}.wav"), (arr.transpose(1, 0) * 32767.0).astype("<i2"),
+                     sr, subtype="PCM_16")
         if not write_ogg(stems / f"{name}.ogg", mono, sr):
             (stems / f"{name}.wav").unlink(missing_ok=True)
 
@@ -170,9 +190,17 @@ def main() -> int:
         bpm = estimate_bpm(mono, sr)
     except Exception:  # noqa: BLE001
         bpm = 0.0
+    # 重跑时沿用之前测得的 BPM：自动测速只在这首歌还没有 BPM 时才用
+    prev: dict = {}
+    try:
+        prev = json.loads((stems / "info.json").read_text(encoding="utf-8")) or {}
+    except Exception:  # noqa: BLE001
+        prev = {}
+    if bpm <= 0.0 and float(prev.get("bpm", 0.0) or 0.0) > 0.0:
+        bpm = float(prev["bpm"])
 
     (stems / "info.json").write_text(
-        json.dumps({"done": True, "model": args.model, "sources": list(separated.keys()),
+        json.dumps({"done": True, "model": args.model, "sources": written,
                     "bpm": bpm}, ensure_ascii=False),
         encoding="utf-8",
     )

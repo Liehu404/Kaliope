@@ -21,6 +21,7 @@ signal finished(completeness: float, hits: int)
 const Band := preload("res://scripts/game/phrase_band.gd")
 const LIVE := preload("res://data/live_score.json")
 const Lib := preload("res://scripts/song/song_library.gd")
+const PlayKeys := preload("res://scripts/core/play_keys.gd")
 
 const EARLY := 0.18
 const LATE := 0.20
@@ -54,7 +55,8 @@ var t := 0.0
 var hud := Hud.new()
 
 var _active := false
-var _held_by_source := {}              # source -> lane
+var _held_by_source := {}              # source -> true（只表示"正按着"）
+var _pad_lane := {}                    # device -> 当前选中的乐器轨
 var _hold := {}                        # lane -> event（长按中）
 var _bpm := 120.0
 var _bars := 1
@@ -68,6 +70,8 @@ var _stems := false
 var _lanes: Array = []                 # 3 × AudioStreamPlayer：本条轨的原声，起点对齐 Clock
 var _lanes_gain: Array = []            # 3 × AudioStreamPlayer：命中后补回来的那一段
 var _samples: AudioStreamPlayer
+var _voice: AudioStreamPlayer          # 人声轨（不挖空、不判定）
+var _no_vocals := false                # 分轨里没有人声时的降级标记
 var _started := false
 var _bed_tracked := false
 var _played: Array = []                # HUD 打点：每条轨一份 {index: true}
@@ -185,14 +189,28 @@ func _build_audio(audio: String) -> void:
 			p.bus = "Bed"
 			p.stream = _beds[lane] if _beds.has(lane) else full
 			if not _beds.has(lane):
-				p.volume_db = -18.0      # 没法挖空时：分轨压低，让原曲和分轨都只当"背景"
+				p.volume_db = -80.0      # 没法挖空时：整条静音，命中只用采样音，绝不重播整轨
 			add_child(p)
 			_lanes.append(p)
 			var q := AudioStreamPlayer.new()
 			q.bus = "Inst"
-			q.stream = full
+			q.stream = null          # 只在命中时临时塞一个音符片段进来
 			add_child(q)
 			_lanes_gain.append(q)
+	# 人声：不挖空、不判定，全程播放，保证歌还是"有人唱"
+	var voc := Lib.stem_path(sid, "vocals") if sid != "" else ""
+	if voc != "":
+		var vt: AudioStream = _bus("Clock")._decode(voc)
+		if vt != null:
+			var vp := AudioStreamPlayer.new()
+			vp.bus = "Bed"
+			vp.stream = vt
+			add_child(vp)
+			_voice = vp
+	else:
+		# 老分轨没有 vocals：干脆让原曲以正常音量垫底，否则人声彻底消失
+		_no_vocals = true
+		_bus("Clock").set_bed_volume(-8.0)
 	# 没有分轨时：原曲静音，只保留采样补声
 	_samples = AudioStreamPlayer.new()
 	_samples.bus = "Inst"
@@ -259,6 +277,10 @@ func _cut_bed(src: String, events: Array) -> AudioStreamWAV:
 	for e in events:
 		var a := maxi(0, int((float(e["t"]) - CUT_BEFORE) * rate))
 		var b := mini(n, int((float(e["t"]) + float(e.get("dur", 0.25)) + CUT_AFTER) * rate))
+		if b <= a:
+			continue
+		# 命中时要补的就是这一段：单独切一份出来，只播它，绝不播整轨
+		e["clip"] = _slice_stream(data, rate, a, b)
 		for k in range(a, b):
 			data[k * 4] = 0
 			data[k * 4 + 1] = 0
@@ -270,6 +292,34 @@ func _cut_bed(src: String, events: Array) -> AudioStreamWAV:
 	stream.mix_rate = rate
 	stream.data = data
 	return stream
+
+
+## 从 16 位立体声字节里切 [a,b) 帧，做成独立的小 AudioStreamWAV
+func _slice_stream(data: PackedByteArray, rate: int, a: int, b: int) -> AudioStreamWAV:
+	var seg := data.slice(a * 4, b * 4)
+	if seg.size() < 8:
+		return null
+	# 两端各 3ms 淡入淡出，避免爆音
+	var frames := seg.size() / 4
+	var fade := mini(rate * 3 / 1000, frames / 4)
+	for k in fade:
+		var g := float(k) / float(maxi(1, fade))
+		_scale_frame(seg, k, g)
+		_scale_frame(seg, frames - 1 - k, g)
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.stereo = true
+	w.mix_rate = rate
+	w.data = seg
+	return w
+
+
+func _scale_frame(seg: PackedByteArray, frame: int, g: float) -> void:
+	var o := frame * 4
+	if o < 0 or o + 3 >= seg.size():
+		return
+	seg.encode_s16(o, int(seg.decode_s16(o) * g))
+	seg.encode_s16(o + 2, int(seg.decode_s16(o + 2) * g))
 
 
 # ---------------------------------------------------------------- UI
@@ -342,26 +392,32 @@ func play_input(ev: InputEvent) -> void:
 	if ev is InputEventKey:
 		if ev.echo:
 			return
-		lane = LANE_KEYS.find(ev.keycode)
-		if lane < 0:
-			return
+		# 键位统一：数字键 1–3（内置同款），D / F / J 作为别名；空格 = 打最近的一拍
+		if ev.keycode == PlayKeys.STRIKE:
+			lane = -1
+		else:
+			lane = PlayKeys.imported_lane(ev.keycode)
+			if lane < 0:
+				return
 		source = "key%d" % ev.keycode
 		down = ev.pressed
 	elif ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		source = "mouse"
 		lane = hud.lane_at(ev.position)
+		# 只有点在分数面板上才忽略；其它任何地方都算打拍（空格键式）
 		if ev.pressed and lane < 0 and hud.on_score(ev.position):
-			return
+			lane = -1
 		if ev.pressed:
 			_mouse_origin = ev.position.y
 		down = ev.pressed
 	elif ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_A:
 		source = "pad%d" % ev.device
-		lane = int(_held_by_source.get("pad_lane", 0))
+		lane = int(_pad_lane.get(ev.device, 0))
 		down = ev.pressed
 	elif ev is InputEventJoypadButton and ev.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN] and ev.pressed:
-		var cur: int = int(_held_by_source.get("pad_lane", 0))
-		_held_by_source["pad_lane"] = posmod(cur + (1 if ev.button_index == JOY_BUTTON_DPAD_DOWN else -1), 3)
+		# 选轨状态单独存，不塞进 _held_by_source，否则松开事件永远清不掉
+		var cur: int = int(_pad_lane.get(ev.device, 0))
+		_pad_lane[ev.device] = posmod(cur + (1 if ev.button_index == JOY_BUTTON_DPAD_DOWN else -1), 3)
 		return
 	else:
 		return
@@ -371,12 +427,17 @@ func play_input(ev: InputEvent) -> void:
 		_release(source)
 
 
+## 按下：只把「真正处于按下」的 source 记进 _held_by_source。
+## 之前这里在已有记录时直接 return，一旦有一次松开事件丢失（切窗口等），这个键就永久失效。
+## 松开一定清掉记录，所以「按一下没反应、下一按才响」的情况不会再有。
 func _press(source: String, lane: int) -> void:
 	if _held_by_source.has(source):
+		# 同一个键连发的重复按下（没有对应的松开）当作一次
 		return
+	_held_by_source[source] = true
 	var best: Dictionary = {}
 	var best_dt := INF
-	var best_lane := lane
+	var best_lane := maxi(lane, 0)
 	for l in 3:
 		if lane >= 0 and l != lane:
 			continue
@@ -388,7 +449,6 @@ func _press(source: String, lane: int) -> void:
 				best_dt = dt
 				best = e
 				best_lane = l
-	_held_by_source[source] = maxi(best_lane, 0)
 	if not best.is_empty() and best_dt <= EARLY + LATE:
 		# 命中：perfect / good 才把这一段的声音补回来
 		best["hit"] = true
@@ -396,7 +456,7 @@ func _press(source: String, lane: int) -> void:
 		best["quality"] = "perfect" if best_dt <= PERFECT else "good"
 		if best["quality"] == "perfect":
 			hits += 1
-		_restore(best_lane, float(best["t"]), float(best["dur"]), str(best["quality"]))
+		_restore(best_lane, best, str(best["quality"]))
 		_action_fx(best_lane, int(best.get("sub", 0)), str(best["quality"]))
 		if str(best["type"]) == "hold":
 			_hold[best_lane] = best
@@ -404,12 +464,27 @@ func _press(source: String, lane: int) -> void:
 		_impact = maxf(_impact, 0.36 if best["quality"] == "perfect" else 0.22)
 		_react(best_lane)
 		rig.kick(0.08)
+		_judge("PERFECT" if best_dt <= PERFECT else "GOOD", best_dt <= PERFECT)
 	else:
-		# 打偏：这一拍留缺口，只给一声很轻的反馈
-		_play_sample(best_lane)
+		# 打偏 / 来晚了：这一拍留缺口，给一声轻反馈和明确的 MISS，别让人以为没按上
+		_play_sample(best_lane, int(best.get("sub", 0)) if not best.is_empty() else 0)
 		_react(best_lane)
 		rig.kick(0.03)
+		var late := not best.is_empty() and best_dt > LATE
+		_judge("LATE" if late else "MISS", false)
 	_refresh()
+
+
+## 判定文字（复用 HUD 的判定位，2 秒后淡出）
+var _judge_text := ""
+var _judge_until := 0
+
+
+func _judge(text: String, perfect: bool) -> void:
+	_judge_text = text
+	_judge_until = Time.get_ticks_msec() + 700
+	var g := _g()
+	hud.set_judge(text, g.get("GOLD") if perfect else g.get("GRAY"))
 
 
 ## 不同子轨 = 不同输入动作，命中时给不同的画面/触感反馈：
@@ -437,7 +512,14 @@ func _action_fx(lane: int, action: int, quality: String) -> void:
 
 
 func _release(source: String) -> void:
+	# 无论这一下有没有命中都清掉，下一次按下一定有效
 	_held_by_source.erase(source)
+
+
+func _notification(what: int) -> void:
+	# 切出窗口 / 失焦时松开事件收不到，全部清空，回来还能继续打
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_held_by_source.clear()
 
 
 func _react(lane: int) -> void:
@@ -459,19 +541,25 @@ func _react(lane: int) -> void:
 ## 做法：这条轨的分轨在 t 时刻正在播「挖空」的那一段（即原声的瞬时被暂时压低），
 ## 这里用同一条分轨的独立播放器，从「事件开始」那一刻开始放，和主线叠在一起，
 ## 于是缺口被刚好补上；perfect 补得更响，good 稍轻。
-func _restore(lane: int, at: float, dur: float, quality: String) -> void:
-	if _stems and lane < _lanes_gain.size():
+## 命中后补回这一小段原声：只播这个音符切出来的 clip（约 0.25–0.3 秒），
+## 绝不播放整条分轨；播完立刻停，连按也不会叠出好几条。
+func _restore(lane: int, ev: Dictionary, quality: String) -> void:
+	var clip: AudioStreamWAV = ev.get("clip", null) as AudioStreamWAV
+	if clip != null and lane < _lanes_gain.size():
 		var q: AudioStreamPlayer = _lanes_gain[lane]
-		if q.stream == null:
-			_play_sample(lane)
-			return
-		# 播放器从「音符起点」开始放：玩家在窗内打中时，补回来的正是标签那一段。
-		# 之前算的是 at - t（永远是 0 或负数），补声层总是从头开始放，第一个点听起来像没补。
-		var offset := maxf(0.0, t - at)          # 已经晚了多少（good 的尾段）
+		if q.stream == clip and q.playing:
+			return                                   # 同一段已经在放，不重复叠
+		q.stop()
+		q.stream = clip
 		q.volume_db = -1.0 if quality == "perfect" else -3.5
-		q.play(offset)
+		q.play(0.0)
+		# 片段本身就只到音符结束；再兜底一个定时停止
+		var len := clip.get_length() + 0.02
+		get_tree().create_timer(len).timeout.connect(func():
+			if is_instance_valid(q) and q.stream == clip:
+				q.stop())
 		return
-	_play_sample(lane)
+	_play_sample(lane, int(ev.get("sub", 0)))
 
 
 func _play_sample(lane: int, action: int = 0) -> void:
@@ -505,6 +593,8 @@ func _process(dt: float) -> void:
 		for p: AudioStreamPlayer in _lanes:
 			if p.stream is AudioStream and not p.playing:
 				p.play(0.0)
+		if _voice != null and not _voice.playing:
+			_voice.play(0.0)
 		_started = true
 	_refresh()
 	hud.beat = _beat(t)
@@ -512,6 +602,9 @@ func _process(dt: float) -> void:
 	if stage != null and stage.wall_mat != null:
 		stage.wall_mat.set_shader_parameter("impact", _impact)
 	_g().set("energy", minf(1.0, float(_judged()) / maxf(1.0, float(total))))
+	if _judge_text != "" and Time.get_ticks_msec() > _judge_until:
+		_judge_text = ""
+		hud.set_judge("", Color.WHITE)
 	var pal := _palette_at(t)
 	if pal != str(_g().get("pal_key")):
 		_g().set_palette(pal)
@@ -545,6 +638,7 @@ func close() -> void:
 	playing = false
 	_stop_audio()
 	_bus("Clock").stop()
+	_bus("Clock").set_bed_volume(0.0)
 	_bus("Clock").load_builtin()
 	_g().set("energy", 0.0)
 	rig.live = false
@@ -559,6 +653,7 @@ func _finish() -> void:
 	_active = false
 	_stop_audio()
 	_bus("Clock").stop()
+	_bus("Clock").set_bed_volume(0.0)
 	var done := 0
 	for lane in 3:
 		for e in lanes_sec[lane]:
@@ -569,6 +664,8 @@ func _finish() -> void:
 
 
 func _stop_audio() -> void:
+	if _voice != null:
+		_voice.stop()
 	for p in _lanes:
 		p.stop()
 	for q in _lanes_gain:

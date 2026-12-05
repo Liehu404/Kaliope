@@ -5,7 +5,8 @@ const Band := preload("res://scripts/game/phrase_band.gd")
 const SCORE := preload("res://data/live_score.json")
 const EARLY := .24
 const LATE := .30
-const LANE_KEYS := [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0]
+const PlayKeys := preload("res://scripts/core/play_keys.gd")
+const LANE_KEYS := PlayKeys.LANE_KEYS
 var tracks: Array = SCORE.data.tracks
 var guide: Array = SCORE.data.guide
 var band := Band.new()
@@ -154,8 +155,8 @@ func play_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		if event.echo:
 			return
-		lane = LANE_KEYS.find(event.keycode)
-		if lane<0 and event.keycode!=KEY_SPACE:
+		lane = PlayKeys.builtin_lane(event.keycode)
+		if lane<0 and event.keycode!=PlayKeys.STRIKE:
 			return
 		source = "key%d" % event.keycode
 		down = event.pressed

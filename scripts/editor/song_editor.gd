@@ -30,7 +30,8 @@ const LANE_STEM := ["drums", "bass", "other"]
 const LANE_FALLBACK := ["drum_snare", "lead_72", "marimba_72"]
 ## 子轨道 = 输入动作。前三个对应手柄 A/B/X 或键盘 D/F/J；send 用来区分命中效果。
 const SUB_TRACKS := ["动作 1", "动作 2", "动作 3"]
-const ACTION_KEYS := [KEY_D, KEY_F, KEY_J]
+## 标谱的动作键：A / S / D 写子轨 1/2/3（和游玩的 1/2/3、D/F/J 乐器轨区分开）
+const ACTION_KEYS := [KEY_A, KEY_S, KEY_D]
 const ACTION_NAMES := ["A 重击", "B 普通", "X 轻点"]
 const LANE_SPEAKER := ["drum_snare", "bass_note_36", "keys_chord_Am"]
 
@@ -68,6 +69,7 @@ var view: TimelineView
 var _decoder: Node            # 压缩音频的解码器（挂在本节点下，等引擎帧）
 var _player: AudioStreamPlayer
 var _scrub: AudioStreamPlayer
+var _voice_player: AudioStreamPlayer   # 试听时的人声
 var _thumb: Control
 var _board: Control
 var _status: Label
@@ -1290,14 +1292,34 @@ func _preview(l: int, at: float) -> void:
 		return
 	var src := SongLibrary.stem_path(song_id, LANE_STEM[l]) if _stem_ready else ""
 	if src != "" and _scrub != null:
-		var s := _lane_stream(l)
+		var s := _streams.get(l, null) as AudioStream
 		if s != null:
 			if _scrub.stream != s:
 				_scrub.stream = s
-			_scrub.volume_db = -6.0
+			# 试听时把这条轨放主声位，同时让人声一直在
+			_scrub.volume_db = 0.0
 			_scrub.play(maxf(0.0, at - 0.03))
+			_voice_preview(at)
 			return
 	Sfx.play(LANE_FALLBACK[l], -8.0, 0.0, "Melody")
+
+
+## 试听时的人声：单独一个播放器，跟着播放头走（不判定）
+func _voice_preview(at: float) -> void:
+	if _voice_player == null:
+		var vp := SongLibrary.stem_path(song_id, "vocals")
+		if vp == "":
+			return
+		_voice_player = AudioStreamPlayer.new()
+		_voice_player.bus = "Bed"
+		_voice_player.stream = SongImport.load_audio(vp)
+		add_child(_voice_player)
+	if _voice_player.stream == null:
+		return
+	if _voice_player.playing and absf(_voice_player.get_playback_position() - at) < 0.25:
+		return
+	_voice_player.stop()
+	_voice_player.play(maxf(0.0, at - 0.03))
 
 
 ## 该轨的音频流只解码一次；首次打点时主线程会等这几十毫秒，之后直接复用。
@@ -1412,6 +1434,8 @@ func _close() -> void:
 		_player.stop()
 	if _scrub != null:
 		_scrub.stop()
+	if _voice_player != null:
+		_voice_player.stop()
 	var parent := get_parent()
 	if parent != null and parent.has_method("_editor_closed"):
 		parent.call("_editor_closed")
