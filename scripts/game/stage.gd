@@ -142,6 +142,9 @@ func set_performing(on: bool) -> void:
 
 
 func _process(dt: float) -> void:
+	# 3D 舞台不便宜（着色器墙面、乐队模型、辉光）；标谱器盖住它时直接停掉整段更新
+	if G.editor_covering:
+		return
 	_t += dt
 	wall_mat.set_shader_parameter("T", _t)
 	floor_mat.set_shader_parameter("T", _t)

@@ -117,8 +117,12 @@ static func stems_dir(id: String) -> String:
 
 ## 分轨目录里的某一轨（drums / bass / other），没有返回 ""。
 static func stem_path(id: String, part: String) -> String:
-	var p := "%s/%s.wav" % [stems_dir(id), part]
-	return p if _exists(p) else ""
+	# 优先 ogg（初始化快），老的分轨是 wav 也能用
+	for ext in ["ogg", "wav"]:
+		var p := "%s/%s.%s" % [stems_dir(id), part, ext]
+		if _exists(p):
+			return p
+	return ""
 
 
 static func has_stems(id: String) -> bool:

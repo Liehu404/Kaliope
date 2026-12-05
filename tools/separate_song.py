@@ -59,6 +59,40 @@ def estimate_bpm(mono, sr, seconds=8.0):
     return bpm
 
 
+def write_ogg(path: Path, mono_f32, sr: int) -> bool:
+    """整轨 demo 用 Vorbis 代替 PCM wav：体积小、Godot 初始化快（不必整体解码）。
+
+    需要带 libvorbis 的 ffmpeg（PATH 中）。没有 ffmpeg 时返回 False，调用方退回 wav。
+    """
+    import shutil
+    import subprocess
+    import tempfile
+    import wave
+
+    import numpy as np
+
+    ff = shutil.which("ffmpeg")
+    if ff is None:
+        return False
+    pcm = (np.clip(mono_f32, -1.0, 1.0) * 32767.0).astype("<i2")
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        tmp_wav = tmp.name
+    try:
+        with wave.open(tmp_wav, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(sr)
+            w.writeframes(pcm.tobytes())
+        subprocess.run([ff, "-y", "-loglevel", "error", "-i", tmp_wav,
+                        "-c:a", "libvorbis", "-q:a", "6", str(path)], check=True)
+    except Exception:  # noqa: BLE001
+        path.unlink(missing_ok=True)
+        return False
+    finally:
+        os.unlink(tmp_wav)
+    return True
+
+
 def write_progress(stems: Path, pct: int, note: str = "") -> None:
     tmp = stems / "progress.tmp"
     tmp.write_text(json.dumps({"pct": pct, "note": note}), encoding="utf-8")
@@ -122,14 +156,15 @@ def main() -> int:
             write_progress(stems, -1, f"模型没有输出 {name}")
             return 4
         arr = separated[name].clamp(-1.0, 1.0).numpy()
-        pcm = (arr.transpose(1, 0) * 32767.0).astype("<i2")
-        tmp = stems / f"{name}.tmp.wav"
-        sf.write(str(tmp), pcm, sr, subtype="PCM_16")
-        os.replace(tmp, stems / f"{name}.wav")
+        mono = arr.mean(axis=0) if arr.ndim > 1 else arr
+        (stems / f"{name}.wav").unlink(missing_ok=True)
+        if not write_ogg(stems / f"{name}.ogg", mono, sr):
+            sf.write(str(stems / f"{name}.wav"), (arr.transpose(1, 0) * 32767.0).astype("<i2"),
+                     sr, subtype="PCM_16")
 
     write_progress(stems, 96, "测速")
     try:
-        _, drums_data = sf.read(str(stems / "drums.wav"), dtype="float32")
+        _, drums_data = sf.read(str(stems / "drums.wav" if (stems / "drums.wav").exists() else stems / "drums.ogg"), dtype="float32")
         mono = drums_data.mean(axis=1) if drums_data.ndim > 1 else drums_data
         bpm = estimate_bpm(mono, sr)
     except Exception:  # noqa: BLE001
@@ -144,5 +179,24 @@ def main() -> int:
     return 0
 
 
+def convert_existing(out_dir: str) -> int:
+    """把旧版分轨（PCM wav）转成 ogg，不改谱面。用法：
+    python separate_song.py --convert <user://songs/<id> 的全局路径>
+    """
+    import numpy as np
+    import soundfile as sf
+    stems = Path(out_dir) / "stems"
+    for name in PARTS:
+        wav = stems / f"{name}.wav"
+        if wav.exists() and not (stems / f"{name}.ogg").exists():
+            data, sr = sf.read(str(wav), dtype="float32")
+            mono = data.mean(axis=1) if data.ndim > 1 else data
+            if write_ogg(stems / f"{name}.ogg", mono, sr):
+                wav.unlink()
+    return 0
+
+
 if __name__ == "__main__":
+    if "--convert" in sys.argv:
+        sys.exit(convert_existing(sys.argv[sys.argv.index("--convert") + 1]))
     sys.exit(main())

@@ -380,6 +380,15 @@ func _open_editor(id: String) -> void:
 	menu.hide()
 	if overlay != null:
 		overlay.visible = false
+	if _bus("G") != null:
+		_bus("G").set("editor_covering", true)
+	# 舞台被标谱器完全盖住：先关掉 3D 渲染，标谱器只留平面绘制，帧率顶到刷新率。
+	# 镜头对着空处，整个 3D 场景被视锥裁掉，不产生绘制调用。
+	if stage != null:
+		stage.visible = false
+	if rig != null:
+		rig.set("sway", 0.0)
+		rig.set_view("blank", true)
 	var ed := SongEditor.new()
 	add_child(ed)
 	ed.setup(id)
@@ -388,6 +397,13 @@ func _open_editor(id: String) -> void:
 
 ## 标谱器关闭后由 SongEditor 调用
 func _editor_closed() -> void:
+	if _bus("G") != null:
+		_bus("G").set("editor_covering", false)
+	if stage != null:
+		stage.visible = true
+	if rig != null:
+		rig.set("sway", 1.0)
+		rig.set_view("title", true)
 	_setup_title_buttons()
 	if overlay != null:
 		overlay.visible = true

@@ -39,6 +39,7 @@ var pal_key := ""
 var beat_pulse := 0.0         # 0..1，拍点瞬间为 1，指数衰减
 var beat_phase := 0.0         # 0..1，当前拍内的进度
 var separate_python := ""     # 用户指定的 Python 解释器（跑 demucs 分离），空则自动探测
+var editor_covering := false  # 标谱器盖住舞台时为 true：暂停 3D 舞台与相机更新
 var energy := 0.0             # 全队准确度驱动的 0..1
 var offset_ms := 0            # 延迟补偿，校准得到
 var flash := 0.0              # 全屏闪白，已经限制在光敏安全范围内

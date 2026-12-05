@@ -9,6 +9,8 @@ const POSES := {
 	"map": {"pos": Vector3(0, 13.5, 3.2), "look": Vector3(0, 0, 0.3), "fov": 42.0, "up": Vector3(0, 0, -1)},
 	"title": {"pos": Vector3(-0.9, 2.32, 10.1), "look": Vector3(0, 1.92, -0.6), "fov": 35.5, "up": Vector3.UP},
 	"results": {"pos": Vector3(0, 2.3, 10.5), "look": Vector3(0, 2.0, 0), "fov": 42.0, "up": Vector3.UP},
+	# 标谱器用：仰头看天，整个 3D 舞台被视锥裁掉，底色由 ambient 给
+	"blank": {"pos": Vector3(0, 1.0, 0), "look": Vector3(0, 60, 0), "fov": 40.0, "up": Vector3.UP},
 }
 
 var subject: Node3D
@@ -50,6 +52,8 @@ func kick(v: float) -> void:
 
 
 func _process(dt: float) -> void:
+	if _bus("G").editor_covering:
+		return
 	_t += dt
 	var p: Dictionary = POSES[view]
 	if live and is_instance_valid(subject):

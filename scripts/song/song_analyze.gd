@@ -102,6 +102,44 @@ static func estimate_bpm(pcm: Dictionary, analyze_all: bool = false) -> float:
 	return snappedf(bpm, 0.1)
 
 
+## 压缩音频（ogg / mp3，例如分轨）没有可读 PCM 时，用引擎解码一次再降采样。
+static func _decode_pcm(path: String) -> Dictionary:
+	var stream := SongImport.load_audio(path)
+	if not (stream is AudioStream):
+		return {}
+	var native := 44100
+	if "mix_rate" in stream:
+		native = int(stream.get("mix_rate"))
+	if native <= 0:
+		native = 44100
+	var count := int(stream.get_length() * native)
+	if count <= 0:
+		return {}
+	var pb := stream.instantiate_playback()
+	if pb == null:
+		return {}
+	var left := PackedFloat32Array()
+	left.resize(count)
+	var right := PackedFloat32Array()
+	right.resize(count)
+	var w := 0
+	var chunk := maxi(native, 8192)
+	while w < count:
+		var frames: PackedVector2Array = pb.mix_audio(chunk, 2)
+		if frames.is_empty():
+			break
+		for v in frames:
+			if w >= count:
+				break
+			left[w] = v.x
+			right[w] = v.y
+			w += 1
+	if w < count:
+		left.resize(w)
+		right.resize(w)
+	return {"rate": native, "left": left, "right": right}
+
+
 static func clear_cache() -> void:
 	_pcm_cache.clear()
 
@@ -112,6 +150,8 @@ static func read_pcm_fast(path: String) -> Dictionary:
 	if _pcm_cache.has(key):
 		return _pcm_cache[key]
 	var pcm := read_pcm(path)
+	if pcm.is_empty():
+		pcm = _decode_pcm(path)
 	if pcm.is_empty():
 		return pcm
 	# 只留一条单声道混音，省一半内存；标谱只需要能量包络

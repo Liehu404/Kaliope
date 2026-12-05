@@ -82,10 +82,13 @@ var _wave_cache := {}                  # lane -> {"key": String, "cols": PackedV
 var _thumb_env := PackedVector2Array()
 var _thumb_env_cols := 0
 var _redraw_queued := false
+var _streams := {}                     # lane -> AudioStream（解码结果只留一份）
 var _status_text := ""
 var _status_live := ""
 var _status_t := -1.0
-var _tracks_dirty := false        # 方正走过的分钟数或速度，状态栏才需要改字
+var _tracks_dirty := false
+var _history_dirty := false
+var _play_snapshot := {}        # 开始播放时的快照；播放中的编辑合并成一步撤销时用它
 
 
 # ---------------------------------------------------------------- setup
@@ -118,7 +121,18 @@ func setup(id: String) -> void:
 		_load_mono()
 	span = _default_span()
 	_build()
+	# 预热三条轨的音频流（后台低优先，分几帧做完），第一次打点不会卡
+	_prewarm.call_deferred()
 	_schedule()
+
+
+## 在打开后分帧把三条分轨的音频流加载好（ogg 只需十几毫秒，wav 老分轨会更久，分摊到多帧）
+func _prewarm() -> void:
+	for l in 3:
+		if not is_inside_tree():
+			return
+		_lane_stream(l)
+		await get_tree().process_frame
 
 
 func _fill_duration() -> void:
@@ -138,6 +152,12 @@ func _build_players() -> void:
 	_scrub = AudioStreamPlayer.new()
 	_scrub.bus = "Melody"
 	add_child(_scrub)
+	# 预热：第一次给播放器设置/播放音频流会触发引擎内部的一次性初始化（实测约 0.5 秒），
+	# 在打开标谱器时就吃掉这次开销，避免第一次打点卡一下。
+	_scrub.stream = AudioStreamWAV.new()
+	_scrub.play(0.0)
+	_scrub.stop()
+	_scrub.stream = null
 
 
 func _load_mono() -> void:
@@ -846,6 +866,12 @@ func _snap_time(at: float, use_snap: bool = true) -> float:
 
 
 func _push_history() -> void:
+	# 播放中打点时不做整份快照：快照是一次深拷贝，几百个音符叠起来就是几百 ms 的卡顿。
+	# 先只记「脏」，停下来后再补一份完整快照（撤销粒度变成一整段播放，足够用）。
+	if playing:
+		_history_dirty = true
+		_future.clear()
+		return
 	_history.append(_snapshot())
 	if _history.size() > 200:
 		_history.pop_front()
@@ -853,14 +879,14 @@ func _push_history() -> void:
 
 
 func _snapshot() -> Dictionary:
-	return {"lanes": lanes.duplicate(true), "detected": detected.duplicate(true),
+	# 只复制音符本身，不再复制 detected（候选点由分轨生成，编辑过程中不会变）
+	return {"lanes": lanes.duplicate(true),
 		"ids": selection.keys().map(func(e): return int(e.get("id", -1)))}
 
 
 func _restore(snap: Dictionary) -> void:
 	_tracks_dirty = true
 	lanes = (snap["lanes"] as Array).duplicate(true)
-	detected = (snap["detected"] as Dictionary).duplicate(true)
 	selection = {}
 	var ids: Array = snap.get("ids", [])
 	_next_id = 1
@@ -981,6 +1007,8 @@ func play() -> void:
 	if _player == null or _player.stream == null:
 		_flash("没有音频，无法播放")
 		return
+	if _play_snapshot.is_empty():
+		_play_snapshot = _snapshot()
 	_player.pitch_scale = speed
 	_player.play(t)
 	playing = true
@@ -993,7 +1021,20 @@ func pause() -> void:
 	if _player != null:
 		_player.stop()
 	playing = false
+	_commit_history()
 	_schedule()
+
+
+## 播放中累积的编辑合并成一步撤销
+func _commit_history() -> void:
+	if not _history_dirty:
+		return
+	_history_dirty = false
+	if not _play_snapshot.is_empty():
+		_history.append(_play_snapshot)
+		if _history.size() > 60:
+			_history.pop_front()
+		_play_snapshot = {}
 
 
 func current_time() -> float:
@@ -1043,6 +1084,7 @@ func _check_stems() -> void:
 		_stem_ready = true
 		_apply_stem_tempo(true)
 		_load_mono()
+		_streams.clear()
 		_wave_cache.clear()
 		_thumb_env = PackedVector2Array()
 		if (detected.get("drums", []) as Array).is_empty():
@@ -1103,13 +1145,27 @@ func _preview(l: int, at: float) -> void:
 		return
 	var src := SongLibrary.stem_path(song_id, LANE_STEM[l]) if _stem_ready else ""
 	if src != "" and _scrub != null:
-		var s := SongImport.load_audio(src)
-		if s is AudioStream:
-			_scrub.stream = s
+		var s := _lane_stream(l)
+		if s != null:
+			if _scrub.stream != s:
+				_scrub.stream = s
 			_scrub.volume_db = -6.0
 			_scrub.play(maxf(0.0, at - 0.03))
 			return
 	Sfx.play(LANE_FALLBACK[l], -8.0, 0.0, "Melody")
+
+
+## 该轨的音频流只解码一次；首次打点时主线程会等这几十毫秒，之后直接复用。
+## （音频流对象只能在主线程创建，所以不放后台线程。）
+func _lane_stream(l: int) -> AudioStream:
+	if _streams.has(l):
+		return _streams[l]
+	var src := SongLibrary.stem_path(song_id, LANE_STEM[l]) if _stem_ready else ""
+	if src == "":
+		return null
+	var stream := SongImport.load_audio(src)
+	_streams[l] = stream
+	return stream
 
 
 # ---------------------------------------------------------------- 键盘
