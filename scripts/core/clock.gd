@@ -91,7 +91,7 @@ func load_external(chart: Dictionary, audio: String, playback: AudioStream = nul
 	song = built
 	bpm = float(built.get("bpm", 120.0))
 	beat_len = 60.0 / bpm
-	lead = 0.0
+	lead = float(built.get("beat_zero", 0.0)) / beat_len
 	length = float(built.get("length", 0.0))
 	bars = maxi(1, int(ceil(length / maxf(0.1, beat_len) / 4.0)))
 	_by_slot.clear()

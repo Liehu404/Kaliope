@@ -49,7 +49,7 @@ offset_bottom = 66.0
 theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 27
 mouse_default_cursor_shape = 2
-text = "开始演奏    ↵"
+text = "开始演出    ↵"
 
 [node name="Hint" type="Label" parent="TitleLayer/Menu"]
 anchor_left = 0.057
@@ -63,6 +63,10 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.9450980, 0.9294118, 0.8823529, 0.79)
 theme_override_font_sizes/font_size = 20
 text = "空格跟主拍　·　点任意音轨加入演奏"
+
+[node name="Original" type="Button" parent="ActionsLayer/Actions"]
+mouse_default_cursor_shape = 2
+text = "原曲排练"
 
 [node name="Credits" type="Button" parent="ActionsLayer/Actions"]
 mouse_default_cursor_shape = 2

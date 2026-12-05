@@ -7,6 +7,9 @@ const PlayKeys := preload("res://scripts/core/play_keys.gd")
 const SongImport := preload("res://scripts/song/song_import.gd")
 const SongLibrary := preload("res://scripts/song/song_library.gd")
 
+signal concert_grip_feedback(hand: String, state: String, strength: float)
+
+const FinalTrack := preload("res://scripts/game/final_track_performance.gd")
 const PerformanceScene := preload("res://scripts/game/performance.gd")
 const ChartPerformance := preload("res://scripts/game/chart_performance.gd")
 const SongEditor := preload("res://scripts/editor/song_editor.gd")
@@ -15,6 +18,8 @@ const SongImportDialog := preload("res://scenes/ui/song_import.tscn")
 var performance: Node3D
 var imported_id := ""
 var _songs: Array
+var _title_final := true
+var _replay_imported_id := ""
 
 @onready var stage: Stage = $Stage
 @onready var rig: CamRig = $CameraRig
@@ -30,10 +35,11 @@ func _ready() -> void:
 	get_window().title = "Kaliope"
 	_go_fullscreen()
 	stage.rig = rig
-	start_button.pressed.connect(_start)
+	start_button.pressed.connect(_start_selected)
 	var actions := actions_layer.get_node("Actions")
 	var credits := actions_layer.get_node("CreditsDialog") as AcceptDialog
 	actions.get_node("Credits").pressed.connect(func(): credits.popup_centered(Vector2i(680, 220)))
+	actions.get_node("Original").pressed.connect(_start)
 	actions.get_node("Import").pressed.connect(_pick_import)
 	actions.get_node("PlayImported").pressed.connect(_play_selected)
 	actions.get_node("ChartEditor").pressed.connect(_edit_selected)
@@ -91,10 +97,46 @@ func _title() -> void:
 	stage.set_look(stage.title_look)
 	menu.show()
 	actions_layer.show()
+	_title_final = true
+	_replay_imported_id = ""
 	start_button.text = _start_label
-	hint.text = PlayKeys.hint_builtin()
+	hint.text = "最终音轨  ·  F G H J / 空格"
 	G.set_palette("title", true)
-	stage.show_poster("KALIOPE", "一首只有铺底的歌")
+	stage.show_poster("KALIOPE", "最终音轨 · 现场接棒")
+
+
+func _start_selected() -> void:
+	if _replay_imported_id != "":
+		_play_imported(_replay_imported_id)
+	elif _title_final:
+		_start_final()
+	else:
+		_start()
+
+
+func _start_final() -> void:
+	if performance != null:
+		return
+	var take := FinalTrack.new()
+	add_child(take)
+	performance = take
+	take.finished.connect(_final_finished)
+	take.grip_feedback.connect(concert_grip_feedback.emit)
+	menu.hide()
+	actions_layer.hide()
+	if not take.start(rig, stage):
+		_end_play()
+		_title()
+		_notice("最终音轨尚未导入。请先在 Godot 中完成资源导入。")
+
+
+func feed_grip_event(event: Dictionary) -> bool:
+	return performance.feed_grip(event) if performance is FinalTrack else false
+
+
+func _final_finished(completeness: float, hits: int) -> void:
+	var count: int = performance.cue_count() if performance is FinalTrack else 0
+	_show_result(completeness, "最终音轨 · 接棒 %d / %d" % [hits, count], true)
 
 
 func _start() -> void:
@@ -120,11 +162,18 @@ func _end_play() -> void:
 
 
 func _finished(completeness: float, hits: int) -> void:
+	_show_result(completeness, "主拍完成度  ·  合拍 %d 次" % hits, false)
+
+
+func _show_result(completeness: float, caption: String, final_track: bool) -> void:
 	_end_play()
 	rig.set_view("results")
 	G.set_palette("results")
 	stage.set_look(stage.results_look)
-	stage.show_poster("%d%%" % roundi(completeness * 100), "主拍完成度  ·  合拍 %d 次" % hits, completeness)
+	stage.show_poster("%d%%" % roundi(completeness * 100), caption, completeness)
+	_title_final = final_track
+	_replay_imported_id = ""
+	hint.text = "F G H J / 空格" if final_track else PlayKeys.hint_builtin()
 	menu.show()
 	actions_layer.show()
 	start_button.text = "再演一次    ↵"
@@ -152,13 +201,13 @@ func _input(ev: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_A and ev.pressed:
-		_start()
+		_start_selected()
 		get_viewport().set_input_as_handled()
 		return
 	if not down:
 		return
 	if ev.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-		_start()
+		_start_selected()
 		get_viewport().set_input_as_handled()
 	elif ev.keycode == KEY_ESCAPE:
 		_title()
@@ -296,6 +345,7 @@ func _find_editor() -> Node:
 
 func _imported_finished(completeness: float, hits: int) -> void:
 	var id := imported_id
+	_replay_imported_id = id
 	performance = null
 	imported_id = ""
 	rig.set_view("results")

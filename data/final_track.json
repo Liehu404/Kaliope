@@ -1,0 +1,108 @@
+{
+  "title": "最终音轨",
+  "bpm": 132.5,
+  "beat_zero": 0.233,
+  "length": 371.80,
+  "sections": [
+    {"at":0.0,"name":"浮光前奏","role":"keys","look":"fluid","palette":"intro"},
+    {"at":17.885,"name":"鼓与人声进场","role":"drummer","look":"ribbon","palette":"verse"},
+    {"at":33.74,"name":"低音接过律动","role":"bass","look":"ribbon","palette":"verse"},
+    {"at":54.93,"name":"让弦声浮出来","role":"guitar","look":"fluid","palette":"pre"},
+    {"at":68.607,"name":"第一次合奏回归","role":"drummer","look":"ink","palette":"chorus"},
+    {"at":97.26,"name":"长音接住人声","role":"keys","look":"ribbon","palette":"bridge"},
+    {"at":116.12,"name":"吉他答句","role":"guitar","look":"fluid","palette":"solo"},
+    {"at":139.02,"name":"重拍把声部拉近","role":"drummer","look":"ribbon","palette":"pre"},
+    {"at":166.45,"name":"鼓组进入前景","role":"drummer","look":"fluid","palette":"bridge"},
+    {"at":192.29,"name":"低音试探着回来","role":"bass","look":"ribbon","palette":"pre"},
+    {"at":209.92,"name":"贝斯接住长音","role":"bass","look":"ink","palette":"chorus"},
+    {"at":244.42,"name":"低音与鼓互答","role":"bass","look":"ribbon","palette":"solo"},
+    {"at":283.05,"name":"最后一轮合奏","role":"drummer","look":"ink","palette":"final"},
+    {"at":326.32,"name":"乐队退到后景","role":"keys","look":"ribbon","palette":"outro"},
+    {"at":353.0,"name":"余音收束","role":"keys","look":"fluid","palette":"outro"}
+  ],
+  "cues": [
+    {"at":2.61,"kind":"span","stem":6,"dur":1.62,"keys":[1],"label":"拉开前奏"},
+    {"at":8.91,"kind":"span","stem":8,"dur":1.55,"keys":[2],"label":"接住第二层长音"},
+    {"at":13.154,"kind":"phrase","stem":8,"dur":1.10,"keys":[0,1,3],"label":"扫开前奏的纹理"},
+
+    {"at":17.894,"kind":"strike","stem":2,"dur":0.44,"keys":[0],"label":"落下第一击","piece":"kick"},
+    {"at":19.256,"kind":"strike","stem":2,"dur":0.39,"keys":[1],"label":"接鼓组反拍","piece":"snare"},
+    {"at":20.612,"kind":"strike","stem":2,"dur":0.42,"keys":[2],"label":"抬起镲亮音","piece":"hat"},
+    {"at":25.92,"kind":"phrase","stem":4,"dur":1.39,"keys":[0,1,3],"label":"从人声下面扫过"},
+    {"at":29.39,"kind":"strike","stem":2,"dur":0.39,"keys":[0],"label":"稳住人声的拍脚","piece":"kick"},
+
+    {"at":35.146,"kind":"phrase","stem":4,"dur":1.19,"keys":[3,2,0],"label":"把拨弦收回来"},
+    {"at":40.45,"kind":"strike","stem":3,"dur":0.43,"keys":[0],"label":"按下低音重心"},
+    {"at":44.197,"kind":"span","stem":3,"dur":0.91,"keys":[1],"label":"延住贝斯尾音"},
+    {"at":48.716,"kind":"phrase","stem":4,"dur":1.07,"keys":[0,1,3],"label":"接住句间的吉他"},
+    {"at":52.311,"kind":"strike","stem":2,"dur":0.40,"keys":[2],"label":"敲下退场前的鼓点","piece":"hat"},
+
+    {"at":55.54,"kind":"phrase","stem":4,"dur":1.46,"keys":[0,1,3],"label":"鼓退下后扫弦"},
+    {"at":58.063,"kind":"span","stem":6,"dur":1.95,"keys":[1],"label":"展开弦声下的持续音"},
+    {"at":63.86,"kind":"phrase","stem":4,"dur":1.36,"keys":[3,2,0],"label":"回应人声的尾句"},
+    {"at":68.614,"kind":"phrase","stem":2,"dur":1.6,"keys":[0,1,2,3],"label":"预备过门 · 合奏回来","piece":"crash"},
+
+    {"at":72.234,"kind":"strike","stem":2,"dur":0.41,"keys":[1],"label":"接第一轮合奏反拍","piece":"snare"},
+    {"at":79.264,"kind":"strike","stem":3,"dur":0.42,"keys":[0],"label":"贝斯压住重拍"},
+    {"at":86.36,"kind":"span","stem":3,"dur":1.39,"keys":[1],"label":"让低音多留半句"},
+    {"at":92.66,"kind":"phrase","stem":4,"dur":1.36,"keys":[3,2,0],"label":"让吉他把这句带走"},
+    {"at":95.34,"kind":"strike","stem":2,"dur":0.43,"keys":[3],"label":"给句尾一记重音","piece":"crash"},
+
+    {"at":100.60,"kind":"span","stem":8,"dur":1.83,"keys":[2],"label":"给人声留出一层空间"},
+    {"at":106.62,"kind":"span","stem":6,"dur":2.12,"keys":[1],"label":"把持续音推向前景"},
+    {"at":110.522,"kind":"span","stem":6,"dur":1.76,"keys":[2],"label":"收小再撑开"},
+    {"at":114.1,"kind":"relay","stem":8,"partner":6,"dur":1.72,"keys":[1,2],"label":"把上层质感交给持续音"},
+
+    {"at":118.52,"kind":"phrase","stem":4,"dur":1.53,"keys":[0,1,3],"label":"接回清楚的吉他答句"},
+    {"at":123.65,"kind":"strike","stem":2,"dur":0.37,"keys":[0],"label":"托住吉他的鼓点","piece":"kick"},
+    {"at":127.48,"kind":"span","stem":6,"dur":1.74,"keys":[2],"label":"给歌手垫住这一口气"},
+    {"at":133.35,"kind":"span","stem":6,"dur":1.20,"keys":[1],"label":"听完一句再收长音"},
+    {"at":136.19,"kind":"phrase","stem":2,"dur":1.25,"keys":[2,1,2],"label":"三指过门接回鼓","piece":"hat"},
+
+    {"at":142.07,"kind":"strike","stem":2,"dur":0.45,"keys":[1],"label":"把军鼓推到前面","piece":"snare"},
+    {"at":145.43,"kind":"phrase","stem":4,"dur":1.31,"keys":[3,2,0],"label":"向鼓手回一句"},
+    {"at":151.97,"kind":"strike","stem":2,"dur":0.41,"keys":[0],"label":"踩实这里的重拍","piece":"kick"},
+    {"at":158.48,"kind":"span","stem":6,"dur":1.44,"keys":[2],"label":"托住上行的长音"},
+    {"at":164.207,"kind":"phrase","stem":2,"dur":1.53,"keys":[0,1,2,3],"label":"扫过鼓组 · 给低音留白","piece":"crash"},
+
+    {"at":168.273,"kind":"strike","stem":2,"dur":0.42,"keys":[0],"label":"露出单独的底鼓","piece":"kick"},
+    {"at":170.78,"kind":"strike","stem":2,"dur":0.44,"keys":[1],"label":"接反拍","piece":"snare"},
+    {"at":173.700,"kind":"phrase","stem":2,"dur":1.67,"keys":[2,1,2],"label":"鼓组问句 · 可提前收尾","piece":"hat"},
+    {"at":180.31,"kind":"span","stem":3,"dur":1.12,"keys":[0],"label":"短暂接住回来的低音"},
+    {"at":185.249,"kind":"strike","stem":2,"dur":0.42,"keys":[3],"label":"低音退后时落鼓","piece":"crash"},
+
+    {"at":194.55,"kind":"span","stem":3,"dur":1.44,"keys":[1],"label":"把回来的贝斯扶住"},
+    {"at":198.04,"kind":"phrase","stem":2,"dur":1.64,"keys":[0,1,2,3],"label":"鼓组铺出回归前的路","piece":"crash"},
+    {"at":203.363,"kind":"strike","stem":2,"dur":0.44,"keys":[2],"label":"接住低音留白里的镲","piece":"hat"},
+    {"at":209.93,"kind":"relay","stem":6,"partner":3,"dur":2.2,"keys":[1,2],"label":"持续音交给贝斯"},
+
+    {"at":215.48,"kind":"strike","stem":2,"dur":0.43,"keys":[1],"label":"回应连续低音","piece":"snare"},
+    {"at":219.08,"kind":"span","stem":3,"dur":1.57,"keys":[0],"label":"把贝斯拉长一点"},
+    {"at":227.00,"kind":"phrase","stem":2,"dur":1.66,"keys":[2,1,2],"label":"敲出短过门再收","piece":"hat"},
+    {"at":231.76,"kind":"span","stem":3,"dur":1.55,"keys":[2],"label":"托住乐队织体"},
+    {"at":239.59,"kind":"strike","stem":2,"dur":0.42,"keys":[3],"label":"穿过瞬态提亮的一拍","piece":"crash"},
+
+    {"at":245.17,"kind":"relay","stem":6,"partner":3,"dur":1.83,"keys":[1,2],"label":"把亮音交给低音"},
+    {"at":250.56,"kind":"strike","stem":2,"dur":0.44,"keys":[0],"label":"落回底鼓","piece":"kick"},
+    {"at":254.85,"kind":"phrase","stem":2,"dur":1.36,"keys":[0,1,2,3],"label":"短促音层上绕鼓","piece":"crash"},
+    {"at":261.87,"kind":"relay","stem":6,"partner":3,"dur":1.78,"keys":[1,2],"label":"对齐两层声部"},
+    {"at":269.50,"kind":"strike","stem":2,"dur":0.46,"keys":[1],"label":"把重拍交还鼓手","piece":"snare"},
+    {"at":274.07,"kind":"span","stem":6,"dur":1.78,"keys":[2],"label":"把持续音撑过一句"},
+
+    {"at":284.19,"kind":"phrase","stem":2,"dur":1.61,"keys":[0,1,2,3],"label":"接最后一轮重拍","piece":"crash"},
+    {"at":287.93,"kind":"strike","stem":2,"dur":0.43,"keys":[1],"label":"压住反拍","piece":"snare"},
+    {"at":297.04,"kind":"span","stem":3,"dur":1.63,"keys":[0],"label":"托住最后一段低音"},
+    {"at":305.37,"kind":"relay","stem":6,"partner":3,"dur":1.92,"keys":[1,2],"label":"把持续音留给搭档"},
+    {"at":315.77,"kind":"strike","stem":2,"dur":0.43,"keys":[2],"label":"切出一记短亮音","piece":"hat"},
+    {"at":321.0,"kind":"phrase","stem":2,"dur":1.42,"keys":[3,2,0],"label":"回扫鼓组 · 准备退场","piece":"crash"},
+
+    {"at":326.34,"kind":"strike","stem":2,"dur":0.43,"keys":[0],"label":"敲下转入尾段的一拍","piece":"kick"},
+    {"at":333.44,"kind":"span","stem":3,"dur":1.55,"keys":[1],"label":"稳住淡下去的低音"},
+    {"at":340.32,"kind":"span","stem":3,"dur":1.37,"keys":[2],"label":"给稀疏琴音留空间"},
+    {"at":347.60,"kind":"span","stem":3,"dur":1.47,"keys":[0],"label":"放低最后一句贝斯"},
+
+    {"at":352.94,"kind":"relay","stem":8,"partner":6,"dur":1.8,"keys":[1,2],"label":"把尾音交给长声部"},
+    {"at":360.11,"kind":"span","stem":6,"dur":1.57,"keys":[1],"label":"听它慢慢退到后景"},
+    {"at":368.90,"kind":"span","stem":8,"dur":1.30,"keys":[2],"label":"合拢双手 · 留下余响"}
+  ]
+}
