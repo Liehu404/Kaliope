@@ -1,6 +1,6 @@
 # Kaliope 开发规范
 
-适用于 Kaliope 的场景、美术、代码、音频和谱面开发。当前产品入口是 [main.tscn](../scenes/main.tscn) 的十轨即时演奏，导入歌曲和三轨标谱也是现有功能。主玩法规则以 [现场演奏需求](live-performance.md) 为准，美术以 [美术方向](art-style.md) 为准。旧版玩法和交接记录用于追溯设计。资源如何入库、导出和验收见 [包体管理规范](package-management.md)。
+适用于 Kaliope 的场景、美术、代码、音频和谱面开发。当前产品入口是 [main.tscn](../scenes/main.tscn) 的单人及双人乐团合奏，导入歌曲和三轨标谱也是现有功能。主玩法规则以[乐团制作规格](ensemble-performance-spec.md)和[全曲演奏手册](ensemble-play.md)为准，旧版自由演奏沿用[现场演奏需求](live-performance.md)，美术以 [美术方向](art-style.md) 为准。旧版玩法和交接记录用于追溯设计。资源如何入库、导出和验收见 [包体管理规范](package-management.md)。
 
 ## 开发环境
 
@@ -42,6 +42,8 @@ godot --editor --path . res://scenes/main.tscn
 python3 tools/render_live_parts.py
 godot --headless --path . --import
 ```
+
+修改全曲路线、技巧句、交接和音色时，同步检查 [ensemble_score.json](../data/ensemble_score.json) 的原事件替换、两人占手与句尾。编辑音符后重新渲染乐句并运行 [ensemble_performance.gd](../tests/ensemble_performance.gd)。
 
 ## 变更与验收
 

@@ -150,6 +150,13 @@ func start_loop(from_bar: int, to_bar: int) -> void:
 	_reset_edges()
 
 
+## Keep beat, backing audio and input timestamps on the same transport across a pause.
+func pause_transport(paused: bool) -> void:
+	set_process(not paused)
+	_bed.stream_paused = paused
+	_stamp_us = Time.get_ticks_usec()
+
+
 func stop() -> void:
 	_bed.stop()
 	start_idle()

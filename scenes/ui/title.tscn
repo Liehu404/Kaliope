@@ -127,6 +127,34 @@ theme_override_styles/hover = SubResource("SmallHover")
 theme_override_styles/pressed = SubResource("SmallPressed")
 theme_override_styles/focus = SubResource("Empty")
 
+[node name="Duo" type="Button" parent="ActionsLayer/Actions"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.945, 0.918, 0.973, 1)
+theme_override_colors/font_hover_color = Color(0.980, 0.949, 0.910, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("SmallNormal")
+theme_override_styles/hover = SubResource("SmallHover")
+theme_override_styles/pressed = SubResource("SmallPressed")
+theme_override_styles/focus = SubResource("Empty")
+text = "双人合奏　2"
+
+[node name="FreeBand" type="Button" parent="ActionsLayer/Actions"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.945, 0.918, 0.973, 1)
+theme_override_colors/font_hover_color = Color(0.980, 0.949, 0.910, 1)
+theme_override_fonts/font = ExtResource("1")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("SmallNormal")
+theme_override_styles/hover = SubResource("SmallHover")
+theme_override_styles/pressed = SubResource("SmallPressed")
+theme_override_styles/focus = SubResource("Empty")
+text = "自由演奏"
+
 [node name="DrumRehearsal" type="Button" parent="ActionsLayer/Actions"]
 layout_mode = 2
 focus_mode = 0
@@ -216,7 +244,7 @@ theme_override_styles/normal = SubResource("StartNormal")
 theme_override_styles/hover = SubResource("StartHover")
 theme_override_styles/pressed = SubResource("StartPressed")
 theme_override_styles/focus = SubResource("Empty")
-text = "开始演奏    ↵"
+text = "单人乐团    ↵"
 
 [node name="Hint" type="Label" parent="TitleLayer/Menu"]
 anchor_left = 0.5
@@ -232,6 +260,6 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.702, 0.663, 0.827, 1)
 theme_override_fonts/font = ExtResource("1")
 theme_override_font_sizes/font_size = 20
-text = "空格跟主拍　·　点任意音轨加入演奏"
+text = "F G H J 演奏　·　Shift 控制余音　·　2 开始双人合奏"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -36,6 +36,7 @@
 | `data/song.json` | 当前 [Clock](../scripts/core/clock.gd) 通过 `FileAccess` 读取，预设显式包含 `data/*.json`，包内验证原始路径可读 |
 | `data/live_score.json`、`data/live_voices.json`、`audio/live/*.ogg` | 随内置曲目分发。声部文件按动态路径加载，确认资源包里有每个声部定义引用的 OGG |
 | `audio/bed.ogg`、`audio/samples/` | 保留铺底和采样。采样缓存按名称动态查找 OGG 和 WAV，缩包前核对现有模式的样本名 |
+| `audio/ensemble/`、`data/ensemble_score.json` | 全曲技巧句按组存放柔和、开放两层 OGG，单人、双人和自动演奏共用。Godot 按乐句 ID 与组号加载，导出时检查全部动态路径。 |
 | `audio/phrases/`、`audio/live/vamp_*.wav` | 保留在仓库供旧版复现。当前发行候选可排除这两组资源，启用旧玩法时重新核对依赖 |
 | `docs/`、`tests/`、`tools/`、`third_party/`、本地 `addons/` | 开发和编辑器材料。正式预设按路径排除，插件许可留在仓库 |
 | 导入歌曲和本地设置 | 运行时写入 `user://songs/`、`user://settings.cfg`，与发行资源分开存放 |
@@ -51,7 +52,7 @@ Include: data/*.json
 Exclude: docs/*,tests/*,tools/*,third_party/*,addons/*,audio/phrases/*,audio/live/vamp_*.wav
 ```
 
-**已复现的字体问题。** 当前 [G.font()](../scripts/core/g.gd) 用 `FontFile.load_dynamic_font()` 直接读取两份 `.ttf`。PCK 中的字体经导入后能由 `ResourceLoader` 访问，原始文件路径用 `FileAccess` 读取会报错。审计时把 `assets/fonts/*.ttf` 加进 Include，问题仍能复现。首个正式发行包采用 Godot 导入后的字体资源，并复验舞台大字、动态总谱中文和数字、导入界面及导入歌名的字形回退。 [Godot 4.7 FontFile](https://docs.godotengine.org/en/4.7/classes/class_fontfile.html)
+**字体导出。** 标题、舞台与合奏面板从导入后的 FontFile 和 FontVariation 读取中文及数字字体。需要在仓库外用 PCK 从标题进入合奏，检查中文席名、准备提示和结算数字。
 
 **导入曲目的音效检查。** 当前三轨判定请求 `kick`、`snare`、`hat`，现有文件名为 `drum_kick.ogg`、`drum_snare.ogg`、`drum_hat.ogg`。发行验收中单独检查命中提示音，按代码和资源实际使用的名称核对。见 [三轨演奏](../scripts/game/chart_performance.gd) 与 [采样加载](../scripts/core/sfx.gd)。
 
@@ -62,6 +63,12 @@ Exclude: docs/*,tests/*,tools/*,third_party/*,addons/*,audio/phrases/*,audio/liv
 - **字体**　当前中文与拉丁数字分别使用项目内字体。做子集前验收曲名、曲目导入、标谱工具以及系统字体回退，保留字体授权和分发所需文件。
 - **生成资源**　改伴奏、原谱或采样后同步生成总谱、声部索引和现场 OGG。删减先查场景引用、字符串构造路径和谱面引用，再测包内加载。保留原始可编辑素材和生成方法的来源记录。
 - **许可**　引入第三方素材时记录名称、来源、版本和授权，随发行物附带所需许可文本。发行前核对字体、音频、模型和插件的分发范围。
+
+## 全曲合奏资源审计
+
+2026-12-05 在 Godot 4.7.2 对玩法分支原提交 `13897e2` 和全曲版分别使用同一临时 macOS 全资源预设。前者为 38,483,704 字节，后者为 39,469,392 字节，增加 985,688 字节（0.94 MiB）。该组数字衡量同日起点与改动量。全曲版包含 40 对独立的柔和与开放 OGG，覆盖 38 次技巧句出场。仓库外从 PCK 进入双人合奏，验证了全部 80 个动态音源可解码。
+
+复测包含 `data/*.json`，排除 `docs/*,tests/*,tools/*,background/*,third_party/*,*.md,audio/phrases/*,audio/live/*.wav`。该审计包包含引擎可直接运行的游戏资源，桌面安装程序和签名属于平台发行步骤。
 
 ## 版本控制与导出
 

@@ -1,0 +1,396 @@
+{
+  "version": 1,
+  "bars": 100,
+  "preparation": 2,
+  "cutoff": 0.125,
+  "routes": [
+    [1, "drums", "keys"],
+    [5, "drums", "bass"],
+    [11, "bass", "guitar"],
+    [16, "wind", "harp"],
+    [21, "shaker", "keys"],
+    [29, "drums", "bass"],
+    [39, "marimba", "chords"],
+    [44, "keys", "marimba"],
+    [48, "marimba", "keys"],
+    [52, "harp", "bow"],
+    [60, "bow", "guitar"],
+    [66, "chords", "bow"],
+    [72, "guitar", "wind"],
+    [79, "drums", "bass"],
+    [85, "drums", "shaker"],
+    [89, "bass", "drums"],
+    [94, "drums", "guitar"],
+    [97, "harp", "bass"]
+  ],
+  "drum_maps": [
+    [1, ["kit_kick", "kit_snare", "kit_tom", "kit_crash"]],
+    [21, ["kit_tom", "kit_kick", "kit_snare", "kit_crash"]],
+    [29, ["kit_kick", "kit_snare", "kit_tom", "kit_crash"]],
+    [73, ["kit_kick", "kit_tom", "kit_crash", "kit_snare"]],
+    [81, ["kit_kick", "kit_snare", "kit_tom", "kit_crash"]]
+  ],
+  "rests": [[111, 112]],
+  "phrases": {
+    "knock": {
+      "title": "敲门 · 四叩一答",
+      "seat": "drums",
+      "gesture": ["G", "H", "G"],
+      "groups": [
+        {
+          "sound": "snare",
+          "control": "attack",
+          "notes": [[0, 0, 0.45, 0.94], [1.5, 0, 0.35, 0.58], [2, 0, 0.45, 0.8], [3, 0, 0.4, 0.89]]
+        },
+        {"sound": "tom", "control": "attack", "notes": [[3.5, -4, 0.49, 0.82]]}
+      ]
+    },
+    "half": {
+      "title": "半拍沉肩",
+      "seat": "drums",
+      "gesture": ["FG", "H"],
+      "groups": [
+        {
+          "sound": "hat",
+          "control": "attack",
+          "notes": [
+            [0.0, 0, 0.31, 0.8],
+            [0.5, 0, 0.31, 0.48],
+            [1.0, 0, 0.31, 0.8],
+            [1.5, 0, 0.31, 0.48],
+            [2.0, 0, 0.31, 0.8],
+            [2.5, 0, 0.31, 0.48],
+            [3.0, 0, 0.31, 0.8],
+            [3.5, 0, 0.31, 0.48]
+          ]
+        },
+        {"sound": "kick", "control": "attack", "notes": [[0, 0, 0.75, 1]]},
+        {"sound": "snare", "control": "attack", "notes": [[2, 0, 0.7, 0.96]]}
+      ]
+    },
+    "orbit": {
+      "title": "八击绕鼓 · 落镲",
+      "seat": "drums",
+      "gesture": ["F", "G", "H", "J"],
+      "groups": [
+        {"sound": "snare", "control": "attack", "notes": [[0, 0, 0.4, 0.88], [0.25, 0, 0.4, 0.48]]},
+        {
+          "sound": "tom",
+          "control": "attack",
+          "notes": [[0.5, 3, 0.4, 0.76], [0.75, 3, 0.4, 0.5], [1, 0, 0.4, 0.86], [1.25, 0, 0.4, 0.52], [1.5, -4, 0.4, 0.64]]
+        },
+        {"sound": "crash", "control": "choke", "notes": [[2, 0, 2, 0.95]]}
+      ]
+    },
+    "flam": {
+      "title": "贴皮双击 · 展开",
+      "seat": "drums",
+      "gesture": ["G", "G", "H", "J"],
+      "groups": [
+        {
+          "sound": "snare",
+          "control": "attack",
+          "notes": [[0, 0, 0.28, 0.42], [0.125, 0, 0.42, 0.96], [0.75, 0, 0.3, 0.53]]
+        },
+        {
+          "sound": "tom",
+          "control": "attack",
+          "notes": [[1, 3, 0.45, 0.87], [1.5, 0, 0.45, 0.62], [2, -4, 0.7, 0.96]]
+        },
+        {"sound": "crash", "control": "choke", "notes": [[3, 0, 0.95, 0.77]]}
+      ]
+    },
+    "rims": {
+      "title": "边击切分 · 回身",
+      "seat": "drums",
+      "gesture": ["J", "H", "G"],
+      "groups": [
+        {"sound": "hat", "control": "attack", "notes": [[0, 2, 0.3, 0.67], [1.5, 2, 0.3, 0.61]]},
+        {"sound": "snare", "control": "attack", "notes": [[0.75, 3, 0.3, 0.85], [2.25, 3, 0.32, 0.99]]},
+        {"sound": "tom", "control": "attack", "notes": [[3, -4, 0.57, 0.9]]}
+      ]
+    },
+    "332": {
+      "title": "三三二 · 回副歌",
+      "seat": "drums",
+      "gesture": ["G", "G", "J"],
+      "groups": [
+        {
+          "sound": "tom",
+          "control": "attack",
+          "notes": [
+            [0.0, 3, 0.43, 1],
+            [0.5, 3, 0.43, 0.52],
+            [1.0, 3, 0.43, 0.52],
+            [1.5, 0, 0.43, 1],
+            [2.0, 0, 0.43, 0.52],
+            [2.5, 0, 0.43, 0.52],
+            [3.0, -4, 0.43, 1],
+            [3.5, -4, 0.43, 0.52]
+          ]
+        }
+      ]
+    },
+    "wave": {
+      "title": "反向嗵浪 · 抬镲",
+      "seat": "drums",
+      "gesture": ["J", "H", "G", "F"],
+      "groups": [
+        {
+          "sound": "tom",
+          "control": "attack",
+          "notes": [[0, -5, 0.45, 0.93], [0.5, -5, 0.36, 0.47], [1, 0, 0.46, 0.77], [1.75, 3, 0.45, 0.96]]
+        },
+        {
+          "sound": "snare",
+          "control": "attack",
+          "notes": [[2, 0, 0.27, 0.48], [2.25, 0, 0.3, 0.76], [2.5, 0, 0.39, 0.93]]
+        },
+        {"sound": "crash", "control": "choke", "notes": [[3, 0, 1.6, 1]]}
+      ]
+    },
+    "walk": {
+      "title": "根音、死音、五度、落根",
+      "seat": "bass",
+      "gesture": ["F", "J", "G"],
+      "groups": [
+        {
+          "sound": "bass",
+          "control": "attack",
+          "notes": [[0, 36, 0.65, 0.8], [1.5, 43, 0.42, 0.8], [2.5, 42, 0.42, 0.8]]
+        },
+        {"sound": "dead", "control": "attack", "notes": [[1, 36, 0.17, 0.74]]},
+        {"sound": "bass", "control": "damp", "notes": [[4, 43, 1.55, 0.95]]}
+      ]
+    },
+    "shakes": {
+      "title": "六摇 · 全团急停",
+      "seat": "shaker",
+      "gesture": ["F", "G", "H", "J"],
+      "groups": [
+        {
+          "sound": "shaker",
+          "control": "attack",
+          "notes": [[0.0, 0, 0.36, 0.8], [0.5, 0, 0.36, 0.52], [1.0, 0, 0.36, 0.8], [1.5, 0, 0.36, 0.52]]
+        },
+        {"sound": "shaker", "control": "energy", "notes": [[2, 0, 0.38, 0.85], [2.5, 0, 0.38, 0.67]]}
+      ]
+    },
+    "mallets": {
+      "title": "双槌齐落 · 高音问句",
+      "seat": "marimba",
+      "gesture": ["FH", "J"],
+      "groups": [
+        {"sound": "marimba", "control": "first", "notes": [[0, 69, 0.85, 0.72], [0, 72, 0.85, 0.72]]},
+        {"sound": "marimba", "control": "last", "notes": [[1.5, 76, 0.48, 0.94]]}
+      ]
+    },
+    "reply": {
+      "title": "电钢琴 · 两个回答",
+      "seat": "keys",
+      "gesture": ["GH", "J"],
+      "groups": [
+        {"sound": "keys", "control": "pedal", "notes": [[0, 53, 1.5, 0.67], [0, 57, 1.5, 0.67], [0, 60, 1.5, 0.67]]},
+        {
+          "sound": "keys",
+          "control": "pedal",
+          "notes": [[1.5, 57, 0.48, 0.69], [1.5, 60, 0.48, 0.69], [1.5, 65, 0.48, 0.69]]
+        }
+      ]
+    },
+    "bellows": {
+      "title": "风箱推拉 · 交出 A",
+      "seat": "chords",
+      "gesture": ["F", "G", "F"],
+      "groups": [
+        {
+          "sound": "reed",
+          "control": "pressure",
+          "notes": [[0, 69, 1.98, 0.82], [2, 69, 0.98, 0.84], [3, 69, 1.5, 0.82]]
+        }
+      ]
+    },
+    "arco": {
+      "title": "琴弓接 A · 两次换弓",
+      "seat": "bow",
+      "gesture": ["F", "G", "H"],
+      "groups": [{"sound": "bow", "control": "bow", "notes": [[0, 69, 1.98, 0.79], [2, 69, 0.98, 0.83], [3, 69, 1.5, 0.86]]}]
+    },
+    "theme": {
+      "title": "六音回旋 · 尾音揉弦",
+      "seat": "guitar",
+      "gesture": ["F", "G", "J"],
+      "groups": [
+        {
+          "sound": "guitar",
+          "control": "attack",
+          "notes": [[0, 69, 0.45, 0.8], [0.5, 72, 0.45, 0.8], [1, 76, 0.45, 0.8], [1.5, 79, 0.45, 0.8], [2, 76, 0.45, 0.8]]
+        },
+        {"sound": "guitar", "control": "vibrato", "notes": [[2.5, 72, 1.4, 0.95]]}
+      ]
+    },
+    "fall": {
+      "title": "高区下行 · 留白",
+      "seat": "guitar",
+      "gesture": ["J", "G", "F"],
+      "groups": [
+        {
+          "sound": "guitar",
+          "control": "attack",
+          "notes": [[0, 84, 0.44, 0.8], [0.5, 83, 0.44, 0.8], [1, 79, 0.44, 0.8]]
+        },
+        {"sound": "guitar", "control": "damp", "notes": [[2, 76, 1.85, 0.8]]}
+      ]
+    },
+    "tongue": {
+      "title": "双吐 · 一口长气",
+      "seat": "wind",
+      "gesture": ["F", "F", "J"],
+      "groups": [
+        {"sound": "wind", "control": "attack", "notes": [[0, 72, 0.29, 0.8], [0.5, 72, 0.28, 0.8]]},
+        {"sound": "wind", "control": "breath", "notes": [[1, 69, 2.56, 0.9]]}
+      ]
+    },
+    "cascade": {
+      "title": "八弦下行 · 落 A",
+      "seat": "harp",
+      "gesture": ["J", "H", "G", "F"],
+      "groups": [
+        {
+          "sound": "harp",
+          "control": "attack",
+          "notes": [
+            [0.0, 88, 0.88, 0.86],
+            [0.5, 84, 0.88, 0.835],
+            [1.0, 81, 0.88, 0.8099999999999999],
+            [1.5, 76, 0.88, 0.7849999999999999],
+            [2.0, 72, 0.88, 0.76],
+            [2.5, 69, 0.88, 0.735],
+            [3.0, 64, 0.88, 0.71]
+          ]
+        },
+        {"sound": "harp", "control": "damp", "notes": [[3.5, 57, 2.48, 0.99]]}
+      ]
+    },
+    "string": {
+      "title": "同一根弦 · 拨与收",
+      "seat": "harp",
+      "gesture": ["F", "J"],
+      "groups": [{"sound": "harp", "control": "shared", "notes": [[0, 69, 2.8, 0.97]]}]
+    },
+    "land_f": {
+      "title": "齐落 F",
+      "seat": "bass",
+      "gesture": ["F", "J", "G"],
+      "groups": [{"sound": "bass", "control": "damp", "notes": [[0, 29, 1.8, 0.96]]}]
+    },
+    "land_a": {
+      "title": "与竖琴同落 A",
+      "seat": "bass",
+      "gesture": ["F", "J", "G"],
+      "groups": [{"sound": "bass", "control": "damp", "notes": [[0, 33, 2.5, 0.98]]}]
+    }
+  },
+  "cues": [
+    {"phrase": "knock", "beat": 0, "replace": [[0.0, "kit_kick"], [2.0, "kit_kick"], [3, "drums_fill"]]},
+    {
+      "phrase": "half",
+      "beat": 24,
+      "replace": [[24.0, "kit_kick"], [25.0, "kit_snare"], [26.0, "kit_kick"], [27.0, "kit_snare"]]
+    },
+    {
+      "phrase": "walk",
+      "beat": 24,
+      "replace": [[24.0, "bass_note_36"], [26.0, "bass_note_36"], [28.0, "bass_note_31"]]
+    },
+    {
+      "phrase": "half",
+      "beat": 28,
+      "replace": [[28.0, "kit_kick"], [29.0, "kit_snare"], [30.0, "kit_kick"], [31.0, "kit_snare"]]
+    },
+    {
+      "phrase": "walk",
+      "beat": 56,
+      "replace": [[56.0, "bass_note_36"], [58.0, "bass_note_36"], [60.0, "bass_note_31"]]
+    },
+    {"phrase": "tongue", "beat": 68, "replace": []},
+    {"phrase": "shakes", "beat": 92, "replace": []},
+    {"phrase": "shakes", "beat": 108, "replace": []},
+    {"phrase": "land_f", "beat": 112, "replace": [[112.0, "bass_note_29"], [113.5, "bass_note_29"]]},
+    {"phrase": "orbit", "beat": 122, "replace": [[123, "drums_fill"]]},
+    {
+      "phrase": "flam",
+      "beat": 136,
+      "replace": [[136.0, "kit_kick"], [137.0, "kit_snare"], [138.0, "kit_kick"], [138.5, "kit_kick"], [139, "drums_fill"]]
+    },
+    {
+      "phrase": "rims",
+      "beat": 148,
+      "replace": [[148.0, "kit_kick"], [149.0, "kit_snare"], [149.5, "kit_kick"], [151.0, "kit_snare"]]
+    },
+    {"phrase": "mallets", "beat": 160, "replace": []},
+    {"phrase": "mallets", "beat": 178, "replace": []},
+    {"phrase": "reply", "beat": 180, "replace": [[180, "keys_chord_F"]]},
+    {"phrase": "mallets", "beat": 190, "replace": []},
+    {"phrase": "reply", "beat": 192, "replace": [[192, "keys_chord_Am"]]},
+    {
+      "phrase": "string",
+      "beat": 213,
+      "replace": [[213.0, "harp_F_2"], [214.0, "harp_F_4"], [215.0, "harp_F_3"]],
+      "partner": "bow"
+    },
+    {"phrase": "string", "beat": 217, "replace": [[218.0, "harp_C_4"], [219.0, "harp_C_2"]], "partner": "bow"},
+    {
+      "phrase": "string",
+      "beat": 221,
+      "replace": [[221.0, "harp_G_2"], [222.0, "harp_G_4"], [223.0, "harp_G_3"]],
+      "partner": "bow"
+    },
+    {"phrase": "string", "beat": 225, "replace": [[226.0, "harp_Am_4"], [227.0, "harp_Am_2"]], "partner": "bow"},
+    {
+      "phrase": "string",
+      "beat": 229,
+      "replace": [[229.0, "harp_F_2"], [230.0, "harp_F_4"], [231.0, "harp_F_3"]],
+      "partner": "bow"
+    },
+    {"phrase": "arco", "beat": 251.5, "replace": []},
+    {
+      "phrase": "bellows",
+      "beat": 272,
+      "replace": [[272.0, "acc_Dm"], [273.0, "acc_Dm"], [274.0, "acc_Dm"], [276.0, "acc_Am"]]
+    },
+    {"phrase": "arco", "beat": 275.5, "replace": []},
+    {"phrase": "theme", "beat": 288, "replace": [[288, "guitar_solo_0_0"], [290, "guitar_solo_0_1"]]},
+    {"phrase": "tongue", "beat": 292, "replace": []},
+    {"phrase": "fall", "beat": 296, "replace": [[296, "guitar_solo_2_0"], [298, "guitar_solo_2_1"]]},
+    {"phrase": "theme", "beat": 304, "replace": [[304, "guitar_solo_0_0"], [306, "guitar_solo_0_1"]]},
+    {"phrase": "tongue", "beat": 308, "replace": []},
+    {"phrase": "332", "beat": 316, "replace": [[316.0, "kit_kick"], [318, "drums_fill"]]},
+    {"phrase": "land_f", "beat": 320, "replace": [[320.0, "bass_note_29"], [321.5, "bass_note_29"]]},
+    {
+      "phrase": "rims",
+      "beat": 332,
+      "replace": [[332.0, "kit_kick"], [333.0, "kit_snare"], [334.5, "kit_tom"], [335.0, "kit_tom"]]
+    },
+    {
+      "phrase": "wave",
+      "beat": 344,
+      "replace": [
+        [344.0, "kit_kick"],
+        [345.0, "kit_snare"],
+        [346.0, "kit_kick"],
+        [346.5, "kit_kick"],
+        [347, "drums_fill"],
+        [348.0, "kit_kick"]
+      ]
+    },
+    {"phrase": "orbit", "beat": 366, "replace": []},
+    {
+      "phrase": "flam",
+      "beat": 376,
+      "replace": [[376.0, "kit_kick"], [377.0, "kit_snare"], [378.0, "kit_kick"], [378.5, "kit_kick"], [379, "drums_fill"]]
+    },
+    {"phrase": "cascade", "beat": 392.5, "replace": []},
+    {"phrase": "land_a", "beat": 396, "replace": []}
+  ]
+}

@@ -6,6 +6,7 @@ const PlayKeys := preload("res://scripts/core/play_keys.gd")
 const SongImport := preload("res://scripts/song/song_import.gd")
 const SongLibrary := preload("res://scripts/song/song_library.gd")
 
+const Ensemble := preload("res://scenes/ensemble_performance.tscn")
 const DrumRehearsal := preload("res://scenes/drum_rehearsal.tscn")
 const PerformanceScene := preload("res://scripts/game/performance.gd")
 const ChartPerformance := preload("res://scripts/game/chart_performance.gd")
@@ -30,8 +31,10 @@ func _ready() -> void:
 	get_window().title = "Kaliope"
 	_go_fullscreen()
 	stage.rig = rig
-	start_button.pressed.connect(_start)
+	start_button.pressed.connect(_start_ensemble.bind(1))
 	var actions := actions_layer.get_node("Actions")
+	actions.get_node("Duo").pressed.connect(_start_ensemble.bind(2))
+	actions.get_node("FreeBand").pressed.connect(_start)
 	actions.get_node("DrumRehearsal").pressed.connect(_start_rehearsal)
 	actions.get_node("Import").pressed.connect(_pick_import)
 	actions.get_node("PlayImported").pressed.connect(_play_selected)
@@ -92,9 +95,19 @@ func _title() -> void:
 	menu.show()
 	actions_layer.show()
 	start_button.text = _start_label
-	hint.text = PlayKeys.hint_builtin()
+	hint.text = "F G H J 演奏　·　Shift 表现　｜　双人第二席用方向键＋回车或手柄"
 	G.set_palette("title", true)
 	stage.show_poster(stage.title_text, stage.subtitle_text, "num")
+
+
+func _start_ensemble(count: int) -> void:
+	if performance != null or not Clock.has_song():
+		return
+	menu.hide()
+	actions_layer.hide()
+	performance = Ensemble.instantiate()
+	add_child(performance)
+	performance.start(rig,stage,count)
 
 
 func _start() -> void:
@@ -165,18 +178,20 @@ func _input(ev: InputEvent) -> void:
 				_title()
 		else:
 			performance.play_input(ev)
-		if ev is InputEventKey or (ev is InputEventMouseButton and not performance is DrumPractice):
+		if ev is InputEventKey or (ev is InputEventMouseButton and not performance is DrumPractice and not performance.has_signal("round_ended")):
 			get_viewport().set_input_as_handled()
 		return
 	if ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_A and ev.pressed:
-		_start()
+		_start_ensemble(1)
 		get_viewport().set_input_as_handled()
 		return
 	if not down:
 		return
 	if ev.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
-		_start()
+		_start_ensemble(1)
 		get_viewport().set_input_as_handled()
+	elif ev.keycode == KEY_2:
+		_start_ensemble(2)
 	elif ev.keycode == KEY_R:
 		_start_rehearsal()
 	elif ev.keycode == KEY_ESCAPE:

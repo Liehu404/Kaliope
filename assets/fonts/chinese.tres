@@ -3,7 +3,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/SmileySans-Oblique.ttf" id="1"]
 
 [sub_resource type="SystemFont" id="SystemFont_cjk"]
-font_names = PackedStringArray("Hiragino Sans GB", "Heiti SC", "Arial Unicode MS")
+font_names = PackedStringArray("Hiragino Sans GB", "Heiti SC", "Arial Unicode MS", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC")
 
 [resource]
 base_font = ExtResource("1")

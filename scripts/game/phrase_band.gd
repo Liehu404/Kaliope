@@ -74,6 +74,10 @@ func advance(dt: float) -> void:
 			p.volume_db = float(v.gain) - 42 * after / .19
 		v.age += dt
 
+func pause_voices(paused: bool) -> void:
+	for p in _players:
+		p.stream_paused = paused
+
 func stop() -> void:
 	for p in _players:
 		p.stop()

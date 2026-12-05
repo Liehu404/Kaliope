@@ -54,7 +54,6 @@ var flash := 0.0              # 全屏闪白，已经限制在光敏安全范围
 var shake := 0.0              # 相机震动，由命中和重音触发
 var aberration := 0.0         # 色差强度
 
-var _fonts: Dictionary = {}
 var _flash_times: Array[float] = []
 var _clock := 0.0
 const SETTINGS := "user://settings.cfg"
@@ -129,26 +128,9 @@ func hex_linear(c: Color) -> Vector3:
 
 ## 字体：中文用得意黑，拉丁和数字用 Anton。得意黑没有的字形回退到系统黑体。
 func font(kind: String = "cn") -> Font:
-	if _fonts.has(kind):
-		return _fonts[kind]
-	var f: Font
 	if kind == "num":
-		var ff := FontFile.new()
-		ff.load_dynamic_font("res://assets/fonts/Anton-Regular.ttf")
-		var fv := FontVariation.new()
-		fv.base_font = ff
-		f = fv
-	else:
-		var ff2 := FontFile.new()
-		ff2.load_dynamic_font("res://assets/fonts/SmileySans-Oblique.ttf")
-		var sys := SystemFont.new()
-		# macOS 黑体在前，Windows 的微软雅黑/黑体在后
-		sys.font_names = PackedStringArray(["Hiragino Sans GB", "Heiti SC", "Arial Unicode MS",
-				"Microsoft YaHei", "SimHei", "Noto Sans CJK SC"])
-		ff2.fallbacks = [sys]
-		f = ff2
-	_fonts[kind] = f
-	return f
+		return preload("res://assets/fonts/Anton-Regular.ttf")
+	return preload("res://assets/fonts/chinese.tres")
 
 
 func _load_settings() -> void:
