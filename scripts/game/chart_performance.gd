@@ -7,14 +7,14 @@ extends Node3D
 ##   段落推进时整套色板一起换色
 ##
 ## 缺口规则（KeliPo 的核心玩法）：
-##   某条轨在某个时间段有 tap / hold → 这一段的原声被挖空
-##   玩家在缺口处打出 perfect / good → 这一段的原声立刻补回来
+##   有 tap / hold 的时间段，这一段的声音必须由玩家「打出来」——不点就听不到
+##   玩家打出 perfect / good → 这一段的原声立刻补回来
 ##   打偏或漏掉 → 这一拍就是缺口，整首歌由玩家和自动演奏共同完成
 ##
-## 音频来源：
-##   有 demucs 分轨时，三条轨各播自己的分轨（鼓 / 贝斯 / 其他），缺口只挖对应乐器；
-##   补声用同一条分轨的一次性播放层。
-##   没有分轨时原曲由 Clock 的 bed 播，命中/失手用采样补声示意。
+## 音频来源（v2）：
+##   主音源是每条分轨自己的、已经「在标签处挖空」的 bed（见 build_bed）；
+##   原曲（Clock 的 bed）只用来跟时钟，外加命中时补那一段原声，默认静音。
+##   没有分轨时退化为：原曲静音 + 标签处挖空 + 命中用采样补声。
 
 signal finished(completeness: float, hits: int)
 
@@ -31,6 +31,9 @@ const LANE_COLORS := [Color("FF895E"), Color("62DCC0"), Color("B99BFF")]
 const LANE_STEM := ["drums", "bass", "other"]
 const LANE_ROLE := ["drummer", "bass", "keys"]
 const SAMPLE_NAMES := ["drum_kick", "drum_snare", "drum_hat"]
+# 挖空窗口：比判定窗口略宽一点，保证「不点就一点也听不到」
+const CUT_BEFORE := 0.02
+const CUT_AFTER := 0.04
 
 var rig: CamRig
 var stage: Stage
@@ -59,6 +62,7 @@ var _lanes: Array = []                 # 3 × AudioStreamPlayer：本条轨的�
 var _lanes_gain: Array = []            # 3 × AudioStreamPlayer：命中后补回来的那一段
 var _samples: AudioStreamPlayer
 var _started := false
+var _bed_tracked := false
 var _played: Array = []                # HUD 打点：每条轨一份 {index: true}
 
 
@@ -86,6 +90,8 @@ func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> boo
 
 	_build_data()
 	_build_audio(audio)
+	_make_beds()
+	_apply_beds()
 	_build_ui()
 
 	var clock: Node = _bus("Clock")
@@ -93,6 +99,8 @@ func start(camera: CamRig, venue: Stage, data: Dictionary, audio: String) -> boo
 	clock.set("length", length)
 	clock.set_bars(_bars)
 	clock.start_song()
+	# 原曲只当时钟与补声素材：不静音的话玩家不点也会整首歌自己放完
+	clock.set_bed_volume(-80.0)
 
 	rig.live = true
 	rig.set_view("stage")
@@ -153,26 +161,105 @@ func _build_data() -> void:
 			"color": LANE_COLORS[lane].to_html(), "free": {}, "events": events})
 
 
+##   bed   = 分轨里把所有标签段挖空的版本（全程播放，缺口就是玩家要补的地方）
+##   slice = 分轨原样（命中时从标签起点开始放，正好补回那一段）
 func _build_audio(audio: String) -> void:
 	var sid := str(chart.get("id", ""))
 	_stems = sid != "" and Lib.has_stems(sid)
+	_bed_tracked = _stems
 	if _stems:
 		for lane in 3:
 			var src := Lib.stem_path(sid, LANE_STEM[lane])
-			var stream: AudioStream = _bus("Clock")._decode(src) if src != "" else null
+			var full: AudioStream = _bus("Clock")._decode(src) if src != "" else null
+			if full == null:
+				continue
 			var p := AudioStreamPlayer.new()
 			p.bus = "Bed"
-			p.stream = stream
+			p.stream = _beds[lane] if _beds.has(lane) else full
+			if not _beds.has(lane):
+				p.volume_db = -18.0      # 没法挖空时：分轨压低，让原曲和分轨都只当"背景"
 			add_child(p)
 			_lanes.append(p)
 			var q := AudioStreamPlayer.new()
 			q.bus = "Inst"
-			q.stream = stream
+			q.stream = full
 			add_child(q)
 			_lanes_gain.append(q)
+	# 没有分轨时：原曲静音，只保留采样补声
 	_samples = AudioStreamPlayer.new()
 	_samples.bus = "Inst"
 	add_child(_samples)
+
+
+var _beds := {}          # lane -> 挖空版 AudioStream
+var _beds_done := true
+
+
+## 挖空版做好后换到播放器上（开演前调用，播放器还没开始播）
+func _apply_beds() -> void:
+	if _beds.is_empty():
+		return
+	for lane in _beds:
+		if lane < _lanes.size():
+			var p: AudioStreamPlayer = _lanes[lane]
+			p.stream = _beds[lane]
+			p.volume_db = 0.0
+
+
+## 给三条分轨各做一份「挖空版」：有标签的时间段样本清零，其它保持原样。
+## 有分轨的歌在开场前必需做这一步（约 1–2 秒），做完再开演，保证第 0 秒就是缺口状态。
+func _make_beds() -> void:
+	_beds.clear()
+	_beds_done = true
+	if not _stems:
+		return
+	for lane in 3:
+		var src := Lib.stem_path(str(chart.get("id", "")), LANE_STEM[lane])
+		if src == "":
+			continue
+		var w := _cut_bed(src, lanes_sec[lane])
+		if w != null:
+			_beds[lane] = w
+	# 只要有一条轨没能挖空，整体退回「分轨压低」模式，避免一半有缺口一半没有
+	if _beds.size() < 3:
+		_beds.clear()
+
+
+## 把 PCM 里所有标签窗口清零，做成 16 位立体声 AudioStreamWAV。
+## 窗口 = [t - CUT_BEFORE, t + dur + CUT_AFTER]；tap 的 dur 是 0.25，足够覆盖起音。
+## 只对 WAV 源做挖空（ogg/mp3 没法逐帧改样本）。现在的 ogg 分轨旁边都会留一份 .wav（下面那行）：
+## tools/separate_song.py 现在会同时留一份 .wav 给挖空用，音频仍然用 ogg 播。
+## 一个窗口一个窗口地清零，只写每个样本的低字节和高字节为 0。
+func _cut_bed(src: String, events: Array) -> AudioStreamWAV:
+	var wav := src.get_basename() + ".wav"
+	if not FileAccess.file_exists(ProjectSettings.globalize_path(wav)) and not FileAccess.file_exists(wav):
+		return null
+	var pcm := SongAnalyze.read_pcm_fast(wav, true)
+	if pcm.is_empty():
+		return null
+	var rate: int = pcm["rate"]
+	var left: PackedFloat32Array = pcm["left"]
+	var right: PackedFloat32Array = pcm["right"]
+	var n := left.size()
+	var data := PackedByteArray()
+	data.resize(n * 4)
+	for k in n:
+		data.encode_s16(k * 4, int(clampf(left[k], -1.0, 1.0) * 32767.0))
+		data.encode_s16(k * 4 + 2, int(clampf(right[k], -1.0, 1.0) * 32767.0))
+	for e in events:
+		var a := maxi(0, int((float(e["t"]) - CUT_BEFORE) * rate))
+		var b := mini(n, int((float(e["t"]) + float(e.get("dur", 0.25)) + CUT_AFTER) * rate))
+		for k in range(a, b):
+			data[k * 4] = 0
+			data[k * 4 + 1] = 0
+			data[k * 4 + 2] = 0
+			data[k * 4 + 3] = 0
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.stereo = true
+	stream.mix_rate = rate
+	stream.data = data
+	return stream
 
 
 # ---------------------------------------------------------------- UI
@@ -343,7 +430,9 @@ func _restore(lane: int, at: float, dur: float, quality: String) -> void:
 		if q.stream == null:
 			_play_sample(lane)
 			return
-		var offset := maxf(0.0, at - t)
+		# 播放器从「音符起点」开始放：玩家在窗内打中时，补回来的正是标签那一段。
+		# 之前算的是 at - t（永远是 0 或负数），补声层总是从头开始放，第一个点听起来像没补。
+		var offset := maxf(0.0, t - at)          # 已经晚了多少（good 的尾段）
 		q.volume_db = -1.0 if quality == "perfect" else -3.5
 		q.play(offset)
 		return
@@ -373,8 +462,7 @@ func _process(dt: float) -> void:
 	t = float(_bus("Clock").t)
 	_expire()
 	if _stems and not _started:
-		# 原曲（Clock 的 bed）已经在播；三条分轨同步从 0 开始
-		for p in _lanes:
+		for p: AudioStreamPlayer in _lanes:
 			if p.stream is AudioStream and not p.playing:
 				p.play(0.0)
 		_started = true

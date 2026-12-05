@@ -169,7 +169,7 @@ func _load_mono() -> void:
 		if pcm.is_empty():
 			continue
 		_mono[l] = pcm.get("mono", pcm["left"])
-		_mono_rate = int(pcm.get("rate", 44100))
+		_mono_rate = int(pcm.get("mono_rate", pcm.get("rate", 44100)))
 
 
 func _default_span() -> float:

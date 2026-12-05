@@ -157,10 +157,11 @@ def main() -> int:
             return 4
         arr = separated[name].clamp(-1.0, 1.0).numpy()
         mono = arr.mean(axis=0) if arr.ndim > 1 else arr
-        (stems / f"{name}.wav").unlink(missing_ok=True)
+        # 音频播放用 ogg（初始化快）；同时保留一份 PCM wav，供游玩模式按标签挖空。
+        sf.write(str(stems / f"{name}.wav"), (arr.transpose(1, 0) * 32767.0).astype("<i2"),
+                 sr, subtype="PCM_16")
         if not write_ogg(stems / f"{name}.ogg", mono, sr):
-            sf.write(str(stems / f"{name}.wav"), (arr.transpose(1, 0) * 32767.0).astype("<i2"),
-                     sr, subtype="PCM_16")
+            (stems / f"{name}.wav").unlink(missing_ok=True)
 
     write_progress(stems, 96, "测速")
     try:
