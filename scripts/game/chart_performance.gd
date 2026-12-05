@@ -21,6 +21,7 @@ const ChartUI := preload("res://scenes/ui/chart_play.tscn")
 const Lib := preload("res://scripts/song/song_library.gd")
 const PlayKeys := preload("res://scripts/core/play_keys.gd")
 const UI := preload("res://scripts/ui/ui_kit.gd")
+const HeadLanesScript := preload("res://scripts/game/head_lanes.gd")
 
 const EARLY := 0.18
 const LATE := 0.20
@@ -39,10 +40,14 @@ const SUB_SAMPLES := [
 # 挖空窗口：比判定窗口略宽一点，保证「不点就一点也听不到」
 const CUT_BEFORE := 0.02
 const CUT_AFTER := 0.04
+## 漏拍惩罚：一个音符没打中后，该轨额外静音的时长（秒）。到点后原声恢复播放。
+## 这是「漏拍明显」和「空档无故静音」之间的折中：够长听得出来，又不会把长空档挖光。
+const MISS_SILENCE := 0.6
 
 var rig: CamRig
 var stage: Stage
 var chart: Dictionary
+var heads: HeadLanesScript             # 3D 头顶下落判定
 var tracks: Array = []                 # 给 HUD 的行：{id, label, color, free, events[beat]}
 var lanes_sec: Array = [[], [], []]    # 判定用：{t, dur, type, judged, hit, quality}
 var hits := 0                          # 命中数（PERFECT / GOOD）
@@ -276,12 +281,22 @@ func _cut_bed(source: String, events: Array, keep_clips: bool) -> AudioStreamWAV
 		data.encode_s16(k * 4, int(clampf(left[k], -1.0, 1.0) * 32767.0))
 		data.encode_s16(k * 4 + 2, int(clampf(right[k], -1.0, 1.0) * 32767.0))
 
+	# 挖空窗口：从本音符起音挖到「下一个音符之前」或「漏拍惩罚时长」，两者取近。
+	# 关键：不能让两音之间的长空档被整段挖空——空档里没有可打的音符，
+	# 玩家不可能「打中」它，如果一直挖就会无故静音。惩罚只持续一段固定时长，
+	# 过了惩罚，该轨原声照常播放。
 	# Slice from intact audio first, so neighboring or simultaneous notes still get complete clips.
 	var holes: Array[Vector2i] = []
-	for event: Dictionary in events:
+	for i in events.size():
+		var event: Dictionary = events[i]
 		var at := float(event["t"])
 		var a := maxi(0, int((at - CUT_BEFORE) * rate))
-		var b := mini(frames, int((at + float(event["dur"]) + CUT_AFTER) * rate))
+		# 惩罚上限：音符本身 + 一段固定静音
+		var end_t := at + float(event["dur"]) + MISS_SILENCE
+		# 不越过下一个音符：两个音很近时以间隙为准（下一拍自己会接着挖）
+		if i + 1 < events.size():
+			end_t = minf(end_t, float(events[i + 1]["t"]) - CUT_BEFORE)
+		var b := mini(frames, int(end_t * rate))
 		if b <= a:
 			continue
 		holes.append(Vector2i(a, b))
@@ -339,6 +354,10 @@ func _build_ui() -> void:
 	hud.late_window = LATE
 	hud.setup(tracks, _played, [])
 	add_child(overlay)
+	# 3D 头顶下落判定（判定的视觉焦点）
+	heads = HeadLanesScript.new()
+	add_child(heads)
+	heads.setup(stage, self)
 
 
 func _refresh() -> void:
@@ -485,6 +504,8 @@ func _flush_fx() -> void:
 		var quality: String = event["quality"]
 		if quality == "perfect" or quality == "good":
 			hud.strike(lane, true, float(event["offset"]))
+			if heads != null:
+				heads.flash(lane, true)
 			_action_fx(lane, action, quality, event["timbre"])
 			if stage != null:
 				stage.accent_combo(hud.combo)
@@ -492,6 +513,8 @@ func _flush_fx() -> void:
 			_judge(quality.to_upper())
 		else:
 			_react(lane, 0.35, StageVfx.Hit.MISS, _drum_piece(lane, action))
+			if heads != null:
+				heads.flash(lane, false)
 			hud.miss(lane, quality)
 			rig.kick(0.03)
 			_judge(quality)
@@ -646,6 +669,8 @@ func _expire() -> void:
 				event["judged"] = true
 				_judged_count += 1
 				hud.miss(lane)
+				if heads != null:
+					heads.flash(lane, false)
 	for source: String in _hold.keys():
 		if t >= float(_hold[source]["end"]):
 			_hold.erase(source)

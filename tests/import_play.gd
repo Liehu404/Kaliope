@@ -143,8 +143,14 @@ func _init() -> void:
 	if mixed != null:
 		var sample_index := int(0.52 * mixed.mix_rate) * 4
 		check(mixed.data.decode_s16(sample_index) == 0, "mixed backing needs a hole at the marked note")
-		check(absi(mixed.data.decode_s16(int(1.51 * mixed.mix_rate) * 4)) > 1000,
-			"mixed backing must stay audible outside the hole")
+		# 漏拍惩罚是「有限时长」：0.5 的音符静音到 ~0.5+dur+MID_SILENCE≈1.35s 就恢复，
+		# 不会因为下一个音符在 2.5s 而把整段空档挖掉（那样长空档会无故静音）。
+		var any_after_punish := false
+		for k in range(int(1.5 * mixed.mix_rate), mini(mixed.data.size() / 4, int(2.4 * mixed.mix_rate)), 13):
+			if absi(mixed.data.decode_s16(k * 4)) > 0:
+				any_after_punish = true
+				break
+		check(any_after_punish, "backing must resume after the miss punishment, not stay silent across the gap")
 
 	# Esc / close
 	perf.close()

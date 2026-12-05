@@ -214,9 +214,13 @@ func accent_combo(combo: int) -> void:
 func focus_instrument(slot: String) -> Performer:
 	var role: String = {"drums": "drummer", "shaker": "drummer", "bass": "bass",
 		"keys": "keys", "marimba": "keys", "chords": "keys"}.get(slot, "guitar")
+	var target: Performer = members.get(role)
+	# 没有对应乐手时保持当前主体，避免 members[role] 报错
+	if target == null:
+		return soloist
 	if soloist:
 		soloist.featured = false
-	soloist = members[role]
+	soloist = target
 	soloist.featured = true
 	return soloist
 

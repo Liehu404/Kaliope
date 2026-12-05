@@ -82,12 +82,33 @@ func _toggle_fullscreen() -> void:
 
 
 ## F11 在任何界面都能切换窗口/全屏（包括标谱器），且不再传给下面的逻辑
+## F9 / F10 降低 / 提高 3D 渲染分辨率（调试卡顿时快速试）
 func _skippable_input(ev: InputEvent) -> bool:
-	if ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_F11:
-		_toggle_fullscreen()
-		get_viewport().set_input_as_handled()
-		return true
+	if ev is InputEventKey and ev.pressed and not ev.echo:
+		match ev.keycode:
+			KEY_F11:
+				_toggle_fullscreen()
+				get_viewport().set_input_as_handled()
+				return true
+			KEY_F9:
+				_step_render_scale(-0.1)
+				get_viewport().set_input_as_handled()
+				return true
+			KEY_F10:
+				_step_render_scale(0.1)
+				get_viewport().set_input_as_handled()
+				return true
 	return false
+
+
+## 3D 渲染分辨率缩放（0.5–1.0）。调低可显著降低核显负担、缓解卡顿。
+var render_scale := 1.0
+
+func _step_render_scale(delta: float) -> void:
+	render_scale = clampf(snappedf(render_scale + delta, 0.1), 0.5, 1.0)
+	var vp := get_viewport()
+	vp.scaling_3d_scale = render_scale
+	_notice("3D 渲染分辨率 %d%%（F9 降 / F10 升）" % int(render_scale * 100.0))
 
 
 func _title() -> void:

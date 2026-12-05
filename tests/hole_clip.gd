@@ -59,20 +59,29 @@ func _init() -> void:
 	var beds: Dictionary = perf.get("_beds")
 	_check(beds.size() == 3, "all three stems should be cut into beds, got %d" % beds.size())
 
-	# 1) clip 长度 = 音符长度 + 挖空余量（约 0.29s for tap），绝不接近整首
+	# 1) clip 长度 = 音符 + 漏拍惩罚静音（MISS_SILENCE），但被「下一个音符」封顶；绝不接近整首
+	var miss := 0.6   # 与 chart_performance.gd 的 MISS_SILENCE 保持一致
 	var checked := 0
 	for lane in 3:
 		var arr: Array = lanes_sec[lane]
 		if arr.is_empty():
 			continue
-		for e in arr:
+		for i in arr.size():
+			var e: Dictionary = arr[i]
 			var clip: AudioStreamWAV = e.get("clip", null)
 			_check(clip != null, "lane %d note @%.2f has no clip" % [lane, float(e["t"])])
 			if clip == null:
 				continue
-			var expect := float(e["dur"]) + 0.06
-			_check(absf(clip.get_length() - expect) < 0.12,
-				"clip length %.2f should match the note (%.2f)" % [clip.get_length(), expect])
+			# 期望长度：音符 + 惩罚，但不能超过到下一个音符的距离
+			var want := float(e["dur"]) + 0.06 + miss
+			if i + 1 < arr.size():
+				var gap := float(arr[i + 1]["t"]) - float(e["t"]) - 0.02
+				want = minf(want, gap)
+			# 上限不超过整首的 1/4，确保不是误挖整轨
+			_check(clip.get_length() < float(perf.get("_finish_t")) * 0.25,
+				"clip too long (%.2f) — should not span whole track" % clip.get_length())
+			_check(clip.get_length() <= want + 0.14,
+				"clip length %.2f should be ≤ note+punishment (%.2f)" % [clip.get_length(), want])
 			checked += 1
 			if checked >= 30:
 				break
