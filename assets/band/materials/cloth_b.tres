@@ -1,0 +1,42 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_mirror.gdshader" id="1_862ab"]
+[ext_resource type="Shader" path="res://shaders/stage_surface.gdshader" id="2_4nuo7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qo8lg"]
+render_priority = 0
+shader = ExtResource("1_862ab")
+shader_parameter/tint = Color(0.16862746, 0.14509805, 0.3764706, 1)
+shader_parameter/use_role = null
+shader_parameter/pal_slot = 3.0
+shader_parameter/pal_amount = 0.08
+shader_parameter/gloss = 0.2
+shader_parameter/spec_gain = null
+shader_parameter/metal = null
+shader_parameter/rim_gain = null
+shader_parameter/sss = null
+shader_parameter/emit = null
+shader_parameter/sheen = 0.6
+shader_parameter/wrap = 0.5
+shader_parameter/strength = null
+shader_parameter/fade_rate = null
+shader_parameter/center = null
+shader_parameter/radius = null
+
+[resource]
+resource_name = "cloth_b"
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_qo8lg")
+shader = ExtResource("2_4nuo7")
+shader_parameter/tint = Color(0.16862746, 0.14509805, 0.3764706, 1)
+shader_parameter/use_role = null
+shader_parameter/pal_slot = 3.0
+shader_parameter/pal_amount = 0.08
+shader_parameter/gloss = 0.2
+shader_parameter/spec_gain = null
+shader_parameter/metal = null
+shader_parameter/rim_gain = null
+shader_parameter/sss = null
+shader_parameter/emit = null
+shader_parameter/sheen = 0.6
+shader_parameter/wrap = 0.5

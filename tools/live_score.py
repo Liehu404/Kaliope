@@ -3,11 +3,11 @@ import json
 from render_phrases import PROJECT, SONG, FORMS, ROOT
 
 TRACKS = [
-    ('guitar', '电吉他', 'FF895E'), ('keys', '电钢琴', 'B99BFF'),
-    ('bass', '贝斯', '62DCC0'), ('drums', '架子鼓', 'FFBF69'),
-    ('harp', '竖琴', '76C7FB'), ('chords', '手风琴', 'F8A9CA'),
-    ('wind', '管乐', 'ABE47B'), ('marimba', '木琴', 'F4D86C'),
-    ('bow', '弓弦', 'B9B8FF'), ('shaker', '沙锤', 'F2B797'),
+    ('guitar', '电吉他', '54D0EC'), ('keys', '电钢琴', 'FFB1E9'),
+    ('bass', '贝斯', 'B7A8FF'), ('drums', '架子鼓', 'FAC374'),
+    ('harp', '竖琴', '9BD6FF'), ('chords', '手风琴', 'D7A8F3'),
+    ('wind', '管乐', 'FB9EB8'), ('marimba', '木琴', 'FFBAB2'),
+    ('bow', '弓弦', '9DBDFE'), ('shaker', '沙锤', 'F9A878'),
 ]
 
 

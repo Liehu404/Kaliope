@@ -7,24 +7,12 @@
 [ext_resource type="Script" path="res://scripts/game/post.gd" id="5_post"]
 [ext_resource type="Shader" path="res://shaders/post.gdshader" id="6_shader"]
 
-[sub_resource type="Environment" id="Environment_concert"]
-background_mode = 1
-background_color = Color(0.0784314, 0.0627451, 0.168627, 1)
-glow_enabled = true
-glow_intensity = 0.55
-glow_strength = 1.0
-glow_bloom = 0.08
-glow_blend_mode = 2
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_post"]
 resource_local_to_scene = true
 shader = ExtResource("6_shader")
 
-[node name="Main" type="Node3D" unique_id=1747852416]
+[node name="Main" type="Node" unique_id=1747852416]
 script = ExtResource("1_o5qli")
-
-[node name="Environment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_concert")
 
 [node name="Stage" parent="." instance=ExtResource("2_stage")]
 

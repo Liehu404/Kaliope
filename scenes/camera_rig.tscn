@@ -2,68 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/game/cam_rig.gd" id="1_txy7i"]
 
-[node name="CameraRig" type="Node3D" unique_id=1435234709]
+[node name="CameraRig" type="Node"]
 script = ExtResource("1_txy7i")
 
-[node name="Camera" type="Camera3D" parent="." unique_id=1979772991]
-transform = Transform3D(0.99648124, 0.0031201248, -0.08375807, 0, 0.9993069, 0.03722581, 0.08381617, -0.03709482, 0.99579054, -0.9, 2.32, 10.1)
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99, 0.14, 0, -0.14, 0.99, 0, 2.2, 10)
 current = true
-fov = 35.5
+fov = 36.0
 near = 0.2
-far = 120.0
-
-[node name="Views" type="Node3D" parent="." unique_id=1845213182]
-
-[node name="Panel" type="Camera3D" parent="Views" unique_id=144721747]
-transform = Transform3D(1, 0, 0, 0, 0.99988294, 0.01530434, 0, -0.01530434, 0.99988294, 0, 1.95, 9.8)
-fov = 38.0
-near = 0.2
-far = 120.0
-
-[node name="Target" type="Marker3D" parent="Views/Panel" unique_id=1667109448]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.801147)
-
-[node name="Solo" type="Camera3D" parent="Views" unique_id=1743967303]
-transform = Transform3D(1, 0, 0, 0, 0.9999292, 0.011903922, 0, -0.011903922, 0.9999292, 0, 1.9, 8.4)
-fov = 38.0
-near = 0.2
-far = 120.0
-
-[node name="Target" type="Marker3D" parent="Views/Solo" unique_id=1286123727]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.400595)
-
-[node name="Stage" type="Camera3D" parent="Views" unique_id=2054132059]
-transform = Transform3D(1, 0, 0, 0, 0.9955795, 0.093922585, 0, -0.093922585, 0.9955795, 0, 2.7, 10.6)
-fov = 45.0
-near = 0.2
-far = 120.0
-
-[node name="Target" type="Marker3D" parent="Views/Stage" unique_id=798956662]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.647066)
-
-[node name="Map" type="Camera3D" parent="Views" unique_id=1983911852]
-transform = Transform3D(1, 0, 0, 0, 0.21002366, 0.9776963, 0, -0.9776963, 0.21002366, 0, 13.5, 3.2)
-fov = 42.0
-near = 0.2
-far = 120.0
-
-[node name="Target" type="Marker3D" parent="Views/Map" unique_id=161531658]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -13.807969)
-
-[node name="Title" type="Camera3D" parent="Views" unique_id=1611180889]
-transform = Transform3D(0.99648124, 0.0031201248, -0.08375807, 0, 0.9993069, 0.03722581, 0.08381617, -0.03709482, 0.99579054, -0.9, 2.32, 10.1)
-fov = 35.5
-near = 0.2
-far = 120.0
-
-[node name="Target" type="Marker3D" parent="Views/Title" unique_id=2034618625]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.745233)
-
-[node name="Results" type="Camera3D" parent="Views" unique_id=1890056382]
-transform = Transform3D(1, 0, 0, 0, 0.99959207, 0.028559769, 0, -0.028559769, 0.99959207, 0, 2.3, 10.5)
-fov = 42.0
-near = 0.2
-far = 120.0
-
-[node name="Target" type="Marker3D" parent="Views/Results" unique_id=126558848]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.504285)
+far = 80.0

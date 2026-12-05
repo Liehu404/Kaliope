@@ -1,4 +1,4 @@
-extends Node3D
+extends Node
 ## 主场景：连接舞台、镜头和界面，驱动演奏流程。
 
 const PerformanceScene := preload("res://scripts/game/performance.gd")
@@ -19,6 +19,7 @@ var _songs: Array
 
 func _ready() -> void:
 	get_window().title = "Kaliope"
+	stage.rig = rig
 	start_button.pressed.connect(_start)
 	var actions := $TitleUI/ActionsLayer/Actions
 	actions.get_node("Import").pressed.connect(_pick_import)
@@ -36,6 +37,7 @@ func _title() -> void:
 	Clock.start_idle()
 	rig.set_view("title")
 	stage.set_performing(false)
+	stage.set_look(stage.title_look)
 	menu.show()
 	$TitleUI/ActionsLayer.show()
 	start_button.text = _start_label
@@ -67,6 +69,7 @@ func _finished(completeness: float, hits: int) -> void:
 	_end_play()
 	rig.set_view("results")
 	G.set_palette("results")
+	stage.set_look(stage.results_look)
 	stage.show_poster("%d%%" % roundi(completeness * 100), "主拍完成度  ·  合拍 %d 次" % hits, "num")
 	stage.poster_sub.show()
 	menu.show()
@@ -164,6 +167,7 @@ func _imported_finished(completeness: float, hits: int) -> void:
 	Clock.load_builtin()
 	rig.set_view("results")
 	G.set_palette("results")
+	stage.set_look(stage.results_look)
 	stage.show_poster("%d%%" % roundi(completeness * 100), "命中 %d 个音符" % hits, "num")
 	refresh_song_list()
 

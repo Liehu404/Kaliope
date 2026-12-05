@@ -1,0 +1,42 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stage_mirror.gdshader" id="1_sorru"]
+[ext_resource type="Shader" path="res://shaders/stage_surface.gdshader" id="2_oio7q"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_epe5e"]
+render_priority = 0
+shader = ExtResource("1_sorru")
+shader_parameter/tint = Color(0.32941177, 0.8156863, 0.9254902, 1)
+shader_parameter/use_role = 1.0
+shader_parameter/pal_slot = null
+shader_parameter/pal_amount = null
+shader_parameter/gloss = 0.35
+shader_parameter/spec_gain = null
+shader_parameter/metal = null
+shader_parameter/rim_gain = null
+shader_parameter/sss = null
+shader_parameter/emit = null
+shader_parameter/sheen = 0.4
+shader_parameter/wrap = 0.5
+shader_parameter/strength = null
+shader_parameter/fade_rate = null
+shader_parameter/center = null
+shader_parameter/radius = null
+
+[resource]
+resource_name = "accent"
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_epe5e")
+shader = ExtResource("2_oio7q")
+shader_parameter/tint = Color(0.32941177, 0.8156863, 0.9254902, 1)
+shader_parameter/use_role = 1.0
+shader_parameter/pal_slot = null
+shader_parameter/pal_amount = null
+shader_parameter/gloss = 0.35
+shader_parameter/spec_gain = null
+shader_parameter/metal = null
+shader_parameter/rim_gain = null
+shader_parameter/sss = null
+shader_parameter/emit = null
+shader_parameter/sheen = 0.4
+shader_parameter/wrap = 0.5

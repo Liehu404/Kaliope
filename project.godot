@@ -46,7 +46,7 @@ strike={
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
-environment/defaults/default_clear_color=Color(0.051, 0.075, 0.09, 1)
+environment/defaults/default_clear_color=Color(0.039, 0.028, 0.114, 1)
 
 [shader_globals]
 

@@ -2,11 +2,11 @@ extends Node
 ## 全局单例 G：色板、字体、全局 shader 参数、设置。
 ## 色板按段落切换，0.5 秒内插值；所有 3D 着色器读取同一组全局色板，所以整个画面一起换色。
 
-const INK := Color("14102B")
-const PAPER := Color("FFF6E5")
-const GOLD := Color("FFD84A")
-const GOLD_DEEP := Color("FF9F1C")
-const GRAY := Color("8F8AA8")
+const INK := Color("0A071D")
+const PAPER := Color("FAF2E8")
+const GOLD := Color("FECB7A")
+const GOLD_DEEP := Color("F2A65A")
+const GRAY := Color("A79FC6")
 
 const PLAYER_COLORS: Array[Color] = [
 	Color("FF4B5C"), Color("1ED6FF"), Color("B6F33C"),
@@ -19,18 +19,26 @@ const CLASS_COLORS := {
 	"wind": Color("12C48B"), "key": Color("B25CFF"),
 }
 
-## c0 最深 … c4 最亮，最后一个是强调色。
+## 十条演奏轨的颜色。前四条是四位乐手的主轨，色相拉开：青、粉、紫、琥珀。
+## 其余六条填在同一条色相弧上，明度和彩度一致。
+const TRACK_COLORS: Array[Color] = [
+	Color("54D0EC"), Color("FFB1E9"), Color("B7A8FF"), Color("FAC374"), Color("9BD6FF"),
+	Color("D7A8F3"), Color("FB9EB8"), Color("FFBAB2"), Color("9DBDFE"), Color("F9A878"),
+]
+
+## c0、c1、c4 和强调色在所有段落里不变，段落只平移 c2、c3 的色相。
+## c0 最深，c4 最亮，最后一个是强调色。
 const PALETTES := {
-	"title":  ["0D1317", "28383D", "537174", "9BD7CE", "E9F1ED", "EDCC8C"],
-	"intro":  ["0D1317", "28383D", "537174", "9FCBD4", "E9F1ED", "EDCC8C"],
-	"verse":  ["0D1317", "28383D", "537174", "99B4B8", "E9F1ED", "EDCC8C"],
-	"pre":    ["0D1317", "28383D", "537174", "BAD0AC", "E9F1ED", "EDCC8C"],
-	"chorus": ["0D1317", "28383D", "537174", "C1DCD3", "E9F1ED", "EDCC8C"],
-	"bridge": ["0D1317", "28383D", "537174", "8299AA", "E9F1ED", "EDCC8C"],
-	"solo":   ["0D1317", "28383D", "537174", "CABBA0", "E9F1ED", "EDCC8C"],
-	"final":  ["0D1317", "28383D", "537174", "AEDAD7", "E9F1ED", "EDCC8C"],
-	"outro":  ["0D1317", "28383D", "537174", "97ABAB", "E9F1ED", "EDCC8C"],
-	"results": ["0D1317", "28383D", "537174", "D5CBAD", "E9F1ED", "EDCC8C"],
+	"title":   ["0A071D", "22194F", "6941A1", "D9A1F5", "FAF2E8", "FECB7A"],
+	"intro":   ["0A071D", "22194F", "3F50AD", "B4B0FE", "FAF2E8", "FECB7A"],
+	"verse":   ["0A071D", "22194F", "01628E", "87BFFE", "FAF2E8", "FECB7A"],
+	"pre":     ["0A071D", "22194F", "5A47A8", "CAA6FF", "FAF2E8", "FECB7A"],
+	"chorus":  ["0A071D", "22194F", "912E6E", "FE96B9", "FAF2E8", "FECB7A"],
+	"bridge":  ["0A071D", "22194F", "016770", "39CEF3", "FAF2E8", "FECB7A"],
+	"solo":    ["0A071D", "22194F", "9E2B32", "FE9D83", "FAF2E8", "FECB7A"],
+	"final":   ["0A071D", "22194F", "972B5D", "FF98A8", "FAF2E8", "FECB7A"],
+	"outro":   ["0A071D", "22194F", "6B409F", "DBA0F3", "FAF2E8", "FECB7A"],
+	"results": ["0A071D", "22194F", "854A00", "EAAE50", "FAF2E8", "FECB7A"],
 }
 
 var pal: Array[Color] = []

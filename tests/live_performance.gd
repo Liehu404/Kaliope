@@ -28,7 +28,7 @@ func run() -> void:
 	await scene_changed
 	var main = current_scene
 	var clock = root.get_node("Clock")
-	var venue := [main.stage.get_instance_id(),main.rig.cam.get_instance_id()]
+	var venue := [main.stage.get_instance_id(),main.rig.get_instance_id()]
 	for mode in ["silent","guide","ensemble"]:
 		main._start()
 		var p = main.performance
@@ -82,7 +82,7 @@ func run() -> void:
 			check(final_hits==guide_size and is_equal_approx(quality,1),"Single-button route lost an accent")
 		else:
 			check(final_hits==expected and is_equal_approx(quality,1) and all_together,"Ensemble missed a charted note or simultaneous entry")
-		check(venue==[main.stage.get_instance_id(),main.rig.cam.get_instance_id()],"Stage recreated")
+		check(venue==[main.stage.get_instance_id(),main.rig.get_instance_id()],"Stage recreated")
 		print(mode,": ",final_hits," notes, ",sections.size()," sections, ",quality)
 		if main.performance!=null:
 			main._end_play()

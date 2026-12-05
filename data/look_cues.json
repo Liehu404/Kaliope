@@ -1,0 +1,37 @@
+{
+ "title": "fluid",
+ "results": "fluid",
+ "bars": [
+  {
+   "bar": 1,
+   "look": "ink",
+   "note": "前奏 1–4：留白，墨在暗处落下"
+  },
+  {
+   "bar": 5,
+   "look": "fluid",
+   "note": "主歌 1 到副歌 1（5–44）：主画风，流体玻璃随低频起伏"
+  },
+  {
+   "bar": 45,
+   "look": "ribbon",
+   "note": "主歌 2 到桥段（45–72）：丝带，每条轨各走各的线"
+  },
+  {
+   "bar": 73,
+   "look": "fluid",
+   "note": "独奏到副歌 2（73–96）：回到主画风收尾"
+  },
+  {
+   "bar": 97,
+   "look": "ink",
+   "note": "尾声：余墨散去"
+  }
+ ],
+ "cycle": [
+  "fluid",
+  "ribbon",
+  "ink"
+ ],
+ "cycle_bars": 16
+}

@@ -1,0 +1,34 @@
+{
+ "note": "角度单位是度，距离单位是米。az 0 表示机位在乐队正前方，正值偏向舞台右侧（画面右边）。每个镜头里的 [a, b] 表示在镜头时长内从 a 缓动到 b。target 可以是 band、subject（当前演奏的乐手）或某位乐手的角色名。dx 沿舞台横向移动目标，h 是目标点的高度。cut 为 true 时直接切入，不做追赶运动。",
+ "shots": {
+  "wide_push": {"target": "band", "h": 1.0, "az": [-4, 5], "el": [7, 6], "dist": [11.0, 9.6], "fov": 36},
+  "crane_down": {"target": "band", "h": 0.9, "az": [0, -8], "el": [38, 9], "dist": [13.5, 10.0], "fov": 36},
+  "crane_over": {"target": "band", "h": 0.9, "az": [18, -10], "el": [14, 42], "dist": [9.5, 10.5], "fov": 38},
+  "orbit_l": {"target": "band", "h": 1.0, "az": [-36, -8], "el": [9, 7], "dist": [9.4, 8.6], "fov": 36},
+  "orbit_r": {"target": "band", "h": 1.0, "az": [36, 8], "el": [8, 10], "dist": [9.4, 8.4], "fov": 36},
+  "close_subject": {"target": "subject", "h": 1.25, "az": [-30, -16], "el": [4, 6], "dist": [6.2, 5.0], "fov": 34},
+  "low_hero": {"target": "subject", "h": 1.15, "az": [16, -4], "el": [-6, -1], "dist": [7.6, 6.2], "fov": 38, "roll": [-2.0, 1.2]},
+  "hand_close": {"target": "subject", "h": 1.0, "az": [-50, -36], "el": [18, 12], "dist": [4.4, 3.4], "fov": 30},
+  "slow_close": {"target": "subject", "h": 1.2, "az": [8, -6], "el": [5, 7], "dist": [6.6, 5.4], "fov": 34},
+  "drum_close": {"target": "drummer", "h": 1.0, "az": [22, -8], "el": [8, 5], "dist": [5.6, 4.6], "fov": 34},
+  "hero_all": {"target": "band", "h": 1.0, "az": [0, 0], "el": [3, 4], "dist": [8.2, 7.4], "fov": 42, "cut": true},
+  "truck": {"target": "band", "h": 1.1, "dx": [-3.4, 3.2], "az": [-12, -12], "el": [6, 6], "dist": [7.2, 7.2], "fov": 34},
+  "truck_back": {"target": "band", "h": 1.1, "dx": [3.2, -3.4], "az": [14, 14], "el": [7, 7], "dist": [7.2, 7.2], "fov": 34},
+  "pull_back": {"target": "band", "h": 1.0, "az": [0, 12], "el": [10, 24], "dist": [8.0, 15.0], "fov": 36},
+  "title_drift": {"target": "band", "h": 1.0, "az": [-22, 22], "el": [6, 10], "dist": [8.4, 9.8], "fov": 34, "period": 38},
+  "results_pull": {"target": "band", "h": 1.0, "az": [-12, 12], "el": [9, 14], "dist": [9.2, 11.0], "fov": 34, "period": 44}
+ },
+ "views": {"title": "title_drift", "results": "results_pull"},
+ "bars": [
+  {"bar": 1, "every": 4, "shots": ["crane_down"], "note": "前奏：从高处落下，看清整支乐队"},
+  {"bar": 5, "every": 4, "shots": ["wide_push", "orbit_l", "close_subject", "orbit_r"], "note": "主歌 1：慢推和环绕，偶尔贴近领奏"},
+  {"bar": 21, "every": 2, "shots": ["orbit_l", "close_subject", "low_hero", "drum_close"], "note": "导歌：两小节一换，逐渐收紧"},
+  {"bar": 29, "every": 2, "shots": ["orbit_r", "low_hero", "crane_over", "close_subject", "drum_close", "wide_push", "orbit_l", "hero_all"], "note": "副歌 1：镜头换得最勤，大幅度环绕和仰拍"},
+  {"bar": 45, "every": 4, "shots": ["wide_push", "orbit_r", "close_subject", "orbit_l"], "note": "主歌 2：回到慢运镜"},
+  {"bar": 61, "every": 4, "shots": ["crane_over", "slow_close", "truck"], "note": "桥段：升降和横移，速度放慢"},
+  {"bar": 73, "every": 2, "shots": ["close_subject", "low_hero", "hand_close", "slow_close"], "note": "独奏：跟着领奏的乐手，推近到手上"},
+  {"bar": 81, "every": 2, "shots": ["orbit_l", "low_hero", "crane_over", "drum_close", "orbit_r", "close_subject", "hero_all", "wide_push"], "note": "副歌 2：和副歌 1 同样密"},
+  {"bar": 97, "every": 4, "shots": ["pull_back"], "note": "尾声：缓慢拉远"}
+ ],
+ "fallback": {"every": 2, "shots": ["wide_push", "orbit_l", "close_subject", "orbit_r", "low_hero", "crane_over", "drum_close", "truck"]}
+}

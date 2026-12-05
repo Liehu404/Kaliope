@@ -70,6 +70,8 @@ func _expire(beat: float) -> void:
 		while cursors[i]<events.size() and float(events[cursors[i]].beat)<cutoff:
 			cursors[i] += 1
 	while guide_cursor<guide.size() and float(guide[guide_cursor][0])<cutoff:
+		if not guide_hits.has(float(guide[guide_cursor][0])):
+			hud.miss(int(_indices[guide[guide_cursor][1]]))
 		guide_cursor += 1
 
 func guide_index(beat: float) -> int:
@@ -116,8 +118,10 @@ func _press(source: String, lane: int) -> void:
 	var duration := clampf((4-fposmod(Clock.time_to_beat(now),4))*Clock.beat_len,.20,2.28)
 	var strength := .81
 	var new_hit := ix>=0 and not played[lane].has(ix)
+	var offset := 0.0
 	if ix>=0:
 		var event: Dictionary = track.events[ix]
+		offset = (beat-float(event.beat))*Clock.beat_len
 		part = event.part
 		duration = maxf(.15,float(event.length)*Clock.beat_len)
 		strength = lerpf(1.0,.84,clampf(absf(float(event.beat)-beat)*Clock.beat_len/LATE,0,1))
@@ -128,9 +132,9 @@ func _press(source: String, lane: int) -> void:
 				guide_hits[float(event.beat)] = true
 	var voice := band.sound(part,duration,strength,source)
 	_held[source] = {"lane":lane,"voice":voice}
-	hud.strike(lane,new_hit)
+	hud.strike(lane,new_hit,offset)
 	var member = stage.focus_instrument(track.id)
-	stage.strike(member, strength)
+	stage.strike(member, strength, lane)
 	if now>=_camera_until:
 		rig.subject = member
 		_camera_until = now+Clock.beat_len*3
